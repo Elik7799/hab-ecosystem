@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import { useParams, Link, useNavigate, useLocation, useNavigationType } from 'react-router-dom'
 import { useAuth } from '../context/ElysiumAuthContext'
 import { getMovieName } from '../../../utils/ElysiumMovieName'
 import { MovieDetailSkeleton } from '../components/ElysiumSkeleton'
@@ -8,6 +8,84 @@ import { useScrollRestore } from '../../../utils/ElysiumScroll'
 import { Check } from 'lucide-react'
 
 const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
+
+const useDragScroll = (ref) => {
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+
+    let isDown = false
+    let startX = 0
+    let scrollLeft = 0
+    let hasMoved = false
+
+    const onMouseDown = (e) => {
+      // Только левая кнопка мыши
+      if (e.button !== 0) return
+
+      isDown = true
+      hasMoved = false
+
+      startX = e.pageX
+      scrollLeft = el.scrollLeft
+    }
+
+    const onMouseMove = (e) => {
+      if (!isDown) return
+
+      const walk = e.pageX - startX
+
+      // Считаем перетаскиванием только движение больше 5px
+      if (Math.abs(walk) > 5) {
+        hasMoved = true
+        el.classList.add('dragging')
+        e.preventDefault()
+      }
+
+      if (hasMoved) {
+        el.scrollLeft = scrollLeft - walk * 1.5
+      }
+    }
+
+    const onMouseUp = () => {
+      if (!isDown) return
+
+      isDown = false
+
+      if (hasMoved) {
+        // Предотвращаем переход по ссылке после перетаскивания
+        const preventClick = (e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          el.removeEventListener('click', preventClick, true)
+        }
+
+        el.addEventListener('click', preventClick, true)
+      }
+
+      el.classList.remove('dragging')
+    }
+
+    const onMouseLeave = () => {
+      if (isDown) {
+        isDown = false
+        el.classList.remove('dragging')
+      }
+    }
+
+    el.addEventListener('mousedown', onMouseDown)
+    el.addEventListener('mousemove', onMouseMove)
+    el.addEventListener('mouseup', onMouseUp)
+    el.addEventListener('mouseleave', onMouseLeave)
+
+    return () => {
+      el.removeEventListener('mousedown', onMouseDown)
+      el.removeEventListener('mousemove', onMouseMove)
+      el.removeEventListener('mouseup', onMouseUp)
+      el.removeEventListener('mouseleave', onMouseLeave)
+    }
+  }, [ref])
+}
 
 const STATUSES = [
   { value: 'not_watched', label: 'Не смотрел' },
@@ -48,40 +126,110 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
 
   const relationsScrollRef = useRef(null)
   const similarsScrollRef = useRef(null)
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const restoredScrollKeyRef = useRef(null)
+
+  useDragScroll(relationsScrollRef)
+  useDragScroll(similarsScrollRef)
+
+  // Сохраняем горизонтальные позиции по ключу конкретной записи истории.
+  // Это позволяет восстановить их только при возврате кнопкой браузера.
+  const horizontalScrollStorageKey = `detail-horizontal-scroll-${location.key}`
+
+  useEffect(() => {
+    const saveScroll = () => {
+      try {
+        sessionStorage.setItem(horizontalScrollStorageKey, JSON.stringify({
+          relations: relationsScrollRef.current?.scrollLeft || 0,
+          similars: similarsScrollRef.current?.scrollLeft || 0,
+        }))
+      } catch (e) {
+        console.warn('Не удалось сохранить горизонтальный скролл:', e)
+      }
+    }
+
+    const relationsEl = relationsScrollRef.current
+    const similarsEl = similarsScrollRef.current
+
+    relationsEl?.addEventListener('scroll', saveScroll, { passive: true })
+    similarsEl?.addEventListener('scroll', saveScroll, { passive: true })
+
+    return () => {
+      // Считываем значения до снятия обработчиков/ухода со страницы.
+      saveScroll()
+      relationsEl?.removeEventListener('scroll', saveScroll)
+      similarsEl?.removeEventListener('scroll', saveScroll)
+    }
+  }, [horizontalScrollStorageKey, relations.length, similars.length])
+
+  // Восстановление только при POP-навигации (кнопка «Назад»/«Вперёд»).
+  // После обычного обновления страницы старые значения не применяются.
+  useLayoutEffect(() => {
+    if (loading || navigationType !== 'POP') return
+    if (restoredScrollKeyRef.current === location.key) return
+
+    let frame1 = 0
+    let frame2 = 0
+    frame1 = requestAnimationFrame(() => {
+      frame2 = requestAnimationFrame(() => {
+        let saved = null
+        try {
+          saved = JSON.parse(sessionStorage.getItem(horizontalScrollStorageKey) || 'null')
+        } catch (e) {
+          saved = null
+        }
+
+        if (saved) {
+          if (relationsScrollRef.current) {
+            relationsScrollRef.current.scrollLeft = Number(saved.relations) || 0
+          }
+          if (similarsScrollRef.current) {
+            similarsScrollRef.current.scrollLeft = Number(saved.similars) || 0
+          }
+        }
+        restoredScrollKeyRef.current = location.key
+      })
+    })
+
+    return () => {
+      cancelAnimationFrame(frame1)
+      cancelAnimationFrame(frame2)
+    }
+  }, [
+    loading,
+    navigationType,
+    location.key,
+    horizontalScrollStorageKey,
+    relations.length,
+    similars.length,
+  ])
+
+  // При перезагрузке/закрытии документа очищаем горизонтальные позиции:
+  // после refresh блоки должны начинаться с нуля.
+  useEffect(() => {
+    const clearHorizontalScrollOnReload = () => {
+      try {
+        for (let i = sessionStorage.length - 1; i >= 0; i--) {
+          const key = sessionStorage.key(i)
+          if (key?.startsWith('detail-horizontal-scroll-')) {
+            sessionStorage.removeItem(key)
+          }
+        }
+      } catch (e) {
+        console.warn('Не удалось очистить сохранённый скролл:', e)
+      }
+    }
+
+    window.addEventListener('pagehide', clearHorizontalScrollOnReload)
+    return () => window.removeEventListener('pagehide', clearHorizontalScrollOnReload)
+  }, [])
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [id, pathType])
 
   useScrollRestore(`detail-scroll-${pathType}-${id}`, !loading)
-
-  useEffect(() => {
-    return () => {
-      if (relationsScrollRef.current) {
-        sessionStorage.setItem(`detail-scroll-rel-${id}`, relationsScrollRef.current.scrollLeft)
-      }
-      if (similarsScrollRef.current) {
-        sessionStorage.setItem(`detail-scroll-sim-${id}`, similarsScrollRef.current.scrollLeft)
-      }
-    }
-  }, [id])
-
-  useEffect(() => {
-    if (loading) return
-
-    const timer = setTimeout(() => {
-      if (relationsScrollRef.current) {
-        const saved = sessionStorage.getItem(`detail-scroll-rel-${id}`)
-        if (saved) relationsScrollRef.current.scrollLeft = Number(saved)
-      }
-      if (similarsScrollRef.current) {
-        const saved = sessionStorage.getItem(`detail-scroll-sim-${id}`)
-        if (saved) similarsScrollRef.current.scrollLeft = Number(saved)
-      }
-    }, 100)
-
-    return () => clearTimeout(timer)
-  }, [loading, relations, similars, id])
 
   // Загрузка данных из кэша
   useEffect(() => {
@@ -179,20 +327,6 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       })
       .finally(() => setLoading(false))
   }, [id, token, pathType])
-
-  useEffect(() => {
-    if (relations.length > 0 && relationsScrollRef.current) {
-      const saved = sessionStorage.getItem(`detail-scroll-rel-${id}`)
-      if (saved) relationsScrollRef.current.scrollLeft = Number(saved)
-    }
-  }, [relations, id])
-
-  useEffect(() => {
-    if (similars.length > 0 && similarsScrollRef.current) {
-      const saved = sessionStorage.getItem(`detail-scroll-sim-${id}`)
-      if (saved) similarsScrollRef.current.scrollLeft = Number(saved)
-    }
-  }, [similars, id])
 
   useEffect(() => {
     if (!movie || movie.type !== 'TV_SERIES' || !token) return
@@ -676,10 +810,9 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       {relations.length > 0 && (
         <div className="moviedetail-similars">
           <h2 className="moviedetail-heading">Связанные</h2>
-          <div
-            className="moviedetail-moviesscroll"
+          <div 
+            className="moviedetail-moviesscroll" 
             ref={relationsScrollRef}
-            onScroll={(e) => sessionStorage.setItem(`detail-scroll-rel-${id}`, e.target.scrollLeft)}
           >
             {relations.map(renderCard)}
           </div>
@@ -689,10 +822,9 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       {similars.length > 0 && (
         <div className="moviedetail-similars">
           <h2 className="moviedetail-heading">Похожие</h2>
-          <div
-            className="moviedetail-moviesscroll"
+          <div 
+            className="moviedetail-moviesscroll" 
             ref={similarsScrollRef}
-            onScroll={(e) => sessionStorage.setItem(`detail-scroll-sim-${id}`, e.target.scrollLeft)}
           >
             {similars.map(renderCard)}
           </div>
