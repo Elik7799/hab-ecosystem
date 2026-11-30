@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom' // <-- Добавлен useNavigate
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/ElysiumAuthContext'
 import { getMovieName } from '../../../utils/ElysiumMovieName'
 import { MovieDetailSkeleton } from '../components/ElysiumSkeleton'
@@ -29,7 +29,10 @@ function sortByYear(items) {
 export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
   const { id } = useParams()
   const { token } = useAuth()
-  const navigate = useNavigate() // <-- Инициализируем хук навигации
+  const navigate = useNavigate()
+  const location = useLocation()
+  const relationsScrollRef = useRef(null)
+  const similarsScrollRef = useRef(null)
   const isSeries = dbType === 'TV_SERIES'
   const pathType = isSeries ? 'tv' : 'movie'
 
@@ -143,6 +146,57 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       }
     })()
   }, [movie, id, token])
+
+  const refreshRelatedStatuses = useCallback(async () => {
+    const allItems = [...relations, ...similars]
+    if (!token || allItems.length === 0) return
+
+    const refs = allItems.map(i => ({
+      tmdbId: i.kinopoiskId,
+      type: i.type || 'FILM'
+    })).filter(r => r.tmdbId)
+
+    if (refs.length === 0) return
+
+    try {
+      const res = await fetch(`${API_URL_BACKEND}/movies/bulk-statuses`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ refs }),
+      })
+      if (res.ok) {
+        const d = await res.json()
+        const statuses = d.statuses || {}
+        const nextStatuses = {}
+
+        refs.forEach(r => {
+          const key = `${r.tmdbId}:${r.type}`
+          nextStatuses[key] = statuses[key] || 'not_watched'
+        })
+
+        setRelatedStatuses(nextStatuses)
+      }
+    } catch {
+    }
+  }, [token, relations, similars])
+
+  useEffect(() => {
+    refreshRelatedStatuses()
+  }, [location.key, refreshRelatedStatuses])
+
+  useEffect(() => {
+    if (relations.length > 0 && relationsScrollRef.current) {
+      const saved = sessionStorage.getItem(`detail-scroll-rel-${id}`)
+      if (saved) relationsScrollRef.current.scrollLeft = Number(saved)
+    }
+  }, [relations, id])
+
+  useEffect(() => {
+    if (similars.length > 0 && similarsScrollRef.current) {
+      const saved = sessionStorage.getItem(`detail-scroll-sim-${id}`)
+      if (saved) similarsScrollRef.current.scrollLeft = Number(saved)
+    }
+  }, [similars, id])
 
   const handleStatusChange = async (newStatus) => {
     if (!token) return
@@ -606,7 +660,11 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       {relations.length > 0 && (
         <div className="moviedetail-similars">
           <h2 className="moviedetail-heading">Связанные</h2>
-          <div className="moviedetail-moviesscroll">
+          <div
+            className="moviedetail-moviesscroll"
+            ref={relationsScrollRef}
+            onScroll={(e) => sessionStorage.setItem(`detail-scroll-rel-${id}`, e.target.scrollLeft)}
+          >
             {relations.map(renderCard)}
           </div>
         </div>
@@ -615,13 +673,15 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       {similars.length > 0 && (
         <div className="moviedetail-similars">
           <h2 className="moviedetail-heading">Похожие</h2>
-          <div className="moviedetail-moviesscroll">
+          <div
+            className="moviedetail-moviesscroll"
+            ref={similarsScrollRef}
+            onScroll={(e) => sessionStorage.setItem(`detail-scroll-sim-${id}`, e.target.scrollLeft)}
+          >
             {similars.map(renderCard)}
           </div>
         </div>
       )}
-
-      {/* Старая кнопка внизу удалена */}
     </div>
   )
 }
