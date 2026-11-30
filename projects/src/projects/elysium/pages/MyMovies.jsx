@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/ElysiumAuthContext'
 import { getMovieName, getMoviePath } from '../../../utils/ElysiumMovieName'
 import { showSuccess, showError } from '../../../utils/ElysiumToast'
@@ -41,6 +41,7 @@ function readSavedPage() {
 
 export default function ElysiumMyMovies() {
   const { token } = useAuth()
+  const location = useLocation()
 
   useEffect(() => { sessionStorage.setItem(SESSION_KEY, 'true') }, [])
 
@@ -179,6 +180,23 @@ export default function ElysiumMyMovies() {
     scrollToTop()
     sessionStorage.setItem(SCROLL_KEY, '0')
   }
+
+  const refreshMovies = useCallback(async () => {
+    if (!token) return
+    try {
+      const res = await fetch(`${API_URL_BACKEND}/users/me/watchlist`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (res.ok) {
+        const data = await res.json()
+        setMovies(data.movies || [])
+      }
+    } catch {}
+  }, [token])
+
+  useEffect(() => {
+    refreshMovies()
+  }, [location.key, refreshMovies])
 
   if (loading) return (
     <div className="my-series-body">
