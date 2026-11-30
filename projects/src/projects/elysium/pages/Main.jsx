@@ -206,7 +206,7 @@ export default function ElysiumMain() {
   const handleClearSearch = () => {
     setQuery('');
     setIsSearching(false);
-    setCategory('MARVEL')
+    setCategory('TOP_POPULAR_ALL')
     localStorage.removeItem('main-query');
     localStorage.removeItem('main-is-searching')
     sessionStorage.removeItem(SCROLL_KEY)
@@ -216,7 +216,7 @@ export default function ElysiumMain() {
 
   const handleLoadMore = () => { if (!loadingMore && hasMore) fetchPopular(page + 1, true) }
 
-  const categoryName = CATEGORIES.find(c => c.value === category)?.label || 'Киновселенная MARVEL'
+  const categoryName = CATEGORIES.find(c => c.value === category)?.label || 'Популярное (все)'
 
   return (
     <div className="main-body">

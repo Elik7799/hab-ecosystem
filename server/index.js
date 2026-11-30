@@ -263,6 +263,15 @@ async function getEpisodesFromDb(tmdbId, type) {
 // ═════════════════════════ RELATIONS ═════════════════════════
 
 async function syncMovieRelations(tmdbId, type) {
+  try {
+    const ex = await pool.query(
+      `SELECT 1 FROM movie_relations 
+       WHERE movie_id = $1 AND movie_type = $2 
+       AND created_at > NOW() - INTERVAL '7 days' LIMIT 1`,
+      [tmdbId, type]
+    );
+    if (ex.rows.length > 0) return;
+  } catch (e) {}
   const isTV = type === 'TV_SERIES'
   const endpoint = isTV ? 'tv' : 'movie'
   const relatedType = isTV ? 'TV_SERIES' : 'FILM'
