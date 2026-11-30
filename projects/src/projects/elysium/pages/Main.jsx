@@ -206,12 +206,11 @@ export default function ElysiumMain() {
   const handleClearSearch = () => {
     setQuery('');
     setIsSearching(false);
-    setCategory('TOP_POPULAR_ALL')
     localStorage.removeItem('main-query');
-    localStorage.removeItem('main-is-searching')
-    sessionStorage.removeItem(SCROLL_KEY)
-    scrollToTop()
-    fetchPopular(1, false)
+    localStorage.removeItem('main-is-searching');
+    sessionStorage.removeItem(SCROLL_KEY);
+    scrollToTop();
+    fetchPopular(1, false);
   }
 
   const handleLoadMore = () => { if (!loadingMore && hasMore) fetchPopular(page + 1, true) }
