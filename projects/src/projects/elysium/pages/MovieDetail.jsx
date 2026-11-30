@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/ElysiumAuthContext'
 import { getMovieName } from '../../../utils/ElysiumMovieName'
 import { MovieDetailSkeleton } from '../components/ElysiumSkeleton'
 import { showError } from '../../../utils/ElysiumToast'
+import { useScrollRestore } from '../../../utils/ElysiumScroll'
 import { Check } from 'lucide-react'
 
 const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
@@ -30,9 +31,6 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
   const { id } = useParams()
   const { token } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
-  const relationsScrollRef = useRef(null)
-  const similarsScrollRef = useRef(null)
   const isSeries = dbType === 'TV_SERIES'
   const pathType = isSeries ? 'tv' : 'movie'
 
@@ -48,13 +46,36 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
   const [watchedEpisodes, setWatchedEpisodes] = useState({})
   const [expandedSeasons, setExpandedSeasons] = useState({})
 
+  const relationsScrollRef = useRef(null)
+  const similarsScrollRef = useRef(null)
+
+  useScrollRestore(`detail-scroll-${pathType}-${id}`, !loading)
+
+  useEffect(() => {
+    if (!id) return;
+    const cached = sessionStorage.getItem(`movie-data-${pathType}-${id}`);
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        setMovie(parsed.movie);
+        setRelations(parsed.relations);
+        setSimilars(parsed.similars);
+        setStatus(parsed.status);
+        setLoading(false);
+      } catch (e) {
+        setMovie(null);
+        setLoading(true);
+      }
+    } else {
+      setMovie(null);
+      setLoading(true);
+    }
+  }, [id, pathType]);
+
   useEffect(() => {
     if (!id || !token) return
 
-    setLoading(true)
     setError('')
-    setMovie(null)
-
     const h = { Authorization: `Bearer ${token}` }
 
     const fetchMovie = fetch(
@@ -96,6 +117,13 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
         setRelations(rel)
         setSimilars(sims)
 
+        sessionStorage.setItem(`movie-data-${pathType}-${id}`, JSON.stringify({
+          movie: movieData,
+          relations: rel,
+          similars: sims,
+          status: statusData.status
+        }));
+
         const refs = [...rel, ...sims].map(i => ({
           tmdbId: i.kinopoiskId,
           type: i.type || 'FILM',
@@ -115,10 +143,23 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       .catch(err => {
         console.error(err)
         setError('Не удалось загрузить информацию.')
-        showError('Ошибка загрузки')
       })
       .finally(() => setLoading(false))
   }, [id, token, pathType])
+
+  useEffect(() => {
+    if (relations.length > 0 && relationsScrollRef.current) {
+      const saved = sessionStorage.getItem(`detail-scroll-rel-${id}`)
+      if (saved) relationsScrollRef.current.scrollLeft = Number(saved)
+    }
+  }, [relations, id])
+
+  useEffect(() => {
+    if (similars.length > 0 && similarsScrollRef.current) {
+      const saved = sessionStorage.getItem(`detail-scroll-sim-${id}`)
+      if (saved) similarsScrollRef.current.scrollLeft = Number(saved)
+    }
+  }, [similars, id])
 
   useEffect(() => {
     if (!movie || movie.type !== 'TV_SERIES' || !token) return
@@ -146,57 +187,6 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       }
     })()
   }, [movie, id, token])
-
-  const refreshRelatedStatuses = useCallback(async () => {
-    const allItems = [...relations, ...similars]
-    if (!token || allItems.length === 0) return
-
-    const refs = allItems.map(i => ({
-      tmdbId: i.kinopoiskId,
-      type: i.type || 'FILM'
-    })).filter(r => r.tmdbId)
-
-    if (refs.length === 0) return
-
-    try {
-      const res = await fetch(`${API_URL_BACKEND}/movies/bulk-statuses`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ refs }),
-      })
-      if (res.ok) {
-        const d = await res.json()
-        const statuses = d.statuses || {}
-        const nextStatuses = {}
-
-        refs.forEach(r => {
-          const key = `${r.tmdbId}:${r.type}`
-          nextStatuses[key] = statuses[key] || 'not_watched'
-        })
-
-        setRelatedStatuses(nextStatuses)
-      }
-    } catch {
-    }
-  }, [token, relations, similars])
-
-  useEffect(() => {
-    refreshRelatedStatuses()
-  }, [location.key, refreshRelatedStatuses])
-
-  useEffect(() => {
-    if (relations.length > 0 && relationsScrollRef.current) {
-      const saved = sessionStorage.getItem(`detail-scroll-rel-${id}`)
-      if (saved) relationsScrollRef.current.scrollLeft = Number(saved)
-    }
-  }, [relations, id])
-
-  useEffect(() => {
-    if (similars.length > 0 && similarsScrollRef.current) {
-      const saved = sessionStorage.getItem(`detail-scroll-sim-${id}`)
-      if (saved) similarsScrollRef.current.scrollLeft = Number(saved)
-    }
-  }, [similars, id])
 
   const handleStatusChange = async (newStatus) => {
     if (!token) return
@@ -229,6 +219,7 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       showError('Не удалось сохранить')
     }
   }
+
   const handleToggleEpisode = async (seasonNumber, episodeNumber) => {
     const key = `${seasonNumber}-${episodeNumber}`
     const isWatched = watchedEpisodes[key]
@@ -256,26 +247,22 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
   }
 
   const handleMarkAllSeries = async () => {
-    // 1. Находим все вышедшие серии
     const airedEps = episodes.filter(e =>
       e.release_date ? new Date(e.release_date) <= new Date() : false
     )
 
-    // 2. Оставляем только те, которые еще не отмечены
     const unwatchedAiredEps = airedEps.filter(e =>
       !watchedEpisodes[`${e.season_number}-${e.episode_number}`]
     )
 
     if (unwatchedAiredEps.length === 0) return
 
-    // 3. Группируем неотмеченные серии по сезонам (так как бэкенд ждет seasonNumber)
     const bySeason = {}
     unwatchedAiredEps.forEach(ep => {
       if (!bySeason[ep.season_number]) bySeason[ep.season_number] = []
       bySeason[ep.season_number].push(ep)
     })
 
-    // 4. Оптимистично обновляем UI (закрашиваем все галочки)
     setWatchedEpisodes(prev => {
       const next = { ...prev }
       airedEps.forEach(ep => {
@@ -285,7 +272,6 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
     })
 
     try {
-      // 5. Отправляем запросы параллельно для всех сезонов, где есть неотмеченные серии
       const requests = Object.keys(bySeason).map(seasonNum => {
         return fetch(`${API_URL_BACKEND}/episodes/bulk-toggle`, {
           method: 'POST',
@@ -303,9 +289,6 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       })
 
       await Promise.all(requests)
-
-      // Если все прошло успешно, бэкенд автоматически пересчитает статус на 'watched',
-      // поэтому просто принудительно ставим его в стейт
       setStatus('watched')
     } catch (err) {
       console.error(err)
@@ -355,7 +338,7 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
     setExpandedSeasons(p => ({ ...p, [n]: !p[n] }))
   }
 
-  if (loading) return <MovieDetailSkeleton />
+  if (loading && !movie) return <MovieDetailSkeleton />
 
   if (error || !movie) {
     return (
@@ -660,8 +643,8 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       {relations.length > 0 && (
         <div className="moviedetail-similars">
           <h2 className="moviedetail-heading">Связанные</h2>
-          <div
-            className="moviedetail-moviesscroll"
+          <div 
+            className="moviedetail-moviesscroll" 
             ref={relationsScrollRef}
             onScroll={(e) => sessionStorage.setItem(`detail-scroll-rel-${id}`, e.target.scrollLeft)}
           >
@@ -673,8 +656,8 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       {similars.length > 0 && (
         <div className="moviedetail-similars">
           <h2 className="moviedetail-heading">Похожие</h2>
-          <div
-            className="moviedetail-moviesscroll"
+          <div 
+            className="moviedetail-moviesscroll" 
             ref={similarsScrollRef}
             onScroll={(e) => sessionStorage.setItem(`detail-scroll-sim-${id}`, e.target.scrollLeft)}
           >
