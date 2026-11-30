@@ -61,15 +61,14 @@ export default function ElysiumMain() {
   )
 
   const restoredFromStorage = useRef(movies.length > 0)
+  const searchRequestRef = useRef(0)
   const restoredSearchFromStorage = useRef(movies.length > 0 && isSearching && query.trim() !== '')
 
-  // Ссылка на актуальные movies для избежания лишних пересозданий функций
   const moviesRef = useRef(movies)
   useEffect(() => { moviesRef.current = movies }, [movies])
 
   useScrollRestore(SCROLL_KEY, !loading)
 
-  // --- НОВАЯ ФУНКЦИЯ: Тихое обновление статусов ---
   const refreshStatuses = useCallback(async () => {
     const currentMovies = moviesRef.current
     if (!token || currentMovies.length === 0) return
@@ -96,7 +95,6 @@ export default function ElysiumMain() {
           const next = prev.map(m => {
             const key = `${m.tmdbId || m.kinopoiskId}:${m.type}`
 
-            // ГЛАВНОЕ ИСПРАВЛЕНИЕ: если статуса нет в ответе, значит он сброшен в not_watched
             const newStatus = statuses[key] || 'not_watched'
 
             if (newStatus !== m.status) {
@@ -109,16 +107,12 @@ export default function ElysiumMain() {
         })
       }
     } catch {
-      // Тихо игнорируем ошибки
     }
   }, [token])
 
-  // Эффект, который срабатывает при возврате на страницу (location.key меняется при переходах)
   useEffect(() => {
     refreshStatuses()
   }, [location.key, refreshStatuses])
-
-  // --- КОНЕЦ НОВОГО БЛОКА ---
 
   const fetchPopular = useCallback(async (pageNum, append = false) => {
     if (!token) return
@@ -171,22 +165,50 @@ export default function ElysiumMain() {
 
   const searchMovies = useCallback(async (keyword) => {
     if (!token) return
+
+    const requestId = ++searchRequestRef.current
+    const searchTerm = keyword.trim()
+    if (!searchTerm) return
+
     scrollToTop()
     sessionStorage.removeItem(SCROLL_KEY)
-    setLoading(true); setError('')
+    setLoading(true)
+    setError('')
+
     try {
       const res = await fetch(
-        `${API_URL_BACKEND}/kinopoisk/search?keyword=${encodeURIComponent(keyword)}`,
-        { headers: { Authorization: `Bearer ${token}` } }
+        `${API_URL_BACKEND}/kinopoisk/search?keyword=${encodeURIComponent(searchTerm)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
       )
-      if (!res.ok) throw new Error('Ошибка')
+
+      if (!res.ok) {
+        throw new Error(`Search request failed: ${res.status}`)
+      }
+
       const data = await res.json()
-      setMovies(data.films || [])
-      setHasMore(false); setPage(1); setTotalPages(1)
-    } catch {
+
+      // Не позволяем более старому запросу перезаписать новые результаты.
+      if (requestId !== searchRequestRef.current) return
+
+      setMovies(Array.isArray(data.films) ? data.films : [])
+      setHasMore(false)
+      setPage(1)
+      setTotalPages(1)
+    } catch (err) {
+      if (requestId !== searchRequestRef.current) return
+
+      console.error('Search error:', err)
       setError('Не удалось выполнить поиск')
       showError('Ошибка поиска')
-    } finally { setLoading(false) }
+    } finally {
+      if (requestId === searchRequestRef.current) {
+        setLoading(false)
+      }
+    }
   }, [token])
 
   useEffect(() => {
@@ -201,9 +223,15 @@ export default function ElysiumMain() {
     return () => clearTimeout(d)
   }, [query, isSearching, searchMovies, fetchPopular])
 
-  const handleSearchChange = (e) => { setQuery(e.target.value); setIsSearching(true) }
+  const handleSearchChange = (e) => {
+    // Сразу делаем предыдущий запрос устаревшим, не дожидаясь debounce.
+    searchRequestRef.current += 1
+    setQuery(e.target.value)
+    setIsSearching(true)
+  }
 
   const handleClearSearch = () => {
+    searchRequestRef.current += 1
     setQuery('');
     setIsSearching(false);
     localStorage.removeItem('main-query');

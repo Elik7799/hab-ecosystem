@@ -1,6 +1,5 @@
 import { Routes, Route } from 'react-router-dom'
 import ElysiumHeader from './components/ElysiumHeader'
-import ElysiumFooter from './components/ElysiumFooter'
 import ElysiumProtectedRoute from './components/ElysiumProtectedRoute'
 import ElysiumMain from './pages/Main'
 import ElysiumLogin from './pages/Login'
@@ -40,7 +39,6 @@ function ElysiumApp() {
           <Route path="planned-series" element={<ElysiumProtectedRoute><ElysiumMySeriesPlanned /></ElysiumProtectedRoute>} />
         </Routes>
       </main>
-      <ElysiumFooter />
     </div>
   )
 }

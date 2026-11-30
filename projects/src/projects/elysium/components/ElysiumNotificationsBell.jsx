@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react' // <-- Добавлен useCallback
 import { useNavigate } from 'react-router-dom'
 import { Bell } from 'lucide-react'
 import { useAuth } from '../context/ElysiumAuthContext'
@@ -15,7 +15,8 @@ export default function ElysiumNotificationsBell() {
   const [unreadCount, setUnreadCount] = useState(0)
   const dropdownRef = useRef(null)
 
-  const loadNotifications = async () => {
+  // Обернуто в useCallback для стабильности ссылки на функцию
+  const loadNotifications = useCallback(async () => {
     if (!token) return
     try {
       const res = await fetch(`${API_URL_BACKEND}/notifications`, {
@@ -28,22 +29,22 @@ export default function ElysiumNotificationsBell() {
     } catch (err) {
       console.error(err)
     }
-  }
+  }, [token])
 
   useEffect(() => {
     loadNotifications()
     const interval = setInterval(loadNotifications, 60000)
     return () => clearInterval(interval)
-  }, [token])
+  }, [loadNotifications])
 
   useEffect(() => {
     if (!socket) return
-    const handleNotif = (data) => {
+    const handleNotif = () => {
       loadNotifications()
     }
     socket.on('notification', handleNotif)
     return () => socket.off('notification', handleNotif)
-  }, [socket])
+  }, [socket, loadNotifications])
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -103,7 +104,7 @@ export default function ElysiumNotificationsBell() {
     <div className="notif-wrapper" ref={dropdownRef}>
       <button
         type="button"
-        className="header-button notif-btn"
+        className={`header-button notif-btn ${open ? 'active' : ''}`}
         onClick={() => setOpen((prev) => !prev)}
         title="Уведомления"
       >

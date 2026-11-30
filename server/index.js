@@ -515,49 +515,233 @@ app.get('/api/kinopoisk/main', authMiddleware, async (req, res) => {
   }
 })
 
+// ═════════════════════════ FUZZY SEARCH ═════════════════════════
+
+// Единая нормализация для русского/латинского написания, регистра,
+// "ё/е", пунктуации и лишних пробелов.
+function normalizeMovieSearch(value) {
+  return String(value || '')
+    .normalize('NFKC')
+    .toLocaleLowerCase('ru-RU')
+    .replace(/ё/g, 'е')
+    .replace(/[ъь]/g, '')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+// Levenshtein с ограничением: если расстояние уже больше limit,
+// дальнейшие вычисления для этой пары не нужны.
+function levenshteinDistance(a, b, limit = Infinity) {
+  if (a === b) return 0
+  if (!a) return b.length
+  if (!b) return a.length
+  if (Math.abs(a.length - b.length) > limit) return limit + 1
+
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i)
+  let current = new Array(b.length + 1)
+
+  for (let i = 1; i <= a.length; i++) {
+    current[0] = i
+    let rowMin = current[0]
+    const from = Math.max(1, i - limit)
+    const to = Math.min(b.length, i + limit)
+
+    for (let j = 1; j < from; j++) current[j] = limit + 1
+    for (let j = from; j <= to; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      current[j] = Math.min(
+        previous[j] + 1,
+        current[j - 1] + 1,
+        previous[j - 1] + cost
+      )
+      if (current[j] < rowMin) rowMin = current[j]
+    }
+    for (let j = to + 1; j <= b.length; j++) current[j] = limit + 1
+    if (rowMin > limit) return limit + 1
+    ;[previous, current] = [current, previous]
+  }
+  return previous[b.length]
+}
+
+function movieTitleMatchScore(query, titles) {
+  const q = normalizeMovieSearch(query)
+  if (!q) return null
+
+  const queryLength = [...q].length
+  // Для коротких слов порог строже, чтобы не выдавать шум.
+  const maxDistance = queryLength >= 8 ? 2 : queryLength >= 5 ? 1 : 0
+  let best = null
+
+  for (const rawTitle of titles.filter(Boolean)) {
+    const title = normalizeMovieSearch(rawTitle)
+    if (!title) continue
+
+    let score
+    if (title === q) score = 0
+    else if (title.startsWith(q)) score = 10
+    else if (title.includes(q)) score = 20
+    else {
+      const candidates = [title]
+      // Для однословного запроса ищем опечатку также в отдельных словах
+      // составного названия: "ведьмак" -> "Ведьмак: ...".
+      if (!q.includes(' ')) candidates.push(...title.split(' '))
+      const distance = Math.min(
+        ...candidates.map(candidate =>
+          levenshteinDistance(q, candidate, maxDistance)
+        )
+      )
+      if (distance > maxDistance) continue
+      score = 30 + distance
+    }
+
+    if (best === null || score < best) best = score
+  }
+  return best
+}
+
+function buildMovieSearchVariants(value) {
+  const normalized = normalizeMovieSearch(value)
+  if (!normalized) return []
+  const variants = new Set([normalized])
+
+  // TMDB иногда хорошо обрабатывает запрос с правильным разделительным ъ,
+  // хотя исходный пользовательский ввод его пропустил.
+  const chars = [...normalized]
+  const vowels = new Set(['е', 'ю', 'я'])
+  const consonants = /[бвгджзйклмнпрстфхцчшщ]/
+  for (let i = 1; i < chars.length; i++) {
+    if (vowels.has(chars[i]) && consonants.test(chars[i - 1])) {
+      variants.add([...chars.slice(0, i), 'ъ', ...chars.slice(i)].join(''))
+    }
+  }
+  return [...variants].slice(0, 4)
+}
+
+function mapLocalMovieToSearchItem(row) {
+  return {
+    id: Number(row.tmdb_id),
+    media_type: row.type === 'TV_SERIES' ? 'tv' : 'movie',
+    title: row.type === 'FILM' ? row.name_ru : undefined,
+    name: row.type === 'TV_SERIES' ? row.name_ru : undefined,
+    original_title: row.type === 'FILM' ? row.name_original : undefined,
+    original_name: row.type === 'TV_SERIES' ? row.name_original : undefined,
+    release_date: row.type === 'FILM' && row.year ? `${row.year}-01-01` : undefined,
+    first_air_date: row.type === 'TV_SERIES' && row.year ? `${row.year}-01-01` : undefined,
+    poster_path: null,
+    poster_url_preview: row.poster_url_preview,
+    _fromLocalIndex: true,
+  }
+}
+
 app.get('/api/kinopoisk/search', authMiddleware, async (req, res) => {
-  const { keyword } = req.query
-  if (!keyword) return res.status(400).json({ error: 'Нет ключевого слова' })
+  const keyword = String(req.query.keyword || '').trim()
+  const normalizedKeyword = normalizeMovieSearch(keyword)
+  if (!normalizedKeyword) return res.status(400).json({ error: 'Нет ключевого слова' })
+  if ([...normalizedKeyword].length < 2) {
+    return res.json({ films: [], searchMode: 'exact-only' })
+  }
+
   try {
-    const data = await tmdbFetch(
-      `${TMDB_BASE}/search/multi?query=${encodeURIComponent(keyword)}&language=ru-RU&include_adult=false`
+    // Источник №1: все фильмы/сериалы, которые уже известны нашей БД.
+    // Это и есть настоящий fuzzy-кандидатный индекс, а не только результаты TMDB.
+    const localPromise = pool.query(`
+      SELECT tmdb_id, type, name_ru, name_original, year, poster_url_preview
+      FROM movies
+      WHERE name_ru IS NOT NULL OR name_original IS NOT NULL
+    `)
+
+    // Источник №2: TMDB — чтобы поиск находил новые для нашей БД фильмы.
+    // Levenshtein ранжирует полученные результаты, но TMDB сам по себе
+    // не гарантирует выдачу по произвольной опечатке.
+    const variants = buildMovieSearchVariants(keyword)
+    const tmdbPromise = Promise.allSettled(
+      variants.map(variant =>
+        tmdbFetch(
+          `${TMDB_BASE}/search/multi?query=${encodeURIComponent(variant)}&language=ru-RU&include_adult=false`
+        )
+      )
     )
 
-    const results = (data.results || [])
-      .filter(i => i.media_type === 'movie' || i.media_type === 'tv')
+    const [localResult, tmdbSettled] = await Promise.all([localPromise, tmdbPromise])
+    const candidates = new Map()
 
-    const refs = results.map(i => ({
-      id: i.id,
-      type: i.media_type === 'tv' ? 'TV_SERIES' : 'FILM',
-    }))
+    for (const row of localResult.rows) {
+      const item = mapLocalMovieToSearchItem(row)
+      candidates.set(`${item.media_type}:${item.id}`, item)
+    }
+
+    let tmdbSucceeded = false
+    for (const result of tmdbSettled) {
+      if (result.status !== 'fulfilled') continue
+      tmdbSucceeded = true
+      for (const item of result.value.results || []) {
+        if (item.media_type !== 'movie' && item.media_type !== 'tv') continue
+        const key = `${item.media_type}:${item.id}`
+        const existing = candidates.get(key)
+        // Предпочитаем свежую запись TMDB, но сохраняем локальный постер как fallback.
+        candidates.set(key, {
+          ...existing,
+          ...item,
+          poster_path: item.poster_path || existing?.poster_path || null,
+          poster_url_preview: existing?.poster_url_preview || null,
+        })
+      }
+    }
+
+    if (!tmdbSucceeded && localResult.rows.length === 0) {
+      const failed = tmdbSettled.find(result => result.status === 'rejected')
+      throw failed?.reason || new Error('Search providers unavailable')
+    }
+
+    const ranked = [...candidates.values()]
+      .map((item, index) => {
+        const titles = [
+          item.title, item.name, item.original_title, item.original_name
+        ]
+        const score = movieTitleMatchScore(keyword, titles)
+        return { item, score, index }
+      })
+      .filter(result => result.score !== null)
+      .sort((a, b) => a.score - b.score || a.index - b.index)
+      .slice(0, 60)
+
+    const results = ranked.map(result => result.item)
+    const ids = results.map(item => item.id)
     const statusMap = {}
-    if (refs.length > 0) {
-      const ids = refs.map(r => r.id)
-      const sr = await pool.query(
+
+    if (ids.length > 0) {
+      const statusResult = await pool.query(
         `SELECT movie_id, movie_type, status FROM user_movies
          WHERE user_id = $1 AND movie_id = ANY($2)`,
         [req.user.id, ids]
       )
-      sr.rows.forEach(r => { statusMap[`${r.movie_id}:${r.movie_type}`] = r.status })
+      statusResult.rows.forEach(row => {
+        statusMap[`${row.movie_id}:${row.movie_type}`] = row.status
+      })
     }
 
     const films = results.map(item => {
       const isTV = item.media_type === 'tv'
       const type = isTV ? 'TV_SERIES' : 'FILM'
+      const releaseDate = item.release_date || item.first_air_date || ''
       return {
         kinopoiskId: item.id,
         tmdbId: item.id,
         nameRu: item.title || item.name || '—',
         nameOriginal: item.original_title || item.original_name || '—',
-        year: parseInt((item.release_date || item.first_air_date || '').slice(0, 4)) || 0,
+        year: parseInt(releaseDate.slice(0, 4)) || 0,
         type,
-        posterUrlPreview: item.poster_path ? `${IMAGE_BASE}w200${item.poster_path}` : null,
+        posterUrlPreview: item.poster_path
+          ? `${IMAGE_BASE}w200${item.poster_path}`
+          : item.poster_url_preview || null,
         status: statusMap[`${item.id}:${type}`] || 'not_watched',
       }
     })
-    res.json({ films })
+
+    res.json({ films, fuzzy: true })
   } catch (err) {
-    console.error(err)
+    console.error('Kinopoisk fuzzy search error:', err)
     res.status(500).json({ error: 'Ошибка поиска' })
   }
 })

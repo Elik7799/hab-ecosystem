@@ -10,6 +10,7 @@ html {
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  padding-bottom: 70px;
 }
 
 .app-wrapper {
@@ -28,18 +29,26 @@ body {
 /* ________________Header_______________ */
 
 .header-navbar {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
   z-index: 100;
   height: 70px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px;
+  padding: 0 15px;
   background-color: var(--middle);
-  border-bottom: solid var(--dop) 1px;
-  box-shadow: 0 2px 12px var(--dop);
+  border-top: solid var(--dop) 1px;
+  box-shadow: 0 -2px 12px var(--dop);
   backdrop-filter: blur(10px);
+}
+
+.header-left-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .header-logo {
@@ -51,6 +60,7 @@ body {
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(199, 0, 0, 0.35);
   white-space: nowrap;
+  justify-content: center;
 }
 
 .header-logotxt {
@@ -59,6 +69,9 @@ body {
   font-size: 18px;
   letter-spacing: 1px;
 }
+
+.logo-desktop { display: inline; }
+.logo-mobile { display: none; }
 
 .header-div {
   display: flex;
@@ -70,13 +83,21 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 7px 12px;
+  padding: 8px 12px;
   font-size: 15px;
   font-weight: 600;
   color: rgb(199, 0, 0);
   border-radius: 10px;
   text-decoration: none;
   white-space: nowrap;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.header-button:hover {
+  background: rgba(199, 0, 0, 0.08);
 }
 
 .header-button.active {
@@ -85,25 +106,11 @@ body {
   box-shadow: 0 4px 12px rgba(199, 0, 0, 0.35);
 }
 
-.header-buttonlogin {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 12px;
-  font-size: 15px;
-  font-weight: 600;
-  color: white;
-  border-radius: 10px;
-  text-decoration: none;
-  white-space: nowrap;
-  background-color: rgb(199, 0, 0);
-}
-
 .header-user {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
+  padding: 8px 12px;
   font-size: 15px;
   font-weight: 600;
   color: rgb(199, 0, 0);
@@ -112,88 +119,87 @@ body {
   white-space: nowrap;
 }
 
-.header-button[title="Выйти"] {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: rgb(199, 0, 0);
+.header-dropdown-container {
+  position: relative;
 }
 
-/* ________________ Адаптивный хедер ________________ */
-
-.header-div-desktop {
-  display: flex;
+.header-chevron {
+  margin-left: 4px;
 }
 
-.header-div-mobile {
-  display: none;
-}
-
-.header-burger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  background: transparent;
-  border: none;
-  color: rgb(199, 0, 0);
-  cursor: pointer;
-  border-radius: 8px;
-}
-
-.header-mobile-dropdown {
+.header-dropdown-menu {
   position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
   background: var(--middle);
-  border-bottom: 2px solid rgb(199, 0, 0);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--dop);
+  border-radius: 12px;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
-  padding: 8px 0;
-  z-index: 999;
-  animation: slideDown 0.2s ease;
+  min-width: 180px;
+  padding: 6px;
+  z-index: 200;
+  animation: dropdownFadeIn 0.2s ease;
 }
 
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes dropdownFadeIn {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 
-.header-mobile-item {
+.header-dropdown-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 20px;
-  font-size: 16px;
-  font-weight: 600;
+  gap: 10px;
+  padding: 10px 14px;
   color: var(--dop);
   text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background 0.2s, color 0.2s;
   background: transparent;
   border: none;
+  width: 100%;
   cursor: pointer;
   text-align: left;
-  width: 100%;
 }
 
-.header-mobile-item-active {
-  background: rgba(199, 0, 0, 0.08);
+.header-dropdown-item.active {
+  background: rgba(199, 0, 0, 0.1);
   color: rgb(199, 0, 0);
 }
 
-.header-mobile-item-logout {
+.header-dropdown-divider {
+  height: 1px;
+  background: var(--dop);
+  opacity: 0.2;
+  margin: 6px 0;
+}
+
+.header-dropdown-item-logout {
   color: rgb(199, 0, 0);
-  border-top: 1px solid var(--dop);
-  margin-top: 4px;
-  padding-top: 18px;
+}
+
+.header-dropdown-menu-right {
+  left: auto;
+  right: 0;
+  transform: none; /* Убираем сдвиг на 50% влево */
+  animation: dropdownFadeInRight 0.2s ease;
+}
+
+@keyframes dropdownFadeInRight {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* ________________Footer_______________ */
@@ -792,28 +798,39 @@ body {
   cursor: pointer;
 }
 
+
 .moviedetail-moviesscroll {
   display: flex;
+  flex-direction: row;
   gap: 15px;
+  width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
   padding-bottom: 12px;
   scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: rgba(199, 0, 0, 0.4) transparent;
+  cursor: auto;
+  user-select: auto;
+  -webkit-user-select: auto;
 }
 
 .moviedetail-moviesscroll::-webkit-scrollbar {
-  height: 8px;
+  height: 7px;
 }
 
 .moviedetail-moviesscroll::-webkit-scrollbar-track {
-  background: rgba(199, 0, 0, 0.08);
-  border-radius: 4px;
+  background: transparent;
 }
 
 .moviedetail-moviesscroll::-webkit-scrollbar-thumb {
   background: rgba(199, 0, 0, 0.4);
-  border-radius: 4px;
+  border-radius: 10px;
+}
+
+.moviedetail-moviesscroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(199, 0, 0, 0.7);
 }
 
 .moviedetail-moviecard.status-want_to_watch {
@@ -2021,13 +2038,13 @@ body {
 
 .notif-btn {
   position: relative;
-  background-color: var(--leader);
+  background-color: transparent; /* Убрал var(--leader), чтобы не было квадрата на фоне */
 }
 
 .notif-badge {
   position: absolute;
-  top: -4px;
-  right: -4px;
+  top: -2px;
+  right: -2px;
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
@@ -2039,22 +2056,32 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid white;
+  border: 2px solid var(--middle); /* Подстраивается под тему */
+  pointer-events: none;
 }
 
 .notif-dropdown {
   position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
+  bottom: calc(100% + 12px); /* Открывается ВВЕРХ с отступом */
+  right: 0;                  /* Прижат к правому краю, чтобы не вылезти за экран справа */
   width: 320px;
+  max-width: calc(100vw - 30px); /* Защита от вылезания за экран на мобилках */
   max-height: 480px;
   background: var(--middle);
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--dop);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.15); /* ТЕНЬ ТЕПЕРЬ НАПРАВЛЕНА ВВЕРХ */
   overflow: hidden;
   z-index: 1000;
   display: flex;
   flex-direction: column;
+  animation: notifFadeIn 0.2s ease;
+}
+
+/* Анимация выезда снизу вверх */
+@keyframes notifFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .notif-header {
@@ -2062,7 +2089,7 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 14px 16px;
-  border-bottom: 1px solid red;
+  border-bottom: 1px solid rgba(199, 0, 0, 0.2); /* Сделал рамку аккуратнее */
 }
 
 .notif-title {
@@ -2081,9 +2108,14 @@ body {
   padding: 0;
 }
 
+.notif-read-all:hover {
+  text-decoration: underline;
+}
+
 .notif-list {
   overflow-y: auto;
   flex: 1;
+  overscroll-behavior: contain; /* Предотвращает прокрутку страницы, когда листаем уведомления */
 }
 
 .notif-item {
@@ -2093,12 +2125,21 @@ body {
   padding: 12px 16px;
   background: var(--middle);
   border: none;
-  border-bottom: 1px solid red;
+  border-bottom: 1px solid rgba(199, 0, 0, 0.1);
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+.notif-item:hover {
+  background: rgba(0, 0, 0, 0.03);
 }
 
 .notif-item-unread {
-  background: rgba(199, 0, 0, 0.04);
+  background: rgba(199, 0, 0, 0.06);
+}
+
+.notif-item-unread:hover {
+  background: rgba(199, 0, 0, 0.1);
 }
 
 .notif-message {

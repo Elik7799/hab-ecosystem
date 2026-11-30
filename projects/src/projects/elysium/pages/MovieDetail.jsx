@@ -49,8 +49,41 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
   const relationsScrollRef = useRef(null)
   const similarsScrollRef = useRef(null)
 
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [id, pathType])
+
   useScrollRestore(`detail-scroll-${pathType}-${id}`, !loading)
 
+  useEffect(() => {
+    return () => {
+      if (relationsScrollRef.current) {
+        sessionStorage.setItem(`detail-scroll-rel-${id}`, relationsScrollRef.current.scrollLeft)
+      }
+      if (similarsScrollRef.current) {
+        sessionStorage.setItem(`detail-scroll-sim-${id}`, similarsScrollRef.current.scrollLeft)
+      }
+    }
+  }, [id])
+
+  useEffect(() => {
+    if (loading) return
+
+    const timer = setTimeout(() => {
+      if (relationsScrollRef.current) {
+        const saved = sessionStorage.getItem(`detail-scroll-rel-${id}`)
+        if (saved) relationsScrollRef.current.scrollLeft = Number(saved)
+      }
+      if (similarsScrollRef.current) {
+        const saved = sessionStorage.getItem(`detail-scroll-sim-${id}`)
+        if (saved) similarsScrollRef.current.scrollLeft = Number(saved)
+      }
+    }, 100)
+
+    return () => clearTimeout(timer)
+  }, [loading, relations, similars, id])
+
+  // Загрузка данных из кэша
   useEffect(() => {
     if (!id) return;
     const cached = sessionStorage.getItem(`movie-data-${pathType}-${id}`);
@@ -643,8 +676,8 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       {relations.length > 0 && (
         <div className="moviedetail-similars">
           <h2 className="moviedetail-heading">Связанные</h2>
-          <div 
-            className="moviedetail-moviesscroll" 
+          <div
+            className="moviedetail-moviesscroll"
             ref={relationsScrollRef}
             onScroll={(e) => sessionStorage.setItem(`detail-scroll-rel-${id}`, e.target.scrollLeft)}
           >
@@ -656,8 +689,8 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       {similars.length > 0 && (
         <div className="moviedetail-similars">
           <h2 className="moviedetail-heading">Похожие</h2>
-          <div 
-            className="moviedetail-moviesscroll" 
+          <div
+            className="moviedetail-moviesscroll"
             ref={similarsScrollRef}
             onScroll={(e) => sessionStorage.setItem(`detail-scroll-sim-${id}`, e.target.scrollLeft)}
           >

@@ -1,27 +1,30 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
-import { House, Users, Sparkles, User, LogOut, Menu, X, Sun, Moon, Tv, Film, PauseCircle, Bookmark } from 'lucide-react'
+import {
+  House, Users, Sparkles, User, LogOut, Sun, Moon,
+  Tv, Film, PauseCircle, Bookmark, ChevronDown
+} from 'lucide-react'
 import { useAuth } from '../context/ElysiumAuthContext'
 import ElysiumNotificationsBell from './ElysiumNotificationsBell'
 import { useTheme } from '../../../context/ThemeContext'
-
 
 export default function ElysiumHeader() {
   const { theme, toggleTheme } = useTheme()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [menuOpen, setMenuOpen] = useState(false)
+
+  const [openDropdown, setOpenDropdown] = useState(null)
   const menuRef = useRef(null)
 
   useEffect(() => {
-    setMenuOpen(false)
+    setOpenDropdown(null)
   }, [location.pathname])
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setMenuOpen(false)
+        setOpenDropdown(null)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
@@ -29,19 +32,31 @@ export default function ElysiumHeader() {
   }, [])
 
   const handleLogout = () => {
-    setMenuOpen(false)
+    setOpenDropdown(null)
     logout()
     navigate('/elysium/login')
   }
 
+  const toggleDropdown = (name) => {
+    setOpenDropdown(prev => prev === name ? null : name)
+  }
+
+  // Обрезаем имя пользователя, если оно длиннее 10 символов
+  const displayName = user?.name?.length > 10
+    ? user.name.slice(0, 10) + '...'
+    : user?.name
+
   return (
     <nav className="header-navbar" ref={menuRef}>
-      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+
+      {/* ЛЕВАЯ ЧАСТЬ: Лого, Тема */}
+      <div className="header-left-group">
         <Link to="/">
           <div className="hab-logo">H</div>
         </Link>
-        <Link to="/elysium" className="header-logo">
-          <span className="header-logotxt">Elysium</span>
+        <Link to="/elysium" className="header-logo" aria-label="Elysium">
+          <span className="header-logotxt logo-desktop">Elysium</span>
+          <span className="header-logotxt logo-mobile">E</span>
         </Link>
         <button
           type="button"
@@ -53,205 +68,80 @@ export default function ElysiumHeader() {
         </button>
       </div>
 
-      <div className="header-div header-div-desktop">
-        
-        <NavLink to="/elysium" end className={({ isActive }) => isActive ? 'header-button active' : 'header-button'}>
-          <House />
-        </NavLink>
+      {/* ПРАВАЯ ЧАСТЬ: Навигация */}
+      <div className="header-div">
 
         {user && (
           <>
-            <NavLink to="/elysium/my-series" className={({ isActive }) => isActive ? 'header-button active' : 'header-button'} title="Мои сериалы">
-              <Tv />
+            <NavLink to="/elysium" end className={({ isActive }) => isActive ? 'header-button active' : 'header-button'} title="Главная">
+              <House />
             </NavLink>
 
-            <NavLink to="/elysium/planned-series" className={({ isActive }) => isActive ? 'header-button active' : 'header-button'} title="Буду смотреть">
-              <Bookmark />
-            </NavLink>
+            <ElysiumNotificationsBell />
+
+            <div className="header-dropdown-container">
+              <button
+                className={`header-button ${openDropdown === 'series' ? 'active' : ''}`}
+                onClick={() => toggleDropdown('series')}
+                title="Сериалы"
+              >
+                <Tv /> <ChevronDown size={14} className="header-chevron" />
+              </button>
+              {openDropdown === 'series' && (
+                <div className="header-dropdown-menu">
+                  <NavLink to="/elysium/my-series" className="header-dropdown-item">
+                    <Tv size={16} /> Смотрю
+                  </NavLink>
+                  <NavLink to="/elysium/planned-series" className="header-dropdown-item">
+                    <Bookmark size={16} /> Буду смотреть
+                  </NavLink>
+                  <NavLink to="/elysium/dropped-series" className="header-dropdown-item">
+                    <PauseCircle size={16} /> Перестал
+                  </NavLink>
+                </div>
+              )}
+            </div>
 
             <NavLink to="/elysium/my-movies" className={({ isActive }) => isActive ? 'header-button active' : 'header-button'} title="Мои фильмы">
               <Film />
             </NavLink>
 
-            <NavLink to="/elysium/dropped-series" className={({ isActive }) => isActive ? 'header-button active' : 'header-button'} title="Перестал смотреть">
-              <PauseCircle />
-            </NavLink>
-
-            <NavLink to="/elysium/friends" className={({ isActive }) => isActive ? 'header-button active' : 'header-button'} title="Друзья">
-              <Users />
-            </NavLink>
-
-            <NavLink to="/elysium/match" className={({ isActive }) => isActive ? 'header-button active' : 'header-button'} title="Кино-Подбор">
-              <Sparkles />
-            </NavLink>
-
-            <ElysiumNotificationsBell />
-          </>
-        )}
-
-        {user ? (
-          <>
-            <Link to="/elysium/profile" className="header-user">
-              <User size={18} />
-              <span>@{user.name}</span>
-            </Link>
-            <button
-              type="button"
-              className="header-button"
-              onClick={handleLogout}
-              title="Выйти"
-            >
-              <LogOut />
-            </button>
-          </>
-        ) : (
-          <NavLink
-            to="/elysium/login"
-            className={({ isActive }) =>
-              isActive ? 'header-buttonlogin active' : 'header-buttonlogin'
-            }
-          >
-            Войти
-          </NavLink>
-        )}
-      </div>
-
-      <div className="header-div-mobile">
-        {user && <ElysiumNotificationsBell />}
-
-        <button
-          type="button"
-          className="header-burger"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-label="Меню"
-        >
-          {menuOpen ? <X /> : <Menu />}
-        </button>
-      </div>
-
-      {menuOpen && (
-        <div className="header-mobile-dropdown">
-          <NavLink
-            to="/elysium"
-            end
-            className={({ isActive }) =>
-              isActive
-                ? 'header-mobile-item header-mobile-item-active'
-                : 'header-mobile-item'
-            }
-            onClick={() => setMenuOpen(false)}
-          >
-            <House size={20} />
-            <span>Главная</span>
-          </NavLink>
-
-          {user && (
-            <>
-              <NavLink to="/elysium/my-series" className={({ isActive }) =>
-                isActive
-                  ? 'header-mobile-item header-mobile-item-active'
-                  : 'header-mobile-item'
-              }>
-                <Tv size={20} />
-                <span>Мои сериалы</span>
-              </NavLink>
-
-              <NavLink to="/elysium/planned-series" className={({ isActive }) =>
-                isActive
-                  ? 'header-mobile-item header-mobile-item-active'
-                  : 'header-mobile-item'
-              }>
-                <Bookmark size={20} />
-                <span>Буду смотреть</span>
-              </NavLink>
-
-              <NavLink to="/elysium/my-movies" className={({ isActive }) =>
-                isActive
-                  ? 'header-mobile-item header-mobile-item-active'
-                  : 'header-mobile-item'
-              }>
-                <Film size={20} />
-                <span>Мои фильмы</span>
-              </NavLink>
-
-              <NavLink
-                to="/elysium/dropped-series"
-                className={({ isActive }) =>
-                  isActive ? 'header-mobile-item header-mobile-item-active' : 'header-mobile-item'
-                }
-                onClick={() => setMenuOpen(false)}
-              >
-                <PauseCircle size={20} />
-                <span>Перестал смотреть</span>
-              </NavLink>
-
-              <NavLink
-                to="/elysium/friends"
-                className={({ isActive }) =>
-                  isActive
-                    ? 'header-mobile-item header-mobile-item-active'
-                    : 'header-mobile-item'
-                }
-                onClick={() => setMenuOpen(false)}
-              >
-                <Users size={20} />
-                <span>Друзья</span>
-              </NavLink>
-
-              <NavLink
-                to="/elysium/match"
-                className={({ isActive }) =>
-                  isActive
-                    ? 'header-mobile-item header-mobile-item-active'
-                    : 'header-mobile-item'
-                }
-                onClick={() => setMenuOpen(false)}
-              >
-                <Sparkles size={20} />
-                <span>Кино-Подбор</span>
-              </NavLink>
-
-              <NavLink
-                to="/elysium/profile"
-                className={({ isActive }) =>
-                  isActive
-                    ? 'header-mobile-item header-mobile-item-active'
-                    : 'header-mobile-item'
-                }
-                onClick={() => setMenuOpen(false)}
-              >
-                <User size={20} />
-                <span>@{user.name}</span>
-              </NavLink>
-
+            <div className="header-dropdown-container">
               <button
-                type="button"
-                className="header-mobile-item header-mobile-item-logout"
-                onClick={handleLogout}
+                className={`header-button ${openDropdown === 'social' ? 'active' : ''}`}
+                onClick={() => toggleDropdown('social')}
+                title="Социальное"
               >
-                <LogOut size={20} />
-                <span>Выйти</span>
+                <Users /> <ChevronDown size={14} className="header-chevron" />
               </button>
-            </>
-          )}
+              {openDropdown === 'social' && (
+                <div className="header-dropdown-menu header-dropdown-menu-right">
+                  <NavLink to="/elysium/friends" className="header-dropdown-item">
+                    <Users size={16} /> Друзья
+                  </NavLink>
+                  <NavLink to="/elysium/match" className="header-dropdown-item">
+                    <Sparkles size={16} /> Кино-Подбор
+                  </NavLink>
 
-          {!user && (
-            <NavLink
-              to="/elysium/login"
-              className={({ isActive }) =>
-                isActive
-                  ? 'header-mobile-item header-mobile-item-active'
-                  : 'header-mobile-item'
-              }
-              onClick={() => setMenuOpen(false)}
-            >
-              <User size={20} />
-              <span>Войти</span>
-            </NavLink>
-          )}
-        </div>
-      )
-      }
-    </nav >
+                  {/* Разделитель */}
+                  <div className="header-dropdown-divider"></div>
+
+                  <NavLink to="/elysium/profile" className="header-dropdown-item">
+                    <User size={16} /> @{displayName}
+                  </NavLink>
+                  <button
+                    type="button"
+                    className="header-dropdown-item header-dropdown-item-logout"
+                    onClick={handleLogout}
+                  >
+                    <LogOut size={16} /> Выйти
+                  </button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </nav>
   )
 }

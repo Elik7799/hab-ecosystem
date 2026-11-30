@@ -21,7 +21,7 @@
 }
 
 html {
-  background-color: var(--middle);
+  background-color: var(--leader);
 }
 
 body {
@@ -29,7 +29,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: var(--dop);
-  background-color: var(--middle);
+  background-color: var(--leader);
   transition: background-color 0.3s, color 0.3s;
   padding-top: env(safe-area-inset-top);
 }
