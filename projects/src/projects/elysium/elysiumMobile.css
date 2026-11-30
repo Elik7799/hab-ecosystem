@@ -165,6 +165,13 @@
     .profile-moviestatus {
         font-size: 10px;
     }
+
+    .profile-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
 }
 
 /* ________________MovieDetail___________________ */
