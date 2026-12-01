@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Search, Youtube, Users, ExternalLink } from 'lucide-react'
+import { Search, Play, Users, ExternalLink } from 'lucide-react'
 import { useAuth } from '../../elysium/context/ElysiumAuthContext'
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://hab-ecosystem.onrender.com/api'
@@ -79,7 +79,7 @@ export default function YousiumHome() {
   return (
     <div className="yousium-home">
       <section className="yousium-welcome">
-        <div className="yousium-welcome-icon"><Youtube size={30} /></div>
+        <div className="yousium-welcome-icon"><Play size={30} /></div>
         <div>
           <p className="yousium-eyebrow">HAB PROJECT</p>
           <h1>YouSium</h1>
@@ -160,7 +160,7 @@ export default function YousiumHome() {
             </div>
           ) : (
             <div className="yousium-empty-panel">
-              <div className="yousium-empty-icon"><Youtube size={34} /></div>
+              <div className="yousium-empty-icon"><Play size={34} /></div>
               <h3>Пока нет сохранённых каналов</h3>
               <p>Найди интересующий канал через поиск. Добавление каналов в твою коллекцию подключим следующим этапом.</p>
             </div>
