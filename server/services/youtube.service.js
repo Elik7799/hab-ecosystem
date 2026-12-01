@@ -1,46 +1,75 @@
+
 const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3'
 
-function mapChannelSearchItem(item) {
-  const snippet = item.snippet || {}
-  const thumbnails = snippet.thumbnails || {}
+function durationSeconds(value = '') {
+  const match = value.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)
 
-  const thumbnail =
-    thumbnails.medium ||
-    thumbnails.high ||
-    thumbnails.default ||
-    null
+  return match
+    ? Number(match[1] || 0) * 3600 +
+      Number(match[2] || 0) * 60 +
+      Number(match[3] || 0)
+    : 0
+}
+
+function mapChannel(item) {
+  const snippet = item.snippet || {}
+  const thumbs = snippet.thumbnails || {}
 
   return {
-    channelId: item.id?.channelId || item.id,
+    channelId: item.id,
     title: snippet.title || 'Без названия',
     description: snippet.description || '',
     customUrl: snippet.customUrl || null,
-    thumbnailUrl: thumbnail?.url || null,
+    thumbnailUrl: (
+      thumbs.high || thumbs.medium || thumbs.default || {}
+    ).url || null,
+    bannerUrl: item.brandingSettings?.image?.bannerExternalUrl || null,
+    country: snippet.country || null,
     publishedAt: snippet.publishedAt || null,
+    subscriberCount: item.statistics?.hiddenSubscriberCount
+      ? null
+      : item.statistics?.subscriberCount ?? null,
+    videoCount: item.statistics?.videoCount ?? null,
+    viewCount: item.statistics?.viewCount ?? null,
+    uploadsPlaylistId:
+      item.contentDetails?.relatedPlaylists?.uploads || null,
   }
 }
 
-function isoDurationToSeconds(value = '') {
-  const match = value.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)
+function mapVideo(item) {
+  const snippet = item.snippet || {}
+  const thumbs = snippet.thumbnails || {}
 
-  if (!match) return 0
-
-  return (
-    Number(match[1] || 0) * 3600 +
-    Number(match[2] || 0) * 60 +
-    Number(match[3] || 0)
-  )
+  return {
+    videoId: item.id,
+    title: snippet.title || 'Без названия',
+    description: snippet.description || '',
+    thumbnailUrl: (
+      thumbs.maxres ||
+      thumbs.high ||
+      thumbs.medium ||
+      thumbs.default ||
+      {}
+    ).url || null,
+    publishedAt: snippet.publishedAt || null,
+    durationSeconds: durationSeconds(
+      item.contentDetails?.duration || ''
+    ),
+    categoryId: snippet.categoryId || null,
+    viewCount: item.statistics?.viewCount ?? null,
+    likeCount: item.statistics?.likeCount ?? null,
+    commentCount: item.statistics?.commentCount ?? null,
+  }
 }
 
 function createYoutubeService() {
   const apiKey = process.env.YOUTUBE_API_KEY
 
-  async function youtubeRequest(endpoint, params) {
+  async function request(endpoint, params = {}) {
     if (!apiKey) {
       const error = new Error(
         'На сервере не настроен YOUTUBE_API_KEY'
       )
-
       error.status = 503
       throw error
     }
@@ -58,15 +87,15 @@ function createYoutubeService() {
     if (!response.ok) {
       const reason = data.error?.errors?.[0]?.reason
 
-      const message =
+      const error = new Error(
         reason === 'quotaExceeded'
           ? 'Исчерпан дневной лимит YouTube API. Попробуйте позже.'
           : data.error?.message || 'YouTube API вернул ошибку'
+      )
 
-      const error = new Error(message)
-
-      error.status =
-        response.status === 403 ? 502 : response.status
+      error.status = response.status === 403
+        ? 502
+        : response.status
 
       throw error
     }
@@ -74,13 +103,12 @@ function createYoutubeService() {
     return data
   }
 
-  // Поиск каналов
   async function searchChannels({
     query,
     pageToken,
     maxResults = 20,
   }) {
-    const data = await youtubeRequest('search', {
+    const data = await request('search', {
       part: 'snippet',
       type: 'channel',
       q: query,
@@ -90,172 +118,127 @@ function createYoutubeService() {
 
     return {
       channels: (data.items || [])
-        .map(mapChannelSearchItem)
-        .filter((channel) => channel.channelId),
+        .map((item) => ({
+          channelId: item.id?.channelId,
+          title: item.snippet?.title || 'Без названия',
+          description: item.snippet?.description || '',
+          customUrl: item.snippet?.customUrl || null,
+          thumbnailUrl: (
+            item.snippet?.thumbnails?.medium ||
+            item.snippet?.thumbnails?.default ||
+            {}
+          ).url || null,
+          publishedAt: item.snippet?.publishedAt || null,
+        }))
+        .filter((item) => item.channelId),
 
       nextPageToken: data.nextPageToken || null,
     }
   }
 
-  // Информация о канале
   async function getChannel(channelId) {
-    const data = await youtubeRequest('channels', {
+    const data = await request('channels', {
       part: 'snippet,statistics,contentDetails,brandingSettings',
       id: channelId,
     })
 
-    const item = data.items?.[0]
-
-    if (!item) {
+    if (!data.items?.length) {
       const error = new Error('YouTube-канал не найден')
       error.status = 404
       throw error
     }
 
-    const snippet = item.snippet || {}
-    const stats = item.statistics || {}
-    const thumbs = snippet.thumbnails || {}
-    const thumbnail =
-      thumbs.high || thumbs.medium || thumbs.default || null
-
-    const branding = item.brandingSettings || {}
-
-    return {
-      channelId: item.id,
-      title: snippet.title || 'Без названия',
-      description: snippet.description || '',
-      customUrl: snippet.customUrl || null,
-      thumbnailUrl: thumbnail?.url || null,
-      bannerUrl: branding.image?.bannerExternalUrl || null,
-      publishedAt: snippet.publishedAt || null,
-      country: snippet.country || null,
-
-      subscriberCount: stats.hiddenSubscriberCount
-        ? null
-        : stats.subscriberCount ?? null,
-
-      videoCount: stats.videoCount ?? null,
-      viewCount: stats.viewCount ?? null,
-
-      uploadsPlaylistId:
-        item.contentDetails?.relatedPlaylists?.uploads || null,
-    }
+    return mapChannel(data.items[0])
   }
 
-  // Видео из плейлиста загрузок канала
-  async function getChannelVideos(
-    uploadsPlaylistId,
-    { pageToken, maxResults = 50 } = {}
-  ) {
-    if (!uploadsPlaylistId) {
+  async function getPlaylistPage(playlistId, pageToken) {
+    return request('playlistItems', {
+      part: 'snippet,contentDetails',
+      playlistId,
+      maxResults: '50',
+      ...(pageToken ? { pageToken } : {}),
+    })
+  }
+
+  async function getVideoDetails(ids) {
+    if (!ids.length) return []
+
+    const data = await request('videos', {
+      part: 'snippet,contentDetails,statistics',
+      id: ids.join(','),
+    })
+
+    return (data.items || []).map(mapVideo)
+  }
+
+  async function getChannelPreview(channelId, { pageToken } = {}) {
+    const channel = await getChannel(channelId)
+
+    if (!channel.uploadsPlaylistId) {
       return {
+        channel,
         videos: [],
         nextPageToken: null,
       }
     }
 
-    const playlist = await youtubeRequest('playlistItems', {
-      part: 'snippet,contentDetails',
-      playlistId: uploadsPlaylistId,
-      maxResults: String(maxResults),
-      ...(pageToken ? { pageToken } : {}),
-    })
+    const page = await getPlaylistPage(
+      channel.uploadsPlaylistId,
+      pageToken
+    )
 
-    const ids = (playlist.items || [])
-      .map(
-        (item) =>
-          item.contentDetails?.videoId ||
-          item.snippet?.resourceId?.videoId
-      )
+    const ids = (page.items || [])
+      .map((item) => item.contentDetails?.videoId)
       .filter(Boolean)
 
-    let details = []
-
-    if (ids.length) {
-      const videoData = await youtubeRequest('videos', {
-        part: 'snippet,contentDetails,statistics',
-        id: ids.join(','),
-      })
-
-      details = videoData.items || []
-    }
-
-    const detailById = new Map(
-      details.map((item) => [item.id, item])
-    )
-
-    const videos = (playlist.items || [])
-      .map((item) => {
-        const videoId =
-          item.contentDetails?.videoId ||
-          item.snippet?.resourceId?.videoId
-
-        const detail = detailById.get(videoId)
-
-        const snippet = detail?.snippet || item.snippet || {}
-        const thumbnails = snippet.thumbnails || {}
-
-        const thumb =
-          thumbnails.medium ||
-          thumbnails.high ||
-          thumbnails.default ||
-          null
-
-        const stats = detail?.statistics || {}
-
-        return {
-          videoId,
-          title: snippet.title || 'Без названия',
-          description: snippet.description || '',
-          thumbnailUrl: thumb?.url || null,
-
-          publishedAt:
-            detail?.snippet?.publishedAt ||
-            item.contentDetails?.videoPublishedAt ||
-            item.snippet?.publishedAt ||
-            null,
-
-          durationSeconds: isoDurationToSeconds(
-            detail?.contentDetails?.duration || ''
-          ),
-
-          viewCount: stats.viewCount ?? null,
-          likeCount: stats.likeCount ?? null,
-          commentCount: stats.commentCount ?? null,
-        }
-      })
-      .filter((video) => video.videoId)
-
-    videos.sort(
-      (a, b) =>
-        new Date(b.publishedAt || 0) -
-        new Date(a.publishedAt || 0)
-    )
-
-    return {
-      videos,
-      nextPageToken: playlist.nextPageToken || null,
-    }
-  }
-
-  // Полная страница канала
-  async function getChannelPage(channelId, options = {}) {
-    const channel = await getChannel(channelId)
-
-    const page = await getChannelVideos(
-      channel.uploadsPlaylistId,
-      options
-    )
+    const videos = await getVideoDetails(ids)
 
     return {
       channel,
-      ...page,
+      videos,
+      nextPageToken: page.nextPageToken || null,
     }
+  }
+
+  // Загружает все страницы плейлиста загрузок канала.
+  async function getFullChannelSnapshot(channelId) {
+    const channel = await getChannel(channelId)
+    const videos = []
+
+    if (channel.uploadsPlaylistId) {
+      let pageToken
+      let pageCount = 0
+
+      do {
+        const page = await getPlaylistPage(
+          channel.uploadsPlaylistId,
+          pageToken
+        )
+
+        const ids = (page.items || [])
+          .map((item) => item.contentDetails?.videoId)
+          .filter(Boolean)
+
+        videos.push(...await getVideoDetails(ids))
+
+        pageToken = page.nextPageToken || null
+        pageCount += 1
+
+        if (pageCount > 1000) {
+          throw new Error(
+            'Слишком много страниц видео для одного канала'
+          )
+        }
+      } while (pageToken)
+    }
+
+    return { channel, videos }
   }
 
   return {
     searchChannels,
-    getChannelPage,
+    getChannelPreview,
+    getFullChannelSnapshot,
   }
 }
 

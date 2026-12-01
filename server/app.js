@@ -31,23 +31,47 @@ function createApp() {
 
   const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
-    ssl: process.env.DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false },
+    ssl: process.env.DATABASE_SSL === 'false'
+      ? false
+      : { rejectUnauthorized: false },
   })
 
   const httpServer = http.createServer(app)
+
   const io = new Server(httpServer, {
-    cors: { origin: process.env.SOCKET_CORS_ORIGIN || '*', credentials: true },
+    cors: {
+      origin: process.env.SOCKET_CORS_ORIGIN || '*',
+      credentials: true,
+    },
   })
+
   const { onlineUsers } = configureSocket({ io, pool })
 
   const tmdb = createTmdbService({ pool })
-  const series = createSeriesService({ pool, getEpisodesFromDb: tmdb.getEpisodesFromDb })
-  const notifications = createNotificationService({ pool, io, onlineUsers })
+
+  const series = createSeriesService({
+    pool,
+    getEpisodesFromDb: tmdb.getEpisodesFromDb,
+  })
+
+  const notifications = createNotificationService({
+    pool,
+    io,
+    onlineUsers,
+  })
+
   const youtube = createYoutubeService()
 
   const common = {
-    app, pool, authMiddleware, io, onlineUsers,
-    ...tmdb, ...series, ...notifications, youtube,
+    app,
+    pool,
+    authMiddleware,
+    io,
+    onlineUsers,
+    ...tmdb,
+    ...series,
+    ...notifications,
+    youtube,
   }
 
   registerAuthRoutes(common)
@@ -61,7 +85,9 @@ function createApp() {
   registerMatchRoutes(common)
   registerYousiumRoutes(common)
 
-  app.get('/api/health', (_req, res) => res.json({ ok: true }))
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true })
+  })
 
   const jobs = createMaintenanceJobs({
     pool,

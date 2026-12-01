@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Search, Play, Users, ExternalLink, ArrowUpRight } from 'lucide-react'
+import { Search, Play, Users, ExternalLink, ArrowUpRight, CheckCircle2, PauseCircle } from 'lucide-react'
 import { useAuth } from '../../elysium/context/ElysiumAuthContext'
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://hab-ecosystem.onrender.com/api'
@@ -11,7 +11,7 @@ function formatCount(value) {
   return new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumFractionDigits: 1 }).format(count)
 }
 
-function ChannelCard({ channel, showSubscribers = false }) {
+function ChannelCard({ channel, showStatus = false }) {
   return (
     <article className="yousium-channel-card">
       <Link to={`/yousium/channel/${encodeURIComponent(channel.channelId)}`} className="yousium-channel-card-main">
@@ -19,8 +19,12 @@ function ChannelCard({ channel, showSubscribers = false }) {
         <div className="yousium-channel-info">
           <h3>{channel.title}</h3>
           {channel.customUrl && <p className="yousium-channel-handle">{channel.customUrl}</p>}
-          {showSubscribers && channel.subscriberCount != null && <p className="yousium-channel-stats"><Users size={14} /> {formatCount(channel.subscriberCount)} подписчиков</p>}
-          <p className="yousium-channel-description">{channel.description || 'Описание канала отсутствует.'}</p>
+          {showStatus && <p className={`yousium-channel-status ${channel.status === 'stopped' ? 'is-stopped' : 'is-watching'}`}>
+            {channel.status === 'stopped' ? <PauseCircle size={14} /> : <CheckCircle2 size={14} />}
+            {channel.status === 'stopped' ? 'Перестал смотреть' : 'Смотрю'}
+          </p>}
+          {showStatus && <p className="yousium-channel-stats"><Users size={14} /> {formatCount(channel.subscriberCount) || '—'} подписчиков · {channel.markedVideoCount || 0} отмечено</p>}
+          {!showStatus && <p className="yousium-channel-description">{channel.description || 'Описание канала отсутствует.'}</p>}
           <span className="yousium-channel-open">Открыть канал <ArrowUpRight size={15} /></span>
         </div>
       </Link>
@@ -47,11 +51,8 @@ export default function YousiumHome() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Не удалось загрузить каналы')
       setChannels(data.channels || [])
-    } catch (err) {
-      setError(err.message || 'Не удалось загрузить каналы')
-    } finally {
-      setLoadingChannels(false)
-    }
+    } catch (err) { setError(err.message || 'Не удалось загрузить каналы') }
+    finally { setLoadingChannels(false) }
   }, [token])
 
   useEffect(() => { loadSavedChannels() }, [loadSavedChannels])
@@ -77,9 +78,7 @@ export default function YousiumHome() {
         if (currentRequest === requestId.current) setResults(data.channels || [])
       } catch (err) {
         if (currentRequest === requestId.current) { setResults([]); setError(err.message || 'Не удалось выполнить поиск') }
-      } finally {
-        if (currentRequest === requestId.current) setSearching(false)
-      }
+      } finally { if (currentRequest === requestId.current) setSearching(false) }
     }, 550)
     return () => clearTimeout(timer)
   }, [query, token])
@@ -107,16 +106,16 @@ export default function YousiumHome() {
       {isSearching ? (
         <section className="yousium-content-section">
           <div className="yousium-section-heading"><h2>Результаты поиска</h2><span>{searching ? 'Ищем…' : `${results.length} найдено`}</span></div>
-          {searching && results.length === 0 ? <div className="yousium-empty-state"><div className="yousium-spinner" />Поиск каналов…</div>
+          {searching ? <div className="yousium-empty-state"><div className="yousium-spinner" />Ищем каналы…</div>
             : results.length ? <div className="yousium-channel-grid">{results.map((channel) => <ChannelCard key={channel.channelId} channel={channel} />)}</div>
-              : !searching ? <div className="yousium-empty-state">Ничего не найдено. Попробуйте другое название.</div> : null}
+              : <div className="yousium-empty-panel"><h3>Ничего не найдено</h3><p>Попробуй изменить поисковый запрос.</p></div>}
         </section>
       ) : (
         <section className="yousium-content-section">
           <div className="yousium-section-heading"><h2>Мои каналы</h2><span>{channels.length}</span></div>
           {loadingChannels ? <div className="yousium-empty-state"><div className="yousium-spinner" />Загружаем каналы…</div>
-            : channels.length ? <div className="yousium-channel-grid">{channels.map((channel) => <ChannelCard key={channel.channelId} channel={channel} showSubscribers />)}</div>
-              : <div className="yousium-empty-panel"><div className="yousium-empty-icon"><Play size={30} fill="currentColor" /></div><h3>Твоя коллекция каналов</h3><p>Найди интересующий канал с помощью поиска выше.</p></div>}
+            : channels.length ? <div className="yousium-channel-grid">{channels.map((channel) => <ChannelCard key={channel.channelId} channel={channel} showStatus />)}</div>
+              : <div className="yousium-empty-panel"><div className="yousium-empty-icon"><Play size={30} fill="currentColor" /></div><h3>Мои каналы</h3><p>Найди интересующий канал с помощью поиска выше.</p></div>}
         </section>
       )}
     </div>
