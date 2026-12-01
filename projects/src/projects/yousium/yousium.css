@@ -1,0 +1,261 @@
+.yousium-app {
+  --yousium-accent: #1688e8;
+  --yousium-accent-strong: #0874d1;
+  --yousium-accent-soft: rgba(22, 136, 232, 0.13);
+  min-height: 100vh;
+  padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  background: var(--leader);
+  color: var(--dop);
+}
+
+.yousium-main {
+  width: 100%;
+  min-height: calc(100vh - 78px);
+  display: flex;
+  justify-content: center;
+  background: var(--leader);
+}
+
+/* Нижняя навигация — расположение как в Elysium, оформление отдельно */
+.yousium-navbar {
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(70px + env(safe-area-inset-bottom));
+  padding: 0 18px env(safe-area-inset-bottom);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--middle);
+  border-top: 1px solid rgba(22, 136, 232, 0.35);
+  box-shadow: 0 -5px 22px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(14px);
+}
+
+.yousium-nav-left,
+.yousium-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.yousium-hab-logo {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4bffff, #009fc7);
+  color: #fff;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.yousium-brand {
+  color: var(--yousium-accent);
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: 0.2px;
+}
+
+.yousium-nav-button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  color: var(--yousium-accent);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.yousium-nav-button:hover,
+.yousium-nav-button.active {
+  background: var(--yousium-accent);
+  color: #fff;
+}
+
+.yousium-menu-wrap { position: relative; }
+
+.yousium-dropdown {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  min-width: 190px;
+  padding: 7px;
+  border: 1px solid rgba(22, 136, 232, 0.28);
+  border-radius: 13px;
+  background: var(--middle);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.28);
+}
+
+.yousium-dropdown-user {
+  padding: 10px 11px;
+  color: var(--dop);
+  font-size: 13px;
+  font-weight: 750;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yousium-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--dop);
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.yousium-dropdown-item:hover { background: var(--yousium-accent-soft); color: var(--yousium-accent); }
+
+.yousium-home { width: min(100% - 32px, 1180px); padding: 38px 0 28px; }
+
+.yousium-welcome {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  margin-bottom: 27px;
+}
+
+.yousium-welcome-icon,
+.yousium-auth-mark,
+.yousium-empty-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: #fff;
+  background: linear-gradient(140deg, #28a5ff, #0867bd);
+  box-shadow: 0 8px 24px rgba(22, 136, 232, 0.22);
+}
+
+.yousium-welcome-icon { width: 60px; height: 60px; border-radius: 18px; }
+.yousium-eyebrow { margin-bottom: 3px; color: var(--yousium-accent); font-size: 10px; font-weight: 850; letter-spacing: 1.7px; }
+.yousium-welcome h1 { font-size: clamp(27px, 4vw, 36px); line-height: 1.1; font-weight: 850; }
+.yousium-welcome p:last-child { margin-top: 5px; color: var(--dop); opacity: 0.66; font-size: 14px; }
+
+.yousium-search-section {
+  padding: 17px;
+  border: 1px solid rgba(22, 136, 232, 0.22);
+  border-radius: 17px;
+  background: var(--middle);
+}
+
+.yousium-search-box {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid rgba(22, 136, 232, 0.38);
+  border-radius: 12px;
+  color: var(--yousium-accent);
+  background: var(--leader);
+}
+
+.yousium-search-box:focus-within { border-color: var(--yousium-accent); box-shadow: 0 0 0 3px var(--yousium-accent-soft); }
+.yousium-search-box input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--dop); font-size: 16px; }
+.yousium-search-box input::placeholder { color: var(--dop); opacity: 0.42; }
+.yousium-search-box input::-webkit-search-cancel-button { display: none; }
+.yousium-search-box button { padding: 2px 6px; background: transparent; color: var(--dop); opacity: 0.65; font-size: 25px; cursor: pointer; }
+.yousium-search-hint { margin: 9px 2px 0; color: var(--dop); opacity: 0.52; font-size: 12px; }
+
+.yousium-content-section { margin-top: 30px; }
+.yousium-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+.yousium-section-heading h2 { font-size: 19px; font-weight: 800; }
+.yousium-section-heading span { color: var(--yousium-accent); font-size: 13px; font-weight: 750; }
+
+.yousium-channel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 13px; }
+.yousium-channel-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(22, 136, 232, 0.18);
+  border-radius: 15px;
+  background: var(--middle);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.yousium-channel-card:hover { border-color: rgba(22, 136, 232, 0.58); transform: translateY(-2px); }
+.yousium-channel-avatar { width: 62px; height: 62px; flex: 0 0 62px; border-radius: 50%; object-fit: cover; background: var(--yousium-accent-soft); }
+.yousium-channel-info { min-width: 0; flex: 1; }
+.yousium-channel-info h3 { margin: 1px 0 4px; color: var(--dop); font-size: 15px; line-height: 1.35; font-weight: 800; overflow-wrap: anywhere; }
+.yousium-channel-handle { margin-bottom: 6px; color: var(--yousium-accent); font-size: 12px; }
+.yousium-channel-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; color: var(--dop); opacity: 0.62; font-size: 12px; line-height: 1.5; white-space: pre-line; }
+.yousium-channel-stats { display: flex; align-items: center; gap: 5px; margin: 7px 0; color: var(--dop); opacity: 0.62; font-size: 12px; }
+.yousium-channel-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; color: var(--yousium-accent); font-size: 12px; font-weight: 750; }
+.yousium-channel-link:hover { color: var(--yousium-accent-strong); }
+
+.yousium-empty-state,
+.yousium-empty-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 36px 20px;
+  border: 1px dashed rgba(22, 136, 232, 0.32);
+  border-radius: 15px;
+  color: var(--dop);
+  text-align: center;
+  opacity: 0.76;
+  font-size: 14px;
+}
+.yousium-empty-panel { padding: 44px 20px; background: var(--middle); border-style: solid; opacity: 1; }
+.yousium-empty-icon { width: 62px; height: 62px; margin-bottom: 5px; border-radius: 19px; }
+.yousium-empty-panel h3 { font-size: 17px; }
+.yousium-empty-panel p { max-width: 470px; color: var(--dop); opacity: 0.58; font-size: 13px; line-height: 1.6; }
+.yousium-search-disclaimer { margin-top: 12px; color: var(--dop); opacity: 0.42; font-size: 11px; }
+.yousium-error-banner { margin-top: 16px; padding: 12px 14px; border: 1px solid rgba(230, 70, 70, 0.35); border-radius: 10px; color: #ff7777; background: rgba(220, 40, 40, 0.08); font-size: 13px; }
+.yousium-spinner { width: 20px; height: 20px; border: 2px solid rgba(22, 136, 232, 0.2); border-top-color: var(--yousium-accent); border-radius: 50%; animation: yousium-spin 0.75s linear infinite; }
+@keyframes yousium-spin { to { transform: rotate(360deg); } }
+
+.yousium-auth-page { width: 100%; display: flex; justify-content: center; align-items: center; padding: 35px 16px; }
+.yousium-auth-card { width: min(100%, 430px); display: flex; flex-direction: column; gap: 17px; padding: 30px; border: 1px solid rgba(22, 136, 232, 0.24); border-radius: 20px; background: var(--middle); box-shadow: 0 15px 50px rgba(0, 0, 0, 0.16); }
+.yousium-register-card { width: min(100%, 470px); gap: 13px; }
+.yousium-auth-mark { width: 48px; height: 48px; margin: 0 auto 2px; border-radius: 15px; font-size: 25px; font-weight: 900; }
+.yousium-auth-card h1 { text-align: center; font-size: 24px; font-weight: 850; }
+.yousium-auth-subtitle { margin-top: -10px; color: var(--dop); opacity: 0.55; text-align: center; font-size: 13px; }
+.yousium-field { display: flex; flex-direction: column; gap: 7px; color: var(--dop); font-size: 13px; font-weight: 650; }
+.yousium-field input { width: 100%; min-height: 45px; padding: 11px 13px; border: 1px solid rgba(22, 136, 232, 0.25); border-radius: 10px; outline: none; background: var(--leader); color: var(--dop); font-size: 15px; }
+.yousium-field input:focus { border-color: var(--yousium-accent); box-shadow: 0 0 0 3px var(--yousium-accent-soft); }
+.yousium-field small { color: #ff7777; font-size: 11px; font-weight: 500; }
+.yousium-primary-button { min-height: 46px; margin-top: 3px; border-radius: 11px; background: linear-gradient(110deg, #1688e8, #0867bd); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; transition: filter 0.18s ease, transform 0.18s ease; }
+.yousium-primary-button:hover:not(:disabled) { filter: brightness(1.1); }
+.yousium-primary-button:active:not(:disabled) { transform: scale(0.99); }
+.yousium-primary-button:disabled { opacity: 0.6; cursor: wait; }
+.yousium-form-error { color: #ff7777; font-size: 12px; }
+.yousium-auth-switch { color: var(--dop); opacity: 0.65; text-align: center; font-size: 13px; }
+.yousium-auth-switch a { color: var(--yousium-accent); font-weight: 800; opacity: 1; }
+.yousium-state { padding: 60px 20px; color: var(--dop); text-align: center; }
+
+@media (max-width: 600px) {
+  .yousium-navbar { padding-left: 11px; padding-right: 11px; }
+  .yousium-nav-left, .yousium-nav-right { gap: 6px; }
+  .yousium-brand { font-size: 17px; }
+  .yousium-nav-button { min-height: 40px; padding: 8px 9px; gap: 5px; }
+  .yousium-home-label, .yousium-social-label { display: none; }
+  .yousium-home { width: min(100% - 24px, 1180px); padding-top: 25px; }
+  .yousium-welcome { gap: 13px; }
+  .yousium-welcome-icon { width: 52px; height: 52px; border-radius: 15px; }
+  .yousium-search-section { padding: 12px; }
+  .yousium-channel-grid { grid-template-columns: 1fr; }
+  .yousium-auth-card { padding: 23px 19px; }
+}

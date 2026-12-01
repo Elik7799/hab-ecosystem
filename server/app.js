@@ -10,6 +10,7 @@ const configureSocket = require('./socket')
 const createTmdbService = require('./services/tmdb.service')
 const createSeriesService = require('./services/series.service')
 const createNotificationService = require('./services/notifications.service')
+const createYoutubeService = require('./services/youtube.service')
 const createMaintenanceJobs = require('./jobs/maintenance')
 
 const registerAuthRoutes = require('./routes/auth.routes')
@@ -21,6 +22,7 @@ const registerFriendsRoutes = require('./routes/friends.routes')
 const registerNotificationsRoutes = require('./routes/notifications.routes')
 const registerUsersRoutes = require('./routes/users.routes')
 const registerMatchRoutes = require('./routes/match.routes')
+const registerYousiumRoutes = require('./routes/yousium.routes')
 
 function createApp() {
   const app = express()
@@ -41,10 +43,11 @@ function createApp() {
   const tmdb = createTmdbService({ pool })
   const series = createSeriesService({ pool, getEpisodesFromDb: tmdb.getEpisodesFromDb })
   const notifications = createNotificationService({ pool, io, onlineUsers })
+  const youtube = createYoutubeService()
 
   const common = {
     app, pool, authMiddleware, io, onlineUsers,
-    ...tmdb, ...series, ...notifications,
+    ...tmdb, ...series, ...notifications, youtube,
   }
 
   registerAuthRoutes(common)
@@ -56,6 +59,7 @@ function createApp() {
   registerNotificationsRoutes(common)
   registerUsersRoutes(common)
   registerMatchRoutes(common)
+  registerYousiumRoutes(common)
 
   app.get('/api/health', (_req, res) => res.json({ ok: true }))
 

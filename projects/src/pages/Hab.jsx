@@ -14,6 +14,15 @@ const projects = [
   },
 
   {
+    id: 'yousium',
+    title: 'YouSium',
+    description: 'Трекер YouTube-каналов и видеороликов.',
+    icon: '▶️',
+    path: '/yousium',
+    disabled: false,
+  },
+
+  {
     id: 'cluedo',
     title: 'Cluedo',
     description: 'Интерактивная таблица для настольной игры. Ищите убийцу вместе.',

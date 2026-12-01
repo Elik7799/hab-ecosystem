@@ -6,6 +6,7 @@ const APP_CONFIG = {
   '/':        { title: 'Hub',     icon: '/icons/hub-icon.png' },
   '/cluedo':  { title: 'Cluedo',     icon: '/icons/cluedo-icon.png' },
   '/buckshot':{ title: 'Buckshot',     icon: '/icons/buckshot-icon.png' },
+  '/yousium':{ title: 'YouSium',     icon: '/icons/yousium-icon.png' },
 }
 
 export default function DynamicAppIcon() {
