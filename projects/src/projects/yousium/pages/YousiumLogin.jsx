@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../elysium/context/ElysiumAuthContext'
-import { showError, showSuccess } from '../../../utils/ElysiumToast'
+import { showError, showSuccess } from '../utils/yousiumToast'
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://hab-ecosystem.onrender.com/api'
 

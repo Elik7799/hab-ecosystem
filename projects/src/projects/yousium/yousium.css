@@ -259,3 +259,75 @@
   .yousium-channel-grid { grid-template-columns: 1fr; }
   .yousium-auth-card { padding: 23px 19px; }
 }
+
+/* YouSium layout corrections and channel page */
+.yousium-app { min-height: 100dvh; padding-bottom: 0; box-sizing: border-box; overflow-x: clip; }
+.yousium-main { min-height: 100dvh; padding: 0 0 calc(82px + env(safe-area-inset-bottom)); box-sizing: border-box; align-items: flex-start; }
+.yousium-home { padding-bottom: 18px; }
+.yousium-channel-card-main { display: flex; align-items: flex-start; gap: 14px; min-width: 0; flex: 1; color: inherit; }
+.yousium-channel-card-main:hover { color: inherit; }
+.yousium-channel-open { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; color: var(--yousium-accent); font-size: 12px; font-weight: 800; }
+.yousium-channel-external { display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; border-radius: 9px; color: var(--yousium-accent); background: var(--yousium-accent-soft); }
+.yousium-channel-external:hover { color: #fff; background: var(--yousium-accent); }
+.yousium-toast { display: flex; align-items: center; gap: 11px; max-width: min(420px, calc(100vw - 32px)); padding: 13px 17px; border: 1px solid rgba(22,136,232,.35); border-radius: 13px; color: #eaf5ff; background: #102b45; box-shadow: 0 12px 36px rgba(0,0,0,.32); font-size: 13px; font-weight: 650; animation: yousium-toast-in .2s ease-out; }
+.yousium-toast-success .yousium-toast-mark { background: #1688e8; }
+.yousium-toast-error { border-color: rgba(255,105,105,.45); }
+.yousium-toast-error .yousium-toast-mark { background: #d94d5c; }
+.yousium-toast-mark { display: grid; place-items: center; width: 25px; height: 25px; flex: 0 0 25px; border-radius: 50%; color: #fff; font-size: 14px; font-weight: 900; }
+@keyframes yousium-toast-in { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: translateY(0); } }
+.yousium-channel-page { width: min(100% - 32px, 1180px); padding: 28px 0 25px; margin: 0 auto; }
+.yousium-back-link { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 18px; color: var(--yousium-accent); font-size: 13px; font-weight: 750; }
+.yousium-channel-banner { height: clamp(110px, 22vw, 230px); margin-bottom: -48px; border-radius: 18px; background-position: center; background-size: cover; background-color: var(--middle); }
+.yousium-channel-hero { position: relative; display: flex; align-items: flex-start; gap: 22px; padding: 20px; border: 1px solid rgba(22,136,232,.22); border-radius: 18px; background: var(--middle); }
+.yousium-channel-hero-avatar { width: 118px; height: 118px; flex: 0 0 118px; border-radius: 50%; object-fit: cover; background: var(--yousium-accent-soft); }
+.yousium-channel-hero-info { min-width: 0; flex: 1; }
+.yousium-channel-hero-info h1 { margin: 3px 0 4px; color: var(--dop); font-size: clamp(23px, 4vw, 34px); font-weight: 850; overflow-wrap: anywhere; }
+.yousium-channel-metrics { display: flex; flex-wrap: wrap; gap: 9px 18px; margin-top: 13px; color: var(--dop); opacity: .7; font-size: 12px; }
+.yousium-channel-metrics span { display: inline-flex; align-items: center; gap: 6px; }
+.yousium-channel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 17px; }
+.yousium-action-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; margin: 0; padding: 9px 14px; }
+.yousium-action-button.is-selected { background: #145d91; }
+.yousium-secondary-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 9px 13px; border: 1px solid rgba(22,136,232,.35); border-radius: 10px; color: var(--yousium-accent); background: var(--yousium-accent-soft); font-size: 12px; font-weight: 750; cursor: pointer; }
+.yousium-secondary-button:hover { border-color: var(--yousium-accent); background: rgba(22,136,232,.2); }
+.yousium-channel-description-panel { margin-top: 16px; padding: 18px 20px; border: 1px solid rgba(22,136,232,.18); border-radius: 15px; background: var(--middle); }
+.yousium-channel-description-panel h2 { margin-bottom: 8px; font-size: 16px; font-weight: 800; }
+.yousium-channel-description-panel p { color: var(--dop); opacity: .72; font-size: 13px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+.yousium-videos-section { margin-top: 27px; }
+.yousium-month-list { display: flex; flex-direction: column; gap: 11px; }
+.yousium-month-group { overflow: hidden; border: 1px solid rgba(22,136,232,.23); border-radius: 14px; background: var(--middle); }
+.yousium-month-group > summary { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 17px; cursor: pointer; list-style: none; }
+.yousium-month-group > summary::-webkit-details-marker { display: none; }
+.yousium-month-title { display: inline-flex; align-items: center; gap: 9px; color: var(--dop); font-size: 15px; font-weight: 800; }
+.yousium-month-title svg { color: var(--yousium-accent); }
+.yousium-month-count { margin-left: auto; color: var(--dop); opacity: .52; font-size: 12px; }
+.yousium-month-chevron { color: var(--yousium-accent); transition: transform .18s ease; }
+.yousium-month-group[open] .yousium-month-chevron { transform: rotate(180deg); }
+.yousium-month-toolbar { display: flex; justify-content: flex-end; padding: 0 14px 10px; }
+.yousium-month-mark { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 8px; color: var(--yousium-accent); background: var(--yousium-accent-soft); font-size: 11px; font-weight: 750; cursor: pointer; }
+.yousium-video-list { border-top: 1px solid rgba(22,136,232,.13); }
+.yousium-video-row { display: flex; align-items: center; gap: 13px; padding: 12px 14px; border-bottom: 1px solid rgba(22,136,232,.1); }
+.yousium-video-row:last-child { border-bottom: 0; }
+.yousium-video-row.is-marked { background: rgba(22,136,232,.07); }
+.yousium-video-thumb-wrap { position: relative; display: block; width: 150px; flex: 0 0 150px; overflow: hidden; border-radius: 9px; aspect-ratio: 16/9; background: var(--yousium-accent-soft); }
+.yousium-video-thumb-wrap img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.yousium-video-thumb-wrap > span { position: absolute; right: 5px; bottom: 5px; padding: 2px 5px; border-radius: 4px; color: #fff; background: rgba(0,0,0,.82); font-size: 10px; }
+.yousium-video-info { min-width: 0; flex: 1; }
+.yousium-video-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--dop); font-size: 13px; line-height: 1.45; font-weight: 750; }
+.yousium-video-title:hover { color: var(--yousium-accent); }
+.yousium-video-info p { margin-top: 6px; color: var(--dop); opacity: .55; font-size: 11px; }
+.yousium-video-mark { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border: 1px solid rgba(22,136,232,.35); border-radius: 10px; color: var(--yousium-accent); background: transparent; cursor: pointer; }
+.yousium-video-mark.active { color: #fff; background: var(--yousium-accent); border-color: var(--yousium-accent); }
+.yousium-load-more { display: block; min-height: 42px; margin: 16px auto 0; padding: 9px 18px; border: 1px solid rgba(22,136,232,.4); border-radius: 10px; color: var(--yousium-accent); background: var(--yousium-accent-soft); font-size: 13px; font-weight: 750; cursor: pointer; }
+.yousium-load-more:disabled { opacity: .55; cursor: wait; }
+@media (max-width: 650px) {
+  .yousium-channel-page { width: min(100% - 24px, 1180px); padding-top: 20px; }
+  .yousium-channel-hero { flex-direction: column; align-items: center; text-align: center; padding: 18px 14px; gap: 13px; }
+  .yousium-channel-hero-avatar { width: 94px; height: 94px; flex-basis: 94px; }
+  .yousium-channel-metrics, .yousium-channel-actions { justify-content: center; }
+  .yousium-video-thumb-wrap { width: 112px; flex-basis: 112px; }
+  .yousium-video-row { gap: 9px; padding: 10px; }
+  .yousium-video-title { font-size: 12px; }
+  .yousium-video-info p { font-size: 10px; }
+  .yousium-video-mark { width: 31px; height: 31px; flex-basis: 31px; }
+}
+.yousium-channel-meta { margin-top: 8px; color: var(--dop); opacity: .48; font-size: 11px; }
