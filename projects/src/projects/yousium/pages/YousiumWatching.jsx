@@ -13,9 +13,7 @@ import {
     ArrowDownUp,
     ChevronLeft,
     ChevronRight,
-    Clock,
     Play,
-    Users,
     CalendarDays,
     CheckCircle2,
 } from 'lucide-react'
@@ -65,19 +63,6 @@ function readNumber(key, fallback) {
         : fallback
 }
 
-function formatCount(value) {
-    const count = Number(value)
-
-    if (!Number.isFinite(count) || count < 0) {
-        return '—'
-    }
-
-    return new Intl.NumberFormat('ru-RU', {
-        notation: 'compact',
-        maximumFractionDigits: 1,
-    }).format(count)
-}
-
 function formatDate(value) {
     if (!value) return 'Нет непросмотренных роликов'
 
@@ -94,25 +79,52 @@ function formatDate(value) {
 
 function saveScroll() {
     const scroller = document.querySelector('.yousium-main')
-    sessionStorage.setItem(STORAGE.SCROLL, String(scroller?.scrollTop || 0))
+
+    sessionStorage.setItem(
+        STORAGE.SCROLL,
+        String(scroller?.scrollTop || 0)
+    )
 }
 
 function restoreScroll() {
     const scroller = document.querySelector('.yousium-main')
-    if (!scroller) return
-    const saved = Number(sessionStorage.getItem(STORAGE.SCROLL) || 0)
-    const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
-    const target = Math.min(Math.max(0, saved), maxScroll)
 
-    scroller.scrollTo({ top: target, left: 0, behavior: 'instant' })
-    sessionStorage.setItem(STORAGE.SCROLL, String(target))
+    if (!scroller) return
+
+    const saved = Number(
+        sessionStorage.getItem(STORAGE.SCROLL) || 0
+    )
+
+    const maxScroll = Math.max(
+        0,
+        scroller.scrollHeight - scroller.clientHeight
+    )
+
+    const target = Math.min(
+        Math.max(0, saved),
+        maxScroll
+    )
+
+    scroller.scrollTo({
+        top: target,
+        left: 0,
+        behavior: 'instant',
+    })
+
+    sessionStorage.setItem(
+        STORAGE.SCROLL,
+        String(target)
+    )
 }
 
-
-function WatchingCard({ channel, location, onOpen, onMark }) {
+function WatchingCard({
+    channel,
+    location,
+    onOpen,
+    onMark,
+}) {
     const total = Number(channel.totalVideoCount) || 0
     const watched = Number(channel.watchedCount) || 0
-    const remaining = Number(channel.remaining) || 0
 
     const progress = total > 0
         ? Math.min(100, (watched / total) * 100)
@@ -137,15 +149,14 @@ function WatchingCard({ channel, location, onOpen, onMark }) {
                     <h3>{channel.title}</h3>
 
                     <p className="yousium-watching-next-title">
-                        {channel.nextVideoTitle || 'Все доступные ролики отмечены'}
+                        {channel.nextVideoTitle}
                     </p>
 
                     <div className="yousium-watching-next">
                         <CalendarDays size={15} />
+
                         <span>
-                            {channel.nextVideoDate
-                                ? formatDate(channel.nextVideoDate)
-                                : 'Нет следующего ролика'}
+                            {formatDate(channel.nextVideoDate)}
                         </span>
                     </div>
 
@@ -153,11 +164,15 @@ function WatchingCard({ channel, location, onOpen, onMark }) {
                         <div className="yousium-watching-progress-track">
                             <div
                                 className="yousium-watching-progress-fill"
-                                style={{ width: `${progress}%` }}
+                                style={{
+                                    width: `${progress}%`,
+                                }}
                             />
                         </div>
 
-                        <span>{watched} / {total}</span>
+                        <span>
+                            {watched} / {total}
+                        </span>
                     </div>
                 </div>
             </Link>
@@ -168,11 +183,7 @@ function WatchingCard({ channel, location, onOpen, onMark }) {
                     className="yousium-watching-mark-button"
                     disabled={!channel.nextVideoId}
                     onClick={() => onMark(channel)}
-                    title={
-                        channel.nextVideoId
-                            ? 'Отметить следующий ролик просмотренным'
-                            : 'Нет непросмотренных роликов'
-                    }
+                    title="Отметить следующий ролик просмотренным"
                 >
                     <CheckCircle2 size={17} />
                     Отметить
@@ -182,7 +193,9 @@ function WatchingCard({ channel, location, onOpen, onMark }) {
     )
 }
 
-export default function YousiumWatching({ hidden = false }) {
+export default function YousiumWatching({
+    hidden = false,
+}) {
     const { token } = useAuth()
     const location = useLocation()
 
@@ -198,7 +211,8 @@ export default function YousiumWatching({ hidden = false }) {
     )
 
     const [sortBy, setSortBy] = useState(() =>
-        localStorage.getItem(STORAGE.SORT) || 'last_watched_desc'
+        localStorage.getItem(STORAGE.SORT) ||
+        'last_watched_desc'
     )
 
     const [loading, setLoading] = useState(true)
@@ -220,7 +234,9 @@ export default function YousiumWatching({ hidden = false }) {
 
         const currentRequest = ++requestId.current
 
-        if (!silent) setLoading(true)
+        if (!silent) {
+            setLoading(true)
+        }
 
         try {
             const params = new URLSearchParams({
@@ -246,9 +262,21 @@ export default function YousiumWatching({ hidden = false }) {
                 )
             }
 
-            if (currentRequest !== requestId.current) return
+            if (currentRequest !== requestId.current) {
+                return
+            }
 
-            setChannels(data.channels || [])
+            // Дополнительная проверка:
+            // канал показывается только при наличии
+            // непросмотренных роликов и следующего ролика.
+            const eligibleChannels = (
+                data.channels || []
+            ).filter((channel) =>
+                Number(channel.remaining) > 0 &&
+                Boolean(channel.nextVideoId)
+            )
+
+            setChannels(eligibleChannels)
             setTotal(Number(data.total) || 0)
             setError('')
 
@@ -273,109 +301,188 @@ export default function YousiumWatching({ hidden = false }) {
         }
     }, [token, page, sortBy])
 
-    // Загрузка при открытии страницы и изменении сортировки/страницы.
+    // Первичная загрузка, смена страницы и сортировки.
     useEffect(() => {
         fetchChannels()
     }, [fetchChannels])
 
-    // Обновляем данные при возвращении с карточки канала.
+    // Обновление при возвращении со страницы канала.
     useEffect(() => {
-        const wasChannel = previousPath.current.includes('/channel/')
-        const isWatching = location.pathname === '/yousium/watching'
+        const wasChannel =
+            previousPath.current.includes('/channel/')
+
+        const isWatching =
+            location.pathname === '/yousium/watching'
+
         previousPath.current = location.pathname
 
         if (wasChannel && isWatching) {
-            fetchChannels({ silent: true, requestedPage: page })
+            fetchChannels({
+                silent: true,
+                requestedPage: page,
+            })
         }
-    }, [location.pathname, location.key, fetchChannels, page])
+    }, [
+        location.pathname,
+        location.key,
+        fetchChannels,
+        page,
+    ])
 
-    // Обновляем список сразу после подписки/отписки/изменения статуса
-    // на странице канала, не дожидаясь перезагрузки вкладки.
+    // Обновление после подписки, отписки и изменения статуса.
     useEffect(() => {
         const refresh = () => {
-            fetchChannels({ silent: true, requestedPage: page })
+            fetchChannels({
+                silent: true,
+                requestedPage: page,
+            })
         }
 
-        window.addEventListener('yousium:channels-updated', refresh)
-        return () => window.removeEventListener('yousium:channels-updated', refresh)
+        window.addEventListener(
+            'yousium:channels-updated',
+            refresh
+        )
+
+        return () => {
+            window.removeEventListener(
+                'yousium:channels-updated',
+                refresh
+            )
+        }
     }, [fetchChannels, page])
 
     // Сохраняем прокрутку только пока страница видима.
     useEffect(() => {
         if (hidden) return undefined
 
+        const scroller = document.querySelector('.yousium-main')
+
+        if (!scroller) return undefined
+
         const handleScroll = () => saveScroll()
 
-        const scroller = document.querySelector('.yousium-main')
-        if (!scroller) return undefined
-        scroller.addEventListener('scroll', handleScroll, { passive: true })
+        scroller.addEventListener(
+            'scroll',
+            handleScroll,
+            { passive: true }
+        )
 
         return () => {
-            scroller.removeEventListener('scroll', handleScroll)
+            scroller.removeEventListener(
+                'scroll',
+                handleScroll
+            )
         }
     }, [hidden])
 
-    // Восстанавливаем позицию после возвращения на страницу.
+    // Восстановление позиции прокрутки.
     useLayoutEffect(() => {
-        if (hidden || location.pathname !== '/yousium/watching' || loading) return undefined
+        if (
+            hidden ||
+            location.pathname !== '/yousium/watching' ||
+            loading
+        ) {
+            return undefined
+        }
 
-        if (restoreFrame.current) cancelAnimationFrame(restoreFrame.current)
+        if (restoreFrame.current) {
+            cancelAnimationFrame(restoreFrame.current)
+        }
 
-        // Пустой список не должен восстанавливать старую прокрутку.
+        // Если список пуст, всегда начинаем сверху.
         if (channels.length === 0) {
-            sessionStorage.setItem(STORAGE.SCROLL, '0')
-            document.querySelector('.yousium-main')?.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+            sessionStorage.setItem(
+                STORAGE.SCROLL,
+                '0'
+            )
+
+            document
+                .querySelector('.yousium-main')
+                ?.scrollTo({
+                    top: 0,
+                    left: 0,
+                    behavior: 'instant',
+                })
+
             return undefined
         }
 
         restoreFrame.current = requestAnimationFrame(() => {
             restoreScroll()
-            restoreFrame.current = requestAnimationFrame(restoreScroll)
+
+            restoreFrame.current = requestAnimationFrame(
+                restoreScroll
+            )
         })
 
         return () => {
-            if (restoreFrame.current) cancelAnimationFrame(restoreFrame.current)
+            if (restoreFrame.current) {
+                cancelAnimationFrame(restoreFrame.current)
+            }
         }
-    }, [hidden, location.pathname, location.key, loading, channels.length])
+    }, [
+        hidden,
+        location.pathname,
+        location.key,
+        loading,
+        channels.length,
+    ])
 
     useEffect(() => {
-        localStorage.setItem(STORAGE.PAGE, String(page))
+        localStorage.setItem(
+            STORAGE.PAGE,
+            String(page)
+        )
     }, [page])
 
     useEffect(() => {
-        localStorage.setItem(STORAGE.SORT, sortBy)
+        localStorage.setItem(
+            STORAGE.SORT,
+            sortBy
+        )
     }, [sortBy])
 
     const handleSortChange = (value) => {
         setSortBy(value)
         setPage(1)
 
-        sessionStorage.setItem(STORAGE.SCROLL, '0')
+        sessionStorage.setItem(
+            STORAGE.SCROLL,
+            '0'
+        )
 
-        document.querySelector('.yousium-main')?.scrollTo({
-            top: 0,
-            behavior: 'instant',
-        })
+        document
+            .querySelector('.yousium-main')
+            ?.scrollTo({
+                top: 0,
+                behavior: 'instant',
+            })
     }
 
     const handlePageChange = (nextPage) => {
         setPage(nextPage)
 
-        sessionStorage.setItem(STORAGE.SCROLL, '0')
+        sessionStorage.setItem(
+            STORAGE.SCROLL,
+            '0'
+        )
 
-        document.querySelector('.yousium-main')?.scrollTo({
-            top: 0,
-            behavior: 'instant',
-        })
+        document
+            .querySelector('.yousium-main')
+            ?.scrollTo({
+                top: 0,
+                behavior: 'instant',
+            })
     }
 
     const handleOpenChannel = () => {
         saveScroll()
     }
 
-
     const markNextVideo = async (channel) => {
-        if (!channel.nextVideoId || !token) return
+        if (!channel.nextVideoId || !token) {
+            return
+        }
 
         try {
             const response = await fetch(
@@ -396,26 +503,32 @@ export default function YousiumWatching({ hidden = false }) {
             const data = await response.json()
 
             if (!response.ok) {
-                throw new Error(data.error || 'Не удалось отметить ролик')
+                throw new Error(
+                    data.error || 'Не удалось отметить ролик'
+                )
             }
 
-            // Перезагружаем данные: следующий ролик и прогресс изменились.
             await fetchChannels({
                 silent: true,
                 requestedPage: page,
             })
         } catch (err) {
-            setError(err.message || 'Не удалось отметить ролик')
+            setError(
+                err.message || 'Не удалось отметить ролик'
+            )
         }
     }
-
 
     return (
         <div className="yousium-watching-page">
             <div className="yousium-watching-header">
                 <div>
-                    <p className="yousium-eyebrow">YOUSIUM</p>
+                    <p className="yousium-eyebrow">
+                        YOUSIUM
+                    </p>
+
                     <h1>Смотрю сейчас</h1>
+
                     <p className="yousium-watching-subtitle">
                         Каналы, за которыми ты следишь
                     </p>
@@ -498,7 +611,9 @@ export default function YousiumWatching({ hidden = false }) {
                             <button
                                 type="button"
                                 onClick={() =>
-                                    handlePageChange(Math.max(1, page - 1))
+                                    handlePageChange(
+                                        Math.max(1, page - 1)
+                                    )
                                 }
                                 disabled={page <= 1}
                             >
@@ -514,7 +629,10 @@ export default function YousiumWatching({ hidden = false }) {
                                 type="button"
                                 onClick={() =>
                                     handlePageChange(
-                                        Math.min(totalPages, page + 1)
+                                        Math.min(
+                                            totalPages,
+                                            page + 1
+                                        )
                                     )
                                 }
                                 disabled={page >= totalPages}

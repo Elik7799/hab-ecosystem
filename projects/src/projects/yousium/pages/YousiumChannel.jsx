@@ -539,7 +539,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                     onClick={() => changeStatus('watching')}
                     disabled={busy}
                   >
-                    <Play size={16} /> Снова смотрю
+                    Снова смотрю
                   </button>
                 )}
 
