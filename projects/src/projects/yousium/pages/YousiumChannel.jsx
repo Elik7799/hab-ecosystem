@@ -19,6 +19,10 @@ import { showSuccess, showError, showInfo } from '../utils/yousiumToast'
 const API_URL = import.meta.env.VITE_API_URL || 'https://hab-ecosystem.onrender.com/api'
 const MONTHS_PER_PAGE = 4
 
+function notifyChannelsUpdated() {
+  window.dispatchEvent(new Event('yousium:channels-updated'))
+}
+
 function compact(value) {
   const number = Number(value)
   return Number.isFinite(number)
@@ -191,6 +195,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
       )
 
       setStatus(data.status || 'watching')
+      notifyChannelsUpdated()
       await loadChannel()
       showSuccess('Подписка оформлена')
     } catch (err) {
@@ -219,6 +224,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
       )
 
       setStatus(null)
+      notifyChannelsUpdated()
       setMarkedIds(new Set())
       showSuccess('Подписка отменена')
       await loadChannel()
@@ -251,6 +257,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
       )
 
       setStatus(nextStatus)
+      notifyChannelsUpdated()
 
       showSuccess(
         nextStatus === 'stopped'
@@ -277,6 +284,8 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
           body: JSON.stringify({ videoIds: ids, watched }),
         }
       )
+
+      notifyChannelsUpdated()
 
       setMarkedIds((current) => {
         const next = new Set(current)
@@ -320,6 +329,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
         { method: 'DELETE' }
       )
 
+      notifyChannelsUpdated()
       setMarkedIds(new Set())
 
       showSuccess(
@@ -354,6 +364,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
       )
 
       setStatus('watching')
+      notifyChannelsUpdated()
       await loadChannel()
       showSuccess(`Отмечено роликов: ${data.markedVideoCount}`)
     } catch (err) {

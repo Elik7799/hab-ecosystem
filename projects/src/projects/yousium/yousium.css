@@ -123,7 +123,7 @@
 }
 
 .yousium-main {
-  min-height: 100dvh;
+  min-height: calc(100dvh - 82px);
   padding: 0 0 calc(82px + env(safe-area-inset-bottom));
   background: var(--leader);
   display: block;

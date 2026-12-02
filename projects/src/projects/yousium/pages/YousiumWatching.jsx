@@ -100,15 +100,19 @@ function saveScroll() {
 }
 
 function restoreScroll() {
-    const value = Number(
-        sessionStorage.getItem(STORAGE.SCROLL) || 0
+    const saved = Number(sessionStorage.getItem(STORAGE.SCROLL) || 0)
+    const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
     )
+    const target = Math.min(Math.max(0, saved), maxScroll)
 
     window.scrollTo({
-        top: value,
+        top: target,
         left: 0,
         behavior: 'instant',
     })
+    sessionStorage.setItem(STORAGE.SCROLL, String(target))
 }
 
 
@@ -292,6 +296,17 @@ export default function YousiumWatching({ hidden = false }) {
         }
     }, [location.pathname, location.key, fetchChannels, page])
 
+    // Обновляем список сразу после подписки/отписки/изменения статуса
+    // на странице канала, не дожидаясь перезагрузки вкладки.
+    useEffect(() => {
+        const refresh = () => {
+            fetchChannels({ silent: true, requestedPage: page })
+        }
+
+        window.addEventListener('yousium:channels-updated', refresh)
+        return () => window.removeEventListener('yousium:channels-updated', refresh)
+    }, [fetchChannels, page])
+
     // Сохраняем прокрутку только пока страница видима.
     useEffect(() => {
         if (hidden) return undefined
@@ -309,9 +324,17 @@ export default function YousiumWatching({ hidden = false }) {
 
     // Восстанавливаем позицию после возвращения на страницу.
     useLayoutEffect(() => {
-        if (hidden || location.pathname !== '/yousium/watching') return undefined
+        if (hidden || location.pathname !== '/yousium/watching' || loading) return undefined
 
         if (restoreFrame.current) cancelAnimationFrame(restoreFrame.current)
+
+        // Пустой список не должен восстанавливать старую прокрутку.
+        if (channels.length === 0) {
+            sessionStorage.setItem(STORAGE.SCROLL, '0')
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+            return undefined
+        }
+
         restoreFrame.current = requestAnimationFrame(() => {
             restoreScroll()
             restoreFrame.current = requestAnimationFrame(restoreScroll)
@@ -320,7 +343,7 @@ export default function YousiumWatching({ hidden = false }) {
         return () => {
             if (restoreFrame.current) cancelAnimationFrame(restoreFrame.current)
         }
-    }, [hidden, location.pathname, location.key])
+    }, [hidden, location.pathname, location.key, loading, channels.length])
 
     useEffect(() => {
         localStorage.setItem(STORAGE.PAGE, String(page))
