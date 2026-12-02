@@ -1,3 +1,4 @@
+
 import {
   useCallback,
   useEffect,
@@ -28,7 +29,7 @@ const API_URL =
 
 const SCROLL_STORAGE_KEY = 'yousium-home-scroll'
 const PAGE_STORAGE_KEY = 'yousium-home-page'
-const HOME_PAGE_SIZE = 10
+const PAGE_SIZE = 10
 
 function getPageScroll() {
   return window.scrollY || document.documentElement.scrollTop || 0
@@ -42,23 +43,15 @@ function saveHomeScroll() {
 }
 
 function restoreHomeScroll() {
-  const saved = Number(
-    sessionStorage.getItem(SCROLL_STORAGE_KEY) || 0
+  const saved = Number(sessionStorage.getItem(SCROLL_STORAGE_KEY) || 0)
+  const maxScroll = Math.max(
+    0,
+    document.documentElement.scrollHeight - window.innerHeight
   )
+  const target = Math.min(Math.max(0, saved), maxScroll)
 
-  window.scrollTo({
-    top: saved,
-    left: 0,
-    behavior: 'instant',
-  })
-}
-
-function readHomePage() {
-  const value = Number(localStorage.getItem(PAGE_STORAGE_KEY) || 1)
-
-  return Number.isFinite(value) && value >= 1
-    ? Math.floor(value)
-    : 1
+  window.scrollTo({ top: target, left: 0, behavior: 'instant' })
+  sessionStorage.setItem(SCROLL_STORAGE_KEY, String(target))
 }
 
 function formatCount(value) {
@@ -80,6 +73,7 @@ function ChannelCard({
   location,
 }) {
   const handleOpen = () => {
+    // Сохраняем именно позицию главной до перехода.
     saveHomeScroll()
   }
 
@@ -144,7 +138,8 @@ function ChannelCard({
 
           {!showStatus && (
             <p className="yousium-channel-description">
-              {channel.description || 'Описание канала отсутствует.'}
+              {channel.description ||
+                'Описание канала отсутствует.'}
             </p>
           )}
 
@@ -185,18 +180,10 @@ export default function YousiumHome({ hidden = false }) {
   const [loadingChannels, setLoadingChannels] = useState(true)
   const [searching, setSearching] = useState(false)
   const [error, setError] = useState('')
-
-  const [page, setPage] = useState(readHomePage)
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(channels.length / HOME_PAGE_SIZE)
-  )
-
-  const visibleChannels = channels.slice(
-    (page - 1) * HOME_PAGE_SIZE,
-    page * HOME_PAGE_SIZE
-  )
+  const [page, setPage] = useState(() => {
+    const stored = Number(localStorage.getItem(PAGE_STORAGE_KEY) || 1)
+    return Number.isInteger(stored) && stored > 0 ? stored : 1
+  })
 
   const loadSavedChannels = useCallback(
     async ({ silent = false } = {}) => {
@@ -230,7 +217,9 @@ export default function YousiumHome({ hidden = false }) {
         setChannels(data.channels || [])
         setError('')
       } catch (err) {
-        setError(err.message || 'Не удалось загрузить каналы')
+        setError(
+          err.message || 'Не удалось загрузить каналы'
+        )
       } finally {
         if (!silent) {
           setLoadingChannels(false)
@@ -245,10 +234,12 @@ export default function YousiumHome({ hidden = false }) {
     loadSavedChannels()
   }, [loadSavedChannels])
 
-  // При возвращении со страницы канала обновляем список.
+  // При возвращении с канала обновляем список.
   useEffect(() => {
-    const wasChannel = previousPath.current.includes('/channel/')
-    const isHome = !location.pathname.includes('/channel/')
+    const wasChannel =
+      previousPath.current.includes('/channel/')
+
+    const isHome = location.pathname === '/yousium' || location.pathname === '/yousium/'
 
     if (wasChannel && isHome) {
       loadSavedChannels({ silent: true })
@@ -257,63 +248,51 @@ export default function YousiumHome({ hidden = false }) {
     previousPath.current = location.pathname
   }, [location.pathname, loadSavedChannels])
 
-  // Сохраняем номер страницы.
-  useEffect(() => {
-    localStorage.setItem(PAGE_STORAGE_KEY, String(page))
-  }, [page])
-
-  // Если каналов стало меньше, не остаёмся на пустой странице.
-  useEffect(() => {
-    if (page > totalPages) {
-      setPage(totalPages)
-    }
-  }, [page, totalPages])
-
   // Сохраняем прокрутку только пока главная видима.
+  // В cleanup ничего не сохраняем: там уже может быть
+  // прокрутка страницы канала.
   useEffect(() => {
     if (hidden) {
       return undefined
     }
 
-    const handleScroll = () => {
+    const saveScroll = () => {
       saveHomeScroll()
     }
 
-    window.addEventListener('scroll', handleScroll, {
+    window.addEventListener('scroll', saveScroll, {
       passive: true,
     })
 
     return () => {
-      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('scroll', saveScroll)
     }
   }, [hidden])
 
-  // Восстанавливаем прокрутку после возврата на главную.
+  // Восстанавливаем скролл только на главной, после загрузки списка.
+  // На пустой главной старая позиция не сохраняется.
   useLayoutEffect(() => {
-    const isHome = !location.pathname.includes('/channel/')
+    const isHome = location.pathname === '/yousium'
 
-    if (hidden || !isHome) {
+    if (hidden || !isHome || loadingChannels) return undefined
+
+    if (restoreFrame.current) cancelAnimationFrame(restoreFrame.current)
+
+    if (channels.length === 0) {
+      sessionStorage.setItem(SCROLL_STORAGE_KEY, '0')
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
       return undefined
-    }
-
-    if (restoreFrame.current) {
-      cancelAnimationFrame(restoreFrame.current)
     }
 
     restoreFrame.current = requestAnimationFrame(() => {
       restoreHomeScroll()
-
-      restoreFrame.current = requestAnimationFrame(() => {
-        restoreHomeScroll()
-      })
+      restoreFrame.current = requestAnimationFrame(restoreHomeScroll)
     })
 
     return () => {
-      if (restoreFrame.current) {
-        cancelAnimationFrame(restoreFrame.current)
-      }
+      if (restoreFrame.current) cancelAnimationFrame(restoreFrame.current)
     }
-  }, [hidden, location.pathname, location.key])
+  }, [hidden, location.pathname, location.key, loadingChannels, channels.length])
 
   // Сохраняем позицию при уходе со страницы или закрытии вкладки.
   useEffect(() => {
@@ -353,7 +332,9 @@ export default function YousiumHome({ hidden = false }) {
     const timer = setTimeout(async () => {
       try {
         const response = await fetch(
-          `${API_URL}/yousium/search?query=${encodeURIComponent(term)}`,
+          `${API_URL}/yousium/search?query=${encodeURIComponent(
+            term
+          )}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -375,7 +356,9 @@ export default function YousiumHome({ hidden = false }) {
       } catch (err) {
         if (currentRequest === requestId.current) {
           setResults([])
-          setError(err.message || 'Не удалось выполнить поиск')
+          setError(
+            err.message || 'Не удалось выполнить поиск'
+          )
         }
       } finally {
         if (currentRequest === requestId.current) {
@@ -388,22 +371,19 @@ export default function YousiumHome({ hidden = false }) {
   }, [query, token])
 
   const isSearching = query.trim().length >= 2
+  const totalPages = Math.max(1, Math.ceil(channels.length / PAGE_SIZE))
+  const visibleChannels = channels.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
-  const handlePageChange = (nextPage) => {
-    const safePage = Math.min(
-      totalPages,
-      Math.max(1, nextPage)
-    )
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages)
+    localStorage.setItem(PAGE_STORAGE_KEY, String(Math.min(page, totalPages)))
+  }, [page, totalPages])
 
+  const changePage = (nextPage) => {
+    const safePage = Math.max(1, Math.min(totalPages, nextPage))
     setPage(safePage)
-
     sessionStorage.setItem(SCROLL_STORAGE_KEY, '0')
-
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: 'instant',
-    })
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }
 
   return (
@@ -506,44 +486,16 @@ export default function YousiumHome({ hidden = false }) {
               Загружаем каналы…
             </div>
           ) : channels.length ? (
-            <>
-              <div className="yousium-channel-grid">
-                {visibleChannels.map((channel) => (
-                  <ChannelCard
-                    key={channel.channelId}
-                    channel={channel}
-                    location={location}
-                    showStatus
-                  />
-                ))}
-              </div>
-
-              {totalPages > 1 && (
-                <div className="yousium-home-pagination">
-                  <button
-                    type="button"
-                    onClick={() => handlePageChange(page - 1)}
-                    disabled={page <= 1}
-                  >
-                    <ChevronLeft size={17} />
-                    Назад
-                  </button>
-
-                  <span>
-                    {page} из {totalPages}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => handlePageChange(page + 1)}
-                    disabled={page >= totalPages}
-                  >
-                    Вперёд
-                    <ChevronRight size={17} />
-                  </button>
-                </div>
-              )}
-            </>
+            <div className="yousium-channel-grid">
+              {visibleChannels.map((channel) => (
+                <ChannelCard
+                  key={channel.channelId}
+                  channel={channel}
+                  location={location}
+                  showStatus
+                />
+              ))}
+            </div>
           ) : (
             <div className="yousium-empty-panel">
               <div className="yousium-empty-icon">
@@ -555,6 +507,18 @@ export default function YousiumHome({ hidden = false }) {
               <p>
                 Найди интересующий канал с помощью поиска выше.
               </p>
+            </div>
+          )}
+
+          {!loadingChannels && channels.length > PAGE_SIZE && (
+            <div className="yousium-home-pagination">
+              <button type="button" onClick={() => changePage(page - 1)} disabled={page <= 1}>
+                <ChevronLeft size={17} /> Назад
+              </button>
+              <span>{page} из {totalPages}</span>
+              <button type="button" onClick={() => changePage(page + 1)} disabled={page >= totalPages}>
+                Вперёд <ChevronRight size={17} />
+              </button>
             </div>
           )}
         </section>
