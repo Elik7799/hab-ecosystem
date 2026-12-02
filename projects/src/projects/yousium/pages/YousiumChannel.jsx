@@ -25,9 +25,9 @@ function compact(value) {
   const number = Number(value)
   return Number.isFinite(number)
     ? new Intl.NumberFormat('ru-RU', {
-        notation: 'compact',
-        maximumFractionDigits: 1,
-      }).format(number)
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(number)
     : '—'
 }
 
@@ -109,9 +109,9 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
     setMarkedIds(
       new Set(
         data.markedVideoIds ||
-          (data.videos || [])
-            .filter((video) => video.marked)
-            .map((video) => video.videoId)
+        (data.videos || [])
+          .filter((video) => video.marked)
+          .map((video) => video.videoId)
       )
     )
   }, [channelId, headers])
@@ -305,15 +305,11 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
     }
   }
 
-  // Снимает отметки со всех роликов, отмеченных пользователем в этом канале.
-  // markedIds загружается с сервера, поэтому сюда входят и ролики,
-  // которые не отображаются на текущей странице списка.
+
   const unmarkAllChannel = async () => {
     if (!channelId || busy) return
 
-    const ids = [...markedIds]
-
-    if (!ids.length) {
+    if (markedCount === 0) {
       showInfo('В этом канале нет отмеченных роликов.')
       return
     }
@@ -321,19 +317,16 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
     setBusy(true)
 
     try {
-      await apiAction(
-        `/yousium/channel/${encodeURIComponent(channelId)}/videos/mark`,
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            videoIds: ids,
-            watched: false,
-          }),
-        }
+      const data = await apiAction(
+        `/yousium/channel/${encodeURIComponent(channelId)}/videos/mark-all`,
+        { method: 'DELETE' }
       )
 
       setMarkedIds(new Set())
-      showSuccess(`Сняты все отметки: ${ids.length}`)
+
+      showSuccess(
+        `Сняты все отметки: ${data.removedCount}`
+      )
     } catch (err) {
       showError(err.message)
     } finally {
@@ -404,7 +397,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
       setMarkedIds((current) => {
         const next = new Set(current)
-        ;(data.markedVideoIds || []).forEach((id) => next.add(id))
+          ; (data.markedVideoIds || []).forEach((id) => next.add(id))
         return next
       })
     } catch (err) {
@@ -490,10 +483,10 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
             <p className="yousium-channel-meta">
               {channel.publishedAt
                 ? `На YouTube с ${new Date(channel.publishedAt).toLocaleDateString('ru-RU', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}`
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}`
                 : ''}
               {channel.publishedAt && channel.country ? ' · ' : ''}
               {channel.country ? `Страна: ${channel.country}` : ''}
@@ -515,9 +508,8 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                 {status === 'watching' ? (
                   <button
                     type="button"
-                    className={`yousium-secondary-button ${
-                      markedCount === 0 ? 'is-muted-action' : ''
-                    }`}
+                    className={`yousium-secondary-button ${markedCount === 0 ? 'is-muted-action' : ''
+                      }`}
                     onClick={() => changeStatus('stopped')}
                     disabled={busy}
                     title="Перестал смотреть"
@@ -537,9 +529,8 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
                 <button
                   type="button"
-                  className={`yousium-secondary-button ${
-                    markedCount > 0 ? 'is-muted-action' : ''
-                  }`}
+                  className={`yousium-secondary-button ${markedCount > 0 ? 'is-muted-action' : ''
+                    }`}
                   onClick={unsubscribe}
                   disabled={busy}
                 >
@@ -550,9 +541,8 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
             <button
               type="button"
-              className={`yousium-secondary-button ${
-                allVideosMarked ? 'is-muted-action' : ''
-              }`}
+              className={`yousium-secondary-button ${allVideosMarked ? 'is-muted-action' : ''
+                }`}
               onClick={markAllChannel}
               disabled={busy}
             >
@@ -626,9 +616,8 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
                       <button
                         type="button"
-                        className={`yousium-month-mark ${
-                          allMonthMarked ? 'is-complete' : ''
-                        }`}
+                        className={`yousium-month-mark ${allMonthMarked ? 'is-complete' : ''
+                          }`}
                         onClick={(event) => {
                           event.preventDefault()
                           event.stopPropagation()
@@ -658,9 +647,8 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                     <div className="yousium-video-list">
                       {items.map((video) => (
                         <article
-                          className={`yousium-video-row${
-                            markedIds.has(video.videoId) ? ' is-marked' : ''
-                          }`}
+                          className={`yousium-video-row${markedIds.has(video.videoId) ? ' is-marked' : ''
+                            }`}
                           key={video.videoId}
                         >
                           <a
@@ -693,13 +681,13 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                             <p>
                               {video.publishedAt
                                 ? new Date(video.publishedAt).toLocaleDateString(
-                                    'ru-RU',
-                                    {
-                                      day: 'numeric',
-                                      month: 'long',
-                                      year: 'numeric',
-                                    }
-                                  )
+                                  'ru-RU',
+                                  {
+                                    day: 'numeric',
+                                    month: 'long',
+                                    year: 'numeric',
+                                  }
+                                )
                                 : 'Дата неизвестна'}
 
                               {video.viewCount != null
@@ -710,9 +698,8 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
                           <button
                             type="button"
-                            className={`yousium-video-mark${
-                              markedIds.has(video.videoId) ? ' active' : ''
-                            }`}
+                            className={`yousium-video-mark${markedIds.has(video.videoId) ? ' active' : ''
+                              }`}
                             onClick={() =>
                               markVideos(
                                 [video.videoId],

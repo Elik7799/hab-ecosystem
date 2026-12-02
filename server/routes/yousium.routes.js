@@ -664,5 +664,41 @@ module.exports = function registerYousiumRoutes({
     }
   })
 
+
+  // Снять все отметки пользователя в конкретном канале.
+  router.delete('/channel/:channelId/videos/mark-all', async (req, res) => {
+    const channelId = String(req.params.channelId || '')
+
+    if (!/^UC[a-zA-Z0-9_-]{20,}$/.test(channelId)) {
+      return res.status(400).json({
+        error: 'Некорректный ID канала',
+      })
+    }
+
+    try {
+      const result = await pool.query(
+        `DELETE FROM public.yousium_user_videos uv
+         USING public.yousium_videos v
+         WHERE uv.video_id = v.video_id
+           AND uv.user_id = $1
+           AND v.channel_id = $2
+         RETURNING uv.video_id`,
+        [req.user.id, channelId]
+      )
+
+      res.json({
+        ok: true,
+        removedCount: result.rowCount,
+      })
+    } catch (error) {
+      console.error('[YouSium] Unmark all:', error)
+
+      res.status(500).json({
+        error: 'Не удалось снять все отметки канала',
+      })
+    }
+  })
+
+
   app.use('/api/yousium', authMiddleware, router)
 }
