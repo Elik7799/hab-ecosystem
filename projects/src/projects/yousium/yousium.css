@@ -3,18 +3,21 @@
    ========================================= */
 
 .yousium-navbar {
-  position: relative;
+  position: fixed;
   z-index: 1000;
-  inset: auto;
-  flex: 0 0 calc(70px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+  bottom: 0;
   width: 100%;
   height: calc(70px + env(safe-area-inset-bottom, 0px));
-  box-sizing: border-box;
   padding: 0 12px env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+
   background: var(--middle);
   border-top: 2px solid rgba(22, 136, 232, 0.35);
   box-shadow: 0 -5px 22px rgba(0, 0, 0, 0.18);
@@ -112,39 +115,38 @@
   --yousium-accent-strong: #0874d1;
   --yousium-accent-soft: rgba(22, 136, 232, 0.13);
 
-  /* Lock only YouSium to the visual viewport.
-     Safe areas remain inside the app rather than increasing document height. */
-  position: fixed;
-  inset: 0;
+  position: relative;
   width: 100%;
-  height: auto;
-  min-height: 0;
-  max-width: none;
-  padding: env(safe-area-inset-top, 0px) 0 0;
+  min-height: calc(100vh - env(safe-area-inset-top, 0px));
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px));
   box-sizing: border-box;
-  overflow: hidden;
+
   display: flex;
   flex-direction: column;
+
   background: var(--leader);
   color: var(--dop);
   font-size: 15px;
 }
 
 .yousium-main {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
   width: 100%;
   max-width: 1800px;
-  height: auto;
+
   margin: 0 auto;
-  padding: 0;
+  padding: 0 0 calc(70px + env(safe-area-inset-bottom, 0px));
+
   box-sizing: border-box;
   background: var(--leader);
+
   display: block;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
+  scrollbar-gutter: auto;
 }
 
 .yousium-home {
