@@ -902,7 +902,6 @@
 }
 
 .yousium-month-count {
-  margin-left: auto;
   color: var(--dop);
   opacity: .52;
   font-size: 12px;
@@ -934,6 +933,7 @@
   font-size: 11px;
   font-weight: 750;
   cursor: pointer;
+  margin-left: auto;
 }
 
 .yousium-video-list {

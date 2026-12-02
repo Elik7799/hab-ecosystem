@@ -3,11 +3,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
-  Bell,
   CalendarDays,
   Check,
   ChevronDown,
-  ExternalLink,
   Eye,
   Play,
   Users,
@@ -501,7 +499,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                 onClick={subscribe}
                 disabled={busy}
               >
-                <Bell size={16} /> Подписаться
+                Подписаться
               </button>
             ) : (
               <>
@@ -566,7 +564,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
               target="_blank"
               rel="noreferrer"
             >
-              YouTube <ExternalLink size={15} />
+              YouTube
             </a>
           </div>
 
@@ -589,10 +587,6 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
       <section className="yousium-videos-section">
         <div className="yousium-section-heading">
           <h2>Видео канала</h2>
-          <span>
-            {videos.length}
-            {channel.videoCount ? ` / ${compact(channel.videoCount)}` : ''}
-          </span>
         </div>
 
         {months.length ? (
@@ -734,26 +728,28 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
           </div>
         )}
 
-        {hasMoreMonths && (
-          <button
-            type="button"
-            className="yousium-load-more"
-            onClick={() =>
-              setVisibleMonthCount((count) => count + MONTHS_PER_PAGE)
-            }
-          >
-            Показать ещё месяцы
-          </button>
-        )}
 
-        {nextPageToken && (
+        {(hasMoreMonths || nextPageToken) && (
           <button
             type="button"
             className="yousium-load-more"
-            onClick={loadMore}
+            onClick={async () => {
+              if (hasMoreMonths) {
+                setVisibleMonthCount(
+                  (count) => count + MONTHS_PER_PAGE
+                )
+                return
+              }
+
+              await loadMore()
+
+              setVisibleMonthCount(
+                (count) => count + MONTHS_PER_PAGE
+              )
+            }}
             disabled={busy}
           >
-            {busy ? 'Загружаем…' : 'Загрузить ещё видео'}
+            {busy ? 'Загружаем…' : 'Показать ещё'}
           </button>
         )}
       </section>
