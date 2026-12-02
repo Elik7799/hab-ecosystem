@@ -3,15 +3,14 @@
    ========================================= */
 
 .yousium-navbar {
-  position: fixed;
+  position: relative;
   z-index: 1000;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: auto;
+  flex: 0 0 calc(70px + env(safe-area-inset-bottom, 0px));
   width: 100%;
   height: calc(70px + env(safe-area-inset-bottom, 0px));
-  padding: 0 12px env(safe-area-inset-bottom, 0px);
   box-sizing: border-box;
+  padding: 0 12px env(safe-area-inset-bottom, 0px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -132,15 +131,13 @@
 }
 
 .yousium-main {
-  /* Navbar is fixed, so reserve its space as a bottom margin.
-     The main area gets only the remaining height and is the sole scroller. */
   flex: 1 1 0;
-  height: auto;
   min-height: 0;
   min-width: 0;
   width: 100%;
   max-width: 1800px;
-  margin: 0 auto calc(70px + env(safe-area-inset-bottom, 0px));
+  height: auto;
+  margin: 0 auto;
   padding: 0;
   box-sizing: border-box;
   background: var(--leader);
@@ -148,7 +145,6 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-gutter: auto;
 }
 
 .yousium-home {
@@ -1597,10 +1593,6 @@
   .yousium-video-thumb-wrap {
     width: 112px;
     flex-basis: 112px;
-  }
-
-  .yousium-navbar {
-    padding: 0 12px env(safe-area-inset-bottom, 0px);
   }
 
   .yousium-home-label,
