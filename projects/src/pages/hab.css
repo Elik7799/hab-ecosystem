@@ -1,6 +1,9 @@
 /* Базовые настройки контейнера */
 .hab {
+  /* Dynamic viewport prevents the small 100vh overflow on mobile browsers. */
   min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
   background-color: var(--leader);
   color: #ffffff;
   display: flex;
@@ -17,8 +20,9 @@
   border-bottom: 1px solid var(--dop);
   width: 100%;
   gap: 20px;
-  padding: 20px;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 20px;
   background-color: var(--middle);
+  flex: 0 0 auto;
 }
 
 .hab-brand {
@@ -60,7 +64,8 @@
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 24px;
   padding: 20px;
-  flex: 1; /* Прижимает футер к низу */
+  flex: 1 0 auto;
+  min-height: 0;
 }
 
 /* Карточка проекта */
@@ -159,11 +164,12 @@
 
 /* Футер */
 .hab-footer {
-  padding: 30px 0;
+  padding: 30px 0 calc(30px + env(safe-area-inset-bottom, 0px));
   text-align: center;
   color: #4a4a52;
   font-size: 14px;
   border-top: 1px solid var(--dop);
+  flex: 0 0 auto;
 }
 
 /* Адаптив под мобилки */
