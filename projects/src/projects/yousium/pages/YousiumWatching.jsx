@@ -93,25 +93,18 @@ function formatDate(value) {
 }
 
 function saveScroll() {
-    sessionStorage.setItem(
-        STORAGE.SCROLL,
-        String(window.scrollY || 0)
-    )
+    const scroller = document.querySelector('.yousium-main')
+    sessionStorage.setItem(STORAGE.SCROLL, String(scroller?.scrollTop || 0))
 }
 
 function restoreScroll() {
+    const scroller = document.querySelector('.yousium-main')
+    if (!scroller) return
     const saved = Number(sessionStorage.getItem(STORAGE.SCROLL) || 0)
-    const maxScroll = Math.max(
-        0,
-        document.documentElement.scrollHeight - window.innerHeight
-    )
+    const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
     const target = Math.min(Math.max(0, saved), maxScroll)
 
-    window.scrollTo({
-        top: target,
-        left: 0,
-        behavior: 'instant',
-    })
+    scroller.scrollTo({ top: target, left: 0, behavior: 'instant' })
     sessionStorage.setItem(STORAGE.SCROLL, String(target))
 }
 
@@ -313,12 +306,12 @@ export default function YousiumWatching({ hidden = false }) {
 
         const handleScroll = () => saveScroll()
 
-        window.addEventListener('scroll', handleScroll, {
-            passive: true,
-        })
+        const scroller = document.querySelector('.yousium-main')
+        if (!scroller) return undefined
+        scroller.addEventListener('scroll', handleScroll, { passive: true })
 
         return () => {
-            window.removeEventListener('scroll', handleScroll)
+            scroller.removeEventListener('scroll', handleScroll)
         }
     }, [hidden])
 
@@ -331,7 +324,7 @@ export default function YousiumWatching({ hidden = false }) {
         // Пустой список не должен восстанавливать старую прокрутку.
         if (channels.length === 0) {
             sessionStorage.setItem(STORAGE.SCROLL, '0')
-            window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+            document.querySelector('.yousium-main')?.scrollTo({ top: 0, left: 0, behavior: 'instant' })
             return undefined
         }
 
@@ -359,7 +352,7 @@ export default function YousiumWatching({ hidden = false }) {
 
         sessionStorage.setItem(STORAGE.SCROLL, '0')
 
-        window.scrollTo({
+        document.querySelector('.yousium-main')?.scrollTo({
             top: 0,
             behavior: 'instant',
         })
@@ -370,7 +363,7 @@ export default function YousiumWatching({ hidden = false }) {
 
         sessionStorage.setItem(STORAGE.SCROLL, '0')
 
-        window.scrollTo({
+        document.querySelector('.yousium-main')?.scrollTo({
             top: 0,
             behavior: 'instant',
         })

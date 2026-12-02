@@ -111,20 +111,25 @@
   --yousium-accent-strong: #0874d1;
   --yousium-accent-soft: rgba(22, 136, 232, 0.13);
 
-  min-height: 100dvh;
+  height: 100dvh;
+  min-height: 0;
   width: 100%;
-  padding-bottom: 0;
+  padding: 0;
   max-width: none;
   box-sizing: border-box;
-  overflow-x: clip;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background: var(--leader);
   color: var(--dop);
   font-size: 15px;
 }
 
 .yousium-main {
-  min-height: calc(100dvh - 82px);
-  padding: 0 0 calc(82px + env(safe-area-inset-bottom));
+  flex: 1 1 auto;
+  height: calc(100dvh - 70px - env(safe-area-inset-bottom));
+  min-height: 0;
+  padding: 0;
   background: var(--leader);
   display: block;
   width: 100%;
@@ -133,6 +138,10 @@
   margin-left: auto;
   margin-right: auto;
   box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
 }
 
 .yousium-home {

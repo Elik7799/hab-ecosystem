@@ -32,7 +32,7 @@ const PAGE_STORAGE_KEY = 'yousium-home-page'
 const PAGE_SIZE = 10
 
 function getPageScroll() {
-  return window.scrollY || document.documentElement.scrollTop || 0
+  return document.querySelector('.yousium-main')?.scrollTop || 0
 }
 
 function saveHomeScroll() {
@@ -44,13 +44,12 @@ function saveHomeScroll() {
 
 function restoreHomeScroll() {
   const saved = Number(sessionStorage.getItem(SCROLL_STORAGE_KEY) || 0)
-  const maxScroll = Math.max(
-    0,
-    document.documentElement.scrollHeight - window.innerHeight
-  )
+  const scroller = document.querySelector('.yousium-main')
+  if (!scroller) return
+  const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
   const target = Math.min(Math.max(0, saved), maxScroll)
 
-  window.scrollTo({ top: target, left: 0, behavior: 'instant' })
+  scroller.scrollTo({ top: target, left: 0, behavior: 'instant' })
   sessionStorage.setItem(SCROLL_STORAGE_KEY, String(target))
 }
 
@@ -248,6 +247,14 @@ export default function YousiumHome({ hidden = false }) {
     previousPath.current = location.pathname
   }, [location.pathname, loadSavedChannels])
 
+  // Синхронизируем главную после любого изменения подписки или статуса.
+  // Событие отправляет страница канала после успешного ответа сервера.
+  useEffect(() => {
+    const refresh = () => loadSavedChannels({ silent: true })
+    window.addEventListener('yousium:channels-updated', refresh)
+    return () => window.removeEventListener('yousium:channels-updated', refresh)
+  }, [loadSavedChannels])
+
   // Сохраняем прокрутку только пока главная видима.
   // В cleanup ничего не сохраняем: там уже может быть
   // прокрутка страницы канала.
@@ -260,12 +267,12 @@ export default function YousiumHome({ hidden = false }) {
       saveHomeScroll()
     }
 
-    window.addEventListener('scroll', saveScroll, {
-      passive: true,
-    })
+    const scroller = document.querySelector('.yousium-main')
+    if (!scroller) return undefined
+    scroller.addEventListener('scroll', saveScroll, { passive: true })
 
     return () => {
-      window.removeEventListener('scroll', saveScroll)
+      scroller.removeEventListener('scroll', saveScroll)
     }
   }, [hidden])
 
@@ -280,7 +287,7 @@ export default function YousiumHome({ hidden = false }) {
 
     if (channels.length === 0) {
       sessionStorage.setItem(SCROLL_STORAGE_KEY, '0')
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+      document.querySelector('.yousium-main')?.scrollTo({ top: 0, left: 0, behavior: 'instant' })
       return undefined
     }
 
@@ -383,7 +390,7 @@ export default function YousiumHome({ hidden = false }) {
     const safePage = Math.max(1, Math.min(totalPages, nextPage))
     setPage(safePage)
     sessionStorage.setItem(SCROLL_STORAGE_KEY, '0')
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    document.querySelector('.yousium-main')?.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }
 
   return (
