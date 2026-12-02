@@ -809,12 +809,13 @@ module.exports = function registerYousiumRoutes({
   // Сортировка и пагинация выполняются на сервере.
   router.get('/watching', async (req, res) => {
     const allowedSorts = {
-      last_watched_desc: 'lastWatchedAt DESC NULLS LAST',
-      next_date_desc: 'nextVideoDate DESC NULLS LAST',
-      next_date_asc: 'nextVideoDate ASC NULLS LAST',
+      last_watched_desc: '"lastWatchedAt" DESC NULLS LAST',
+      next_date_desc: '"nextVideoDate" DESC NULLS LAST',
+      next_date_asc: '"nextVideoDate" ASC NULLS LAST',
       remaining_asc: 'remaining ASC',
       remaining_desc: 'remaining DESC',
     }
+
 
     const sort = allowedSorts[req.query.sort]
       ? req.query.sort
