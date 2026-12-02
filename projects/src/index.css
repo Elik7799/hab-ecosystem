@@ -30,6 +30,7 @@ body {
   color: var(--dop);
   background-color: var(--leader);
   transition: background-color 0.3s, color 0.3s;
+  padding-top: env(safe-area-inset-top);
 }
 
 a {
