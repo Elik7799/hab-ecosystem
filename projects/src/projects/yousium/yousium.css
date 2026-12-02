@@ -114,7 +114,8 @@
   height: 100dvh;
   min-height: 0;
   width: 100%;
-  padding: 0;
+  /* Safe area is included inside the viewport-sized app, not added to body height. */
+  padding: env(safe-area-inset-top) 0 0;
   max-width: none;
   box-sizing: border-box;
   overflow: hidden;
@@ -126,10 +127,10 @@
 }
 
 .yousium-main {
-  /* Navbar is fixed and removed from the flex flow.
-     Do not let flex-grow expand this area back to the full viewport. */
-  flex: 0 0 auto;
-  height: calc(100dvh - 70px - env(safe-area-inset-bottom));
+  /* Navbar is fixed; reserve its height explicitly and prevent flex-grow
+     from expanding the scroll container underneath it. */
+  flex: 0 0 calc(100dvh - env(safe-area-inset-top) - 70px - env(safe-area-inset-bottom));
+  height: calc(100dvh - env(safe-area-inset-top) - 70px - env(safe-area-inset-bottom));
   min-height: 0;
   padding: 0;
   background: var(--leader);
@@ -154,7 +155,7 @@
   height: 100%;
   margin-left: auto;
   margin-right: auto;
-  padding: 24px 12px;
+  padding: 24px 12px 12px;
   box-sizing: border-box;
 }
 
@@ -639,7 +640,7 @@
 
 .yousium-channel-page {
   width: min(100% - 32px, 1300px);
-  padding: 24px 12px;
+  padding: 24px 12px 12px;
   margin: 0 auto;
   box-sizing: border-box;
 }
@@ -1232,7 +1233,7 @@
   max-width: 1800px;
   min-width: 0;
   margin: 0 auto;
-  padding: 24px 12px;
+  padding: 24px 12px 12px;
   box-sizing: border-box;
 }
 

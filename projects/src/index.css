@@ -31,7 +31,6 @@ body {
   color: var(--dop);
   background-color: var(--leader);
   transition: background-color 0.3s, color 0.3s;
-  padding-top: env(safe-area-inset-top);
 }
 
 a {
@@ -81,4 +80,11 @@ img {
     font-weight: 800;
     font-size: 27px;
     color: #fff;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
 }
