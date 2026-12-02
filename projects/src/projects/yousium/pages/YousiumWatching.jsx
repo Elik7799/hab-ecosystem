@@ -1,497 +1,525 @@
 
 import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
 } from 'react'
 
 import { Link, useLocation } from 'react-router-dom'
 
 import {
-  ArrowDownUp,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Play,
-  Users,
-  CalendarDays,
-  CheckCircle2,
+    ArrowDownUp,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    Play,
+    Users,
+    CalendarDays,
+    CheckCircle2,
 } from 'lucide-react'
 
 import { useAuth } from '../../elysium/context/ElysiumAuthContext'
 
 const API_URL =
-  import.meta.env.VITE_API_URL ||
-  'https://hab-ecosystem.onrender.com/api'
+    import.meta.env.VITE_API_URL ||
+    'https://hab-ecosystem.onrender.com/api'
 
 const PAGE_SIZE = 10
 
 const STORAGE = {
-  SCROLL: 'yousium-watching-scroll',
-  PAGE: 'yousium-watching-page',
-  SORT: 'yousium-watching-sort',
+    SCROLL: 'yousium-watching-scroll',
+    PAGE: 'yousium-watching-page',
+    SORT: 'yousium-watching-sort',
 }
 
 const SORT_OPTIONS = [
-  {
-    value: 'last_watched_desc',
-    label: 'Последнее отмеченное',
-  },
-  {
-    value: 'next_date_desc',
-    label: 'Дата следующего ролика: новые — старые',
-  },
-  {
-    value: 'next_date_asc',
-    label: 'Дата следующего ролика: старые — новые',
-  },
-  {
-    value: 'remaining_asc',
-    label: 'Непросмотренные: меньше — больше',
-  },
-  {
-    value: 'remaining_desc',
-    label: 'Непросмотренные: больше — меньше',
-  },
+    {
+        value: 'last_watched_desc',
+        label: 'Последнее отмеченное',
+    },
+    {
+        value: 'next_date_desc',
+        label: 'Дата следующего ролика: новые — старые',
+    },
+    {
+        value: 'next_date_asc',
+        label: 'Дата следующего ролика: старые — новые',
+    },
+    {
+        value: 'remaining_asc',
+        label: 'Непросмотренные: меньше — больше',
+    },
+    {
+        value: 'remaining_desc',
+        label: 'Непросмотренные: больше — меньше',
+    },
 ]
 
 function readNumber(key, fallback) {
-  const value = Number(localStorage.getItem(key))
+    const value = Number(localStorage.getItem(key))
 
-  return Number.isFinite(value) && value >= 1
-    ? value
-    : fallback
+    return Number.isFinite(value) && value >= 1
+        ? value
+        : fallback
 }
 
 function formatCount(value) {
-  const count = Number(value)
+    const count = Number(value)
 
-  if (!Number.isFinite(count) || count < 0) {
-    return '—'
-  }
+    if (!Number.isFinite(count) || count < 0) {
+        return '—'
+    }
 
-  return new Intl.NumberFormat('ru-RU', {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(count)
+    return new Intl.NumberFormat('ru-RU', {
+        notation: 'compact',
+        maximumFractionDigits: 1,
+    }).format(count)
 }
 
 function formatDate(value) {
-  if (!value) return 'Нет непросмотренных роликов'
+    if (!value) return 'Нет непросмотренных роликов'
 
-  const date = new Date(value)
+    const date = new Date(value)
 
-  if (Number.isNaN(date.getTime())) return 'Дата неизвестна'
+    if (Number.isNaN(date.getTime())) return 'Дата неизвестна'
 
-  return date.toLocaleDateString('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
+    return date.toLocaleDateString('ru-RU', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    })
 }
 
 function saveScroll() {
-  sessionStorage.setItem(
-    STORAGE.SCROLL,
-    String(window.scrollY || 0)
-  )
+    sessionStorage.setItem(
+        STORAGE.SCROLL,
+        String(window.scrollY || 0)
+    )
 }
 
 function restoreScroll() {
-  const value = Number(
-    sessionStorage.getItem(STORAGE.SCROLL) || 0
-  )
+    const value = Number(
+        sessionStorage.getItem(STORAGE.SCROLL) || 0
+    )
 
-  window.scrollTo({
-    top: value,
-    left: 0,
-    behavior: 'instant',
-  })
+    window.scrollTo({
+        top: value,
+        left: 0,
+        behavior: 'instant',
+    })
 }
 
-function WatchingCard({ channel, onOpen }) {
-  const total = Number(channel.totalVideoCount) || 0
-  const remaining = Number(channel.remaining) || 0
-  const watched = Math.max(0, total - remaining)
 
-  const progress = total > 0
-    ? Math.min(100, (watched / total) * 100)
-    : 0
+function WatchingCard({ channel, location, onOpen, onMark }) {
+    const total = Number(channel.totalVideoCount) || 0
+    const watched = Number(channel.watchedCount) || 0
+    const remaining = Number(channel.remaining) || 0
 
-  return (
-    <article className="yousium-watching-card">
-      <Link
-        to={`/yousium/channel/${encodeURIComponent(channel.channelId)}`}
-        className="yousium-watching-card-main"
-        onClick={onOpen}
-      >
-        <img
-          className="yousium-watching-avatar"
-          src={channel.thumbnailUrl || '/icons/yousium-icon.png'}
-          alt=""
-          loading="lazy"
-        />
+    const progress = total > 0
+        ? Math.min(100, (watched / total) * 100)
+        : 0
 
-        <div className="yousium-watching-info">
-          <h3>{channel.title}</h3>
+    return (
+        <article className="yousium-watching-card">
+            <Link
+                to={`/yousium/channel/${encodeURIComponent(channel.channelId)}`}
+                state={{ from: location.pathname }}
+                onClick={onOpen}
+                className="yousium-watching-card-main"
+            >
+                <img
+                    className="yousium-watching-avatar"
+                    src={channel.thumbnailUrl || '/icons/yousium-icon.png'}
+                    alt=""
+                    loading="lazy"
+                />
 
-          {channel.customUrl && (
-            <p className="yousium-watching-handle">
-              {channel.customUrl}
-            </p>
-          )}
+                <div className="yousium-watching-info">
+                    <h3>{channel.title}</h3>
 
-          <div className="yousium-watching-meta">
-            <span>
-              <Users size={14} />
-              {formatCount(channel.subscriberCount)}
-            </span>
+                    <p className="yousium-watching-next-title">
+                        {channel.nextVideoTitle || 'Все доступные ролики отмечены'}
+                    </p>
 
-            <span>
-              <Play size={14} />
-              {formatCount(channel.videoCount)}
-            </span>
-          </div>
+                    <div className="yousium-watching-next">
+                        <CalendarDays size={15} />
+                        <span>
+                            {channel.nextVideoDate
+                                ? formatDate(channel.nextVideoDate)
+                                : 'Нет следующего ролика'}
+                        </span>
+                    </div>
 
-          <div className="yousium-watching-next">
-            <CalendarDays size={15} />
+                    <div className="yousium-watching-progress">
+                        <div className="yousium-watching-progress-track">
+                            <div
+                                className="yousium-watching-progress-fill"
+                                style={{ width: `${progress}%` }}
+                            />
+                        </div>
 
-            <span>
-              Следующий ролик: {formatDate(channel.nextVideoDate)}
-            </span>
-          </div>
+                        <span>{watched} / {total}</span>
+                    </div>
+                </div>
+            </Link>
 
-          <div className="yousium-watching-progress">
-            <div className="yousium-watching-progress-track">
-              <div
-                className="yousium-watching-progress-fill"
-                style={{ width: `${progress}%` }}
-              />
+            <div className="yousium-watching-card-action">
+                <button
+                    type="button"
+                    className="yousium-watching-mark-button"
+                    disabled={!channel.nextVideoId}
+                    onClick={() => onMark(channel)}
+                    title={
+                        channel.nextVideoId
+                            ? 'Отметить следующий ролик просмотренным'
+                            : 'Нет непросмотренных роликов'
+                    }
+                >
+                    <CheckCircle2 size={17} />
+                    Отметить
+                </button>
             </div>
-
-            <span>
-              {watched} / {total}
-            </span>
-          </div>
-        </div>
-
-        <div className="yousium-watching-remaining">
-          <strong>{remaining}</strong>
-          <span>не просмотрено</span>
-        </div>
-      </Link>
-    </article>
-  )
+        </article>
+    )
 }
 
 export default function YousiumWatching({ hidden = false }) {
-  const { token } = useAuth()
-  const location = useLocation()
+    const { token } = useAuth()
+    const location = useLocation()
 
-  const previousPath = useRef(location.pathname)
-  const restoreFrame = useRef(null)
-  const requestId = useRef(0)
+    const previousPath = useRef(location.pathname)
+    const restoreFrame = useRef(null)
+    const requestId = useRef(0)
 
-  const [channels, setChannels] = useState([])
-  const [total, setTotal] = useState(0)
+    const [channels, setChannels] = useState([])
+    const [total, setTotal] = useState(0)
 
-  const [page, setPage] = useState(() =>
-    readNumber(STORAGE.PAGE, 1)
-  )
+    const [page, setPage] = useState(() =>
+        readNumber(STORAGE.PAGE, 1)
+    )
 
-  const [sortBy, setSortBy] = useState(() =>
-    localStorage.getItem(STORAGE.SORT) || 'last_watched_desc'
-  )
+    const [sortBy, setSortBy] = useState(() =>
+        localStorage.getItem(STORAGE.SORT) || 'last_watched_desc'
+    )
 
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(total / PAGE_SIZE)
-  )
-
-  const fetchChannels = useCallback(async ({
-    silent = false,
-    requestedPage = page,
-  } = {}) => {
-    if (!token) {
-      setLoading(false)
-      return
-    }
-
-    const currentRequest = ++requestId.current
-
-    if (!silent) setLoading(true)
-
-    try {
-      const params = new URLSearchParams({
-        page: String(requestedPage),
-        limit: String(PAGE_SIZE),
-        sort: sortBy,
-      })
-
-      const response = await fetch(
-        `${API_URL}/yousium/watching?${params}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      )
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(
-          data.error || 'Не удалось загрузить каналы'
-        )
-      }
-
-      if (currentRequest !== requestId.current) return
-
-      setChannels(data.channels || [])
-      setTotal(Number(data.total) || 0)
-      setError('')
-
-      const serverTotalPages = Math.max(
+    const totalPages = Math.max(
         1,
-        Number(data.totalPages) || 1
-      )
+        Math.ceil(total / PAGE_SIZE)
+    )
 
-      if (requestedPage > serverTotalPages) {
-        setPage(serverTotalPages)
-      }
-    } catch (err) {
-      if (currentRequest === requestId.current) {
-        setError(
-          err.message || 'Ошибка загрузки каналов'
-        )
-      }
-    } finally {
-      if (currentRequest === requestId.current) {
-        setLoading(false)
-      }
-    }
-  }, [token, page, sortBy])
+    const fetchChannels = useCallback(async ({
+        silent = false,
+        requestedPage = page,
+    } = {}) => {
+        if (!token) {
+            setLoading(false)
+            return
+        }
 
-  // Загрузка при открытии страницы и изменении сортировки/страницы.
-  useEffect(() => {
-    fetchChannels()
-  }, [fetchChannels])
+        const currentRequest = ++requestId.current
 
-  // При возвращении со страницы канала обновляем данные.
-  useEffect(() => {
-    const wasChannel =
-      previousPath.current.includes('/channel/')
+        if (!silent) setLoading(true)
 
-    const isWatching =
-      location.pathname.endsWith('/watching')
+        try {
+            const params = new URLSearchParams({
+                page: String(requestedPage),
+                limit: String(PAGE_SIZE),
+                sort: sortBy,
+            })
 
-    if (wasChannel && isWatching) {
-      fetchChannels({
-        silent: true,
-        requestedPage: page,
-      })
-    }
+            const response = await fetch(
+                `${API_URL}/yousium/watching?${params}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            )
 
-    previousPath.current = location.pathname
-  }, [location.pathname, fetchChannels, page])
+            const data = await response.json()
 
-  // Сохраняем прокрутку только пока страница видима.
-  useEffect(() => {
-    if (hidden) return undefined
-
-    const handleScroll = () => saveScroll()
-
-    window.addEventListener('scroll', handleScroll, {
-      passive: true,
-    })
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-    }
-  }, [hidden])
-
-  // Восстановление позиции после возвращения на страницу.
-  useLayoutEffect(() => {
-    const isWatching =
-      location.pathname.endsWith('/watching')
-
-    if (hidden || !isWatching) {
-      return undefined
-    }
-
-    if (restoreFrame.current) {
-      cancelAnimationFrame(restoreFrame.current)
-    }
-
-    restoreFrame.current = requestAnimationFrame(() => {
-      restoreScroll()
-
-      restoreFrame.current = requestAnimationFrame(() => {
-        restoreScroll()
-      })
-    })
-
-    return () => {
-      if (restoreFrame.current) {
-        cancelAnimationFrame(restoreFrame.current)
-      }
-    }
-  }, [hidden, location.pathname, location.key])
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE.PAGE, String(page))
-  }, [page])
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE.SORT, sortBy)
-  }, [sortBy])
-
-  const handleSortChange = (value) => {
-    setSortBy(value)
-    setPage(1)
-
-    sessionStorage.setItem(STORAGE.SCROLL, '0')
-
-    window.scrollTo({
-      top: 0,
-      behavior: 'instant',
-    })
-  }
-
-  const handlePageChange = (nextPage) => {
-    setPage(nextPage)
-
-    sessionStorage.setItem(STORAGE.SCROLL, '0')
-
-    window.scrollTo({
-      top: 0,
-      behavior: 'instant',
-    })
-  }
-
-  const handleOpenChannel = () => {
-    saveScroll()
-  }
-
-  return (
-    <div className="yousium-watching-page">
-      <div className="yousium-watching-header">
-        <div>
-          <p className="yousium-eyebrow">YOUSIUM</p>
-          <h1>Смотрю сейчас</h1>
-          <p className="yousium-watching-subtitle">
-            Каналы, за которыми ты следишь
-          </p>
-        </div>
-
-        <div className="yousium-watching-sort">
-          <ArrowDownUp size={18} />
-
-          <select
-            value={sortBy}
-            onChange={(event) =>
-              handleSortChange(event.target.value)
+            if (!response.ok) {
+                throw new Error(
+                    data.error || 'Не удалось загрузить каналы'
+                )
             }
-            aria-label="Сортировка каналов"
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option
-                key={option.value}
-                value={option.value}
-              >
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
 
-      <div className="yousium-watching-count">
-        <span>
-          Каналов: <strong>{total}</strong>
-        </span>
-      </div>
+            if (currentRequest !== requestId.current) return
 
-      {error && (
-        <div className="yousium-error-banner">
-          {error}
-        </div>
-      )}
+            setChannels(data.channels || [])
+            setTotal(Number(data.total) || 0)
+            setError('')
 
-      {loading && channels.length === 0 ? (
-        <div className="yousium-empty-state">
-          <div className="yousium-spinner" />
-          Загружаем каналы…
-        </div>
-      ) : channels.length === 0 ? (
-        <div className="yousium-empty-panel">
-          <div className="yousium-empty-icon">
-            <Play size={30} fill="currentColor" />
-          </div>
+            const serverTotalPages = Math.max(
+                1,
+                Number(data.totalPages) || 1
+            )
 
-          <h3>Пока нет каналов</h3>
+            if (requestedPage > serverTotalPages) {
+                setPage(serverTotalPages)
+            }
+        } catch (err) {
+            if (currentRequest === requestId.current) {
+                setError(
+                    err.message || 'Ошибка загрузки каналов'
+                )
+            }
+        } finally {
+            if (currentRequest === requestId.current) {
+                setLoading(false)
+            }
+        }
+    }, [token, page, sortBy])
 
-          <p>
-            Подпишись на канал и он появится здесь.
-          </p>
+    // Загрузка при открытии страницы и изменении сортировки/страницы.
+    useEffect(() => {
+        fetchChannels()
+    }, [fetchChannels])
 
-          <Link
-            to="/yousium"
-            className="yousium-watching-home-link"
-          >
-            Найти каналы
-          </Link>
-        </div>
-      ) : (
-        <>
-          <div className="yousium-watching-list">
-            {channels.map((channel) => (
-              <WatchingCard
-                key={channel.channelId}
-                channel={channel}
-                onOpen={handleOpenChannel}
-              />
-            ))}
-          </div>
+    // При возвращении со страницы канала обновляем данные.
+    useEffect(() => {
+        const wasChannel =
+            previousPath.current.includes('/channel/')
 
-          {totalPages > 1 && (
-            <div className="yousium-watching-pagination">
-              <button
-                type="button"
-                onClick={() =>
-                  handlePageChange(Math.max(1, page - 1))
+        const isWatching =
+            location.pathname.endsWith('/watching')
+
+        if (wasChannel && isWatching) {
+            fetchChannels({
+                silent: true,
+                requestedPage: page,
+            })
+        }
+
+        previousPath.current = location.pathname
+    }, [location.pathname, fetchChannels, page])
+
+    // Сохраняем прокрутку только пока страница видима.
+    useEffect(() => {
+        if (hidden) return undefined
+
+        const handleScroll = () => saveScroll()
+
+        window.addEventListener('scroll', handleScroll, {
+            passive: true,
+        })
+
+        return () => {
+            window.removeEventListener('scroll', handleScroll)
+        }
+    }, [hidden])
+
+    // Восстановление позиции после возвращения на страницу.
+    useEffect(() => {
+        const wasChannel =
+            previousPath.current.includes('/channel/')
+
+        const isWatching =
+            location.pathname === '/yousium/watching'
+
+        previousPath.current = location.pathname
+
+        if (wasChannel && isWatching) {
+            fetchChannels({
+                silent: true,
+                requestedPage: page,
+            })
+        }
+    }, [location.pathname, location.key, page, fetchChannels])
+
+    useEffect(() => {
+        localStorage.setItem(STORAGE.PAGE, String(page))
+    }, [page])
+
+    useEffect(() => {
+        localStorage.setItem(STORAGE.SORT, sortBy)
+    }, [sortBy])
+
+    const handleSortChange = (value) => {
+        setSortBy(value)
+        setPage(1)
+
+        sessionStorage.setItem(STORAGE.SCROLL, '0')
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'instant',
+        })
+    }
+
+    const handlePageChange = (nextPage) => {
+        setPage(nextPage)
+
+        sessionStorage.setItem(STORAGE.SCROLL, '0')
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'instant',
+        })
+    }
+
+    const handleOpenChannel = () => {
+        saveScroll()
+    }
+
+
+    const markNextVideo = async (channel) => {
+        if (!channel.nextVideoId || !token) return
+
+        try {
+            const response = await fetch(
+                `${API_URL}/yousium/channel/${encodeURIComponent(channel.channelId)}/videos/mark`,
+                {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        videoIds: [channel.nextVideoId],
+                        watched: true,
+                    }),
                 }
-                disabled={page <= 1}
-              >
-                <ChevronLeft size={17} />
-                Назад
-              </button>
+            )
 
-              <span>
-                {page} из {totalPages}
-              </span>
+            const data = await response.json()
 
-              <button
-                type="button"
-                onClick={() =>
-                  handlePageChange(
-                    Math.min(totalPages, page + 1)
-                  )
-                }
-                disabled={page >= totalPages}
-              >
-                Вперёд
-                <ChevronRight size={17} />
-              </button>
+            if (!response.ok) {
+                throw new Error(data.error || 'Не удалось отметить ролик')
+            }
+
+            // Перезагружаем данные: следующий ролик и прогресс изменились.
+            await fetchChannels({
+                silent: true,
+                requestedPage: page,
+            })
+        } catch (err) {
+            setError(err.message || 'Не удалось отметить ролик')
+        }
+    }
+
+
+    return (
+        <div className="yousium-watching-page">
+            <div className="yousium-watching-header">
+                <div>
+                    <p className="yousium-eyebrow">YOUSIUM</p>
+                    <h1>Смотрю сейчас</h1>
+                    <p className="yousium-watching-subtitle">
+                        Каналы, за которыми ты следишь
+                    </p>
+                </div>
+
+                <div className="yousium-watching-sort">
+                    <ArrowDownUp size={18} />
+
+                    <select
+                        value={sortBy}
+                        onChange={(event) =>
+                            handleSortChange(event.target.value)
+                        }
+                        aria-label="Сортировка каналов"
+                    >
+                        {SORT_OPTIONS.map((option) => (
+                            <option
+                                key={option.value}
+                                value={option.value}
+                            >
+                                {option.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
             </div>
-          )}
-        </>
-      )}
-    </div>
-  )
+
+            <div className="yousium-watching-count">
+                <span>
+                    Каналов: <strong>{total}</strong>
+                </span>
+            </div>
+
+            {error && (
+                <div className="yousium-error-banner">
+                    {error}
+                </div>
+            )}
+
+            {loading && channels.length === 0 ? (
+                <div className="yousium-empty-state">
+                    <div className="yousium-spinner" />
+                    Загружаем каналы…
+                </div>
+            ) : channels.length === 0 ? (
+                <div className="yousium-empty-panel">
+                    <div className="yousium-empty-icon">
+                        <Play size={30} fill="currentColor" />
+                    </div>
+
+                    <h3>Пока нет каналов</h3>
+
+                    <p>
+                        Подпишись на канал и он появится здесь.
+                    </p>
+
+                    <Link
+                        to="/yousium"
+                        className="yousium-watching-home-link"
+                    >
+                        Найти каналы
+                    </Link>
+                </div>
+            ) : (
+                <>
+                    <div className="yousium-watching-list">
+                        {channels.map((channel) => (
+                            <WatchingCard
+                                key={channel.channelId}
+                                channel={channel}
+                                location={location}
+                                onOpen={handleOpenChannel}
+                                onMark={markNextVideo}
+                            />
+                        ))}
+                    </div>
+
+                    {totalPages > 1 && (
+                        <div className="yousium-watching-pagination">
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    handlePageChange(Math.max(1, page - 1))
+                                }
+                                disabled={page <= 1}
+                            >
+                                <ChevronLeft size={17} />
+                                Назад
+                            </button>
+
+                            <span>
+                                {page} из {totalPages}
+                            </span>
+
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    handlePageChange(
+                                        Math.min(totalPages, page + 1)
+                                    )
+                                }
+                                disabled={page >= totalPages}
+                            >
+                                Вперёд
+                                <ChevronRight size={17} />
+                            </button>
+                        </div>
+                    )}
+                </>
+            )}
+        </div>
+    )
 }

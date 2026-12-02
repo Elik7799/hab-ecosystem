@@ -423,9 +423,12 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
   if (error && !channel) {
     return (
       <div className="yousium-channel-page">
-        <button type="button" className="yousium-back-link" onClick={goBack}>
+        <Link
+          className="yousium-back-link"
+          to={location.state?.from || '/yousium'}
+        >
           <ArrowLeft size={17} /> Назад
-        </button>
+        </Link>
         <div className="yousium-error-banner">{error}</div>
       </div>
     )
@@ -439,7 +442,11 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
   return (
     <div className="yousium-channel-page">
-      <button type="button" className="yousium-back-link" onClick={goBack}>
+      <button
+        type="button"
+        className="yousium-back-link"
+        onClick={() => navigate(location.state?.from || '/yousium')}
+      >
         <ArrowLeft size={17} /> Назад
       </button>
 

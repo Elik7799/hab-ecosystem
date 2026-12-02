@@ -809,53 +809,72 @@ module.exports = function registerYousiumRoutes({
   // Сортировка и пагинация выполняются на сервере.
   router.get('/watching', async (req, res) => {
     const allowedSorts = {
+      // По времени последней отметки просмотренного ролика
       last_watched_desc: '"lastWatchedAt" DESC NULLS LAST',
+
+      // По дате следующего непросмотренного ролика
+      // Сначала новые, затем старые
       next_date_desc: '"nextVideoDate" DESC NULLS LAST',
+
+      // Сначала старые, затем новые
       next_date_asc: '"nextVideoDate" ASC NULLS LAST',
+
+      // По количеству непросмотренных роликов
       remaining_asc: 'remaining ASC',
       remaining_desc: 'remaining DESC',
     }
 
+    const requestedSort = String(req.query.sort || '')
 
-    const sort = allowedSorts[req.query.sort]
-      ? req.query.sort
+    const sort = Object.prototype.hasOwnProperty.call(
+      allowedSorts,
+      requestedSort
+    )
+      ? requestedSort
       : 'last_watched_desc'
 
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1)
+    const page = Math.max(
+      1,
+      parseInt(req.query.page, 10) || 1
+    )
+
     const limit = Math.min(
       50,
       Math.max(1, parseInt(req.query.limit, 10) || 10)
     )
+
     const offset = (page - 1) * limit
 
     try {
+      // Общее количество каналов пользователя со статусом watching.
       const countResult = await pool.query(
         `SELECT COUNT(*)::int AS total
          FROM public.yousium_user_channels
-         WHERE user_id=$1 AND status='watching'`,
+         WHERE user_id = $1
+           AND status = 'watching'`,
         [req.user.id]
       )
 
       const total = countResult.rows[0].total
       const totalPages = Math.ceil(total / limit)
-
       const orderBy = allowedSorts[sort]
 
       const result = await pool.query(
-        `WITH channel_stats AS (
+        `
+        WITH channel_stats AS (
           SELECT
             c.channel_id AS "channelId",
             c.title,
-            c.description,
             c.custom_url AS "customUrl",
             c.thumbnail_url AS "thumbnailUrl",
-            c.banner_url AS "bannerUrl",
-            c.subscriber_count AS "subscriberCount",
-            c.video_count AS "videoCount",
             uc.status,
-            uc.created_at AS "addedAt",
 
             COUNT(v.video_id)::int AS "totalVideoCount",
+
+            COUNT(v.video_id)
+              FILTER (
+                WHERE uv.video_id IS NOT NULL
+              )::int AS "watchedCount",
 
             COUNT(v.video_id)
               FILTER (
@@ -863,39 +882,66 @@ module.exports = function registerYousiumRoutes({
                   AND uv.video_id IS NULL
               )::int AS remaining,
 
-            MAX(uv.watched_at) AS "lastWatchedAt",
-
-            MIN(v.published_at)
-              FILTER (
-                WHERE v.video_id IS NOT NULL
-                  AND uv.video_id IS NULL
-              ) AS "nextVideoDate"
+            MAX(uv.watched_at) AS "lastWatchedAt"
 
           FROM public.yousium_user_channels uc
 
           JOIN public.yousium_channels c
-            ON c.channel_id=uc.channel_id
+            ON c.channel_id = uc.channel_id
 
           LEFT JOIN public.yousium_videos v
-            ON v.channel_id=c.channel_id
+            ON v.channel_id = c.channel_id
 
           LEFT JOIN public.yousium_user_videos uv
-            ON uv.video_id=v.video_id
-            AND uv.user_id=uc.user_id
+            ON uv.video_id = v.video_id
+            AND uv.user_id = uc.user_id
 
-          WHERE uc.user_id=$1
-            AND uc.status='watching'
+          WHERE uc.user_id = $1
+            AND uc.status = 'watching'
 
           GROUP BY
             c.channel_id,
-            uc.status,
-            uc.created_at
+            c.title,
+            c.custom_url,
+            c.thumbnail_url,
+            uc.status
         )
 
-        SELECT *
-        FROM channel_stats
-        ORDER BY ${orderBy}, title ASC
-        LIMIT $2 OFFSET $3`,
+        SELECT
+          cs.*,
+
+          next_video.video_id AS "nextVideoId",
+          next_video.title AS "nextVideoTitle",
+          next_video.published_at AS "nextVideoDate"
+
+        FROM channel_stats cs
+
+        LEFT JOIN LATERAL (
+          SELECT
+            v.video_id,
+            v.title,
+            v.published_at
+
+          FROM public.yousium_videos v
+
+          LEFT JOIN public.yousium_user_videos uv
+            ON uv.video_id = v.video_id
+            AND uv.user_id = $1
+
+          WHERE v.channel_id = cs."channelId"
+            AND uv.video_id IS NULL
+
+          ORDER BY
+            v.published_at ASC NULLS LAST,
+            v.video_id ASC
+
+          LIMIT 1
+        ) next_video ON true
+
+        ORDER BY ${orderBy}, cs.title ASC
+
+        LIMIT $2 OFFSET $3
+        `,
         [req.user.id, limit, offset]
       )
 
@@ -915,6 +961,7 @@ module.exports = function registerYousiumRoutes({
       })
     }
   })
+
 
 
   app.use('/api/yousium', authMiddleware, router)
