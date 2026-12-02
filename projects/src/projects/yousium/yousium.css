@@ -152,7 +152,7 @@
   height: 100%;
   margin-left: auto;
   margin-right: auto;
-  padding: 38px 24px 18px;
+  padding: 24px 12px 80px 12px;
   box-sizing: border-box;
 }
 
@@ -637,7 +637,7 @@
 
 .yousium-channel-page {
   width: min(100% - 32px, 1300px);
-  padding: 28px 0 25px;
+  padding: 24px 12px 80px 12px;
   margin: 0 auto;
   box-sizing: border-box;
 }
@@ -1230,7 +1230,7 @@
   max-width: 1800px;
   min-width: 0;
   margin: 0 auto;
-  padding: 38px 24px 32px;
+  padding: 24px 12px 80px 12px;
   box-sizing: border-box;
 }
 
@@ -1549,10 +1549,6 @@
 /* Watching cards: action stays on the right on desktop and fills width on mobile. */
 
 @media (max-width: 768px) {
-.yousium-home {
-    padding: 28px 18px 18px;
-  }
-
   .yousium-channel-card {
     flex-basis: 400px;
   }
@@ -1560,11 +1556,9 @@
   .yousium-channel-hero {
     flex-wrap: wrap;
   }
-}@media (max-width: 480px) {
-.yousium-home {
-    padding: 24px 12px 18px;
-  }
+}
 
+@media (max-width: 480px) {
   .yousium-channel-grid {
     gap: 12px;
   }
@@ -1606,10 +1600,6 @@
     display: none;
   }
 }@media (max-width: 700px) {
-.yousium-watching-page {
-    padding: 24px 12px;
-  }
-
   .yousium-watching-header {
     align-items: stretch;
     flex-direction: column;
