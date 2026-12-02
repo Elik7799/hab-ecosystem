@@ -512,7 +512,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                     disabled={busy}
                     title="Перестал смотреть"
                   >
-                    <PauseCircle size={16} /> Перестал смотреть
+                    <PauseCircle size={16} /> Перестал
                   </button>
                 ) : (
                   <button
@@ -544,7 +544,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
               onClick={markAllChannel}
               disabled={busy}
             >
-              <Check size={16} /> Отметить весь канал
+              <Check size={16} /> Отметить всё
             </button>
 
             {markedCount > 0 && (
@@ -608,34 +608,34 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                         {month}
                       </span>
 
-                      <button
-                        type="button"
-                        className={`yousium-month-mark ${allMonthMarked ? 'is-complete' : ''
-                          }`}
-                        onClick={(event) => {
-                          event.preventDefault()
-                          event.stopPropagation()
-                          markVideos(
-                            items.map((video) => video.videoId),
-                            !allMonthMarked
-                          )
-                        }}
-                        disabled={busy}
-                      >
-                        <Check size={14} />
-                        {allMonthMarked
-                          ? 'Снять отметки месяца'
-                          : 'Отметить весь месяц'}
-                      </button>
-
-                      <span className="yousium-month-count">
-                        {monthMarkedCount}/{items.length}
-                      </span>
-
-                      <ChevronDown
-                        className="yousium-month-chevron"
-                        size={18}
-                      />
+                      <div>
+                        <button
+                          type="button"
+                          className={`yousium-month-mark ${allMonthMarked ? 'is-complete' : ''
+                            }`}
+                          onClick={(event) => {
+                            event.preventDefault()
+                            event.stopPropagation()
+                            markVideos(
+                              items.map((video) => video.videoId),
+                              !allMonthMarked
+                            )
+                          }}
+                          disabled={busy}
+                        >
+                          <Check size={14} />
+                          {allMonthMarked
+                            ? 'Снять'
+                            : 'Отметить'}
+                        </button>
+                        <span className="yousium-month-count">
+                          {monthMarkedCount}/{items.length}
+                        </span>
+                        <ChevronDown
+                          className="yousium-month-chevron"
+                          size={18}
+                        />
+                      </div>
                     </summary>
 
                     <div className="yousium-video-list">

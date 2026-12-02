@@ -5,6 +5,7 @@ import YousiumLogin from './pages/YousiumLogin'
 import YousiumRegister from './pages/YousiumRegister'
 import YousiumHome from './pages/YousiumHome'
 import YousiumChannel from './pages/YousiumChannel'
+import YousiumWatching from './pages/YousiumWatching'
 import './yousium.css'
 
 function YousiumContent() {
@@ -13,18 +14,24 @@ function YousiumContent() {
     '/yousium/channel/:channelId',
     location.pathname
   )
-
   const isChannelPage = Boolean(channelMatch)
+  const isWatchingPage = location.pathname.endsWith('/watching')
   const channelId = channelMatch?.params?.channelId
 
   return (
     <YousiumProtectedRoute>
       <>
-        <div style={{display: isChannelPage ? 'none' : 'block',}}>
-          <YousiumHome hidden={isChannelPage} />
+        <div style={{ display: isChannelPage || isWatchingPage ? 'none' : 'block',}}>
+          <YousiumHome hidden={isChannelPage || isWatchingPage}/>
         </div>
 
-        {isChannelPage && channelId && (<YousiumChannel channelId={channelId} />)}
+        <div style={{ display: isWatchingPage ? 'block' : 'none', }}>
+          <YousiumWatching hidden={isChannelPage || !isWatchingPage}/>
+        </div>
+
+        {isChannelPage && channelId && (
+          <YousiumChannel channelId={channelId} />
+        )}
       </>
     </YousiumProtectedRoute>
   )
