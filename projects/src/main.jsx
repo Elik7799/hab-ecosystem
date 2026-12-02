@@ -19,6 +19,10 @@ createRoot(document.getElementById('root')).render(
             <App />
             <Toaster
               position="top-right"
+              containerStyle={{
+                top: 'calc(env(safe-area-inset-top, 0px) + 12px)',
+                right: '12px',
+              }}
               toastOptions={{
                 duration: 3000,
                 style: {
