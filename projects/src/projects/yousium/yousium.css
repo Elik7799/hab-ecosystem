@@ -1630,3 +1630,36 @@
     justify-content: flex-end;
   }
 }
+
+/* Пагинация главной */
+.yousium-home-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  margin-top: 28px;
+}
+
+.yousium-home-pagination button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border: 1px solid var(--border, rgba(255,255,255,.14));
+  border-radius: 10px;
+  background: var(--card, rgba(255,255,255,.04));
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.yousium-home-pagination button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.yousium-home-pagination span {
+  font-size: 15px;
+}
