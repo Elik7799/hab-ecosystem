@@ -20,6 +20,7 @@ async function startServer() {
     await jobs.cleanupOldMatchRooms()
     await jobs.ensureUserMoviesExist()
     await jobs.checkAndUpdateOnStartup()
+    await jobs.checkAndUpdateYousiumOnStartup()
   }, 10000)
 
   const shutdown = async (signal) => {

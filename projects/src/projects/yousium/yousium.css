@@ -1685,3 +1685,60 @@
     width: 100%;
   }
 }
+
+
+
+/* Превью следующего ролика на странице «Смотрю сейчас» */
+.yousium-watching-video-thumb {
+  position: relative;
+  flex: 0 0 160px;
+  width: 160px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #101820;
+}
+
+.yousium-watching-video-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.yousium-watching-video-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(0, 0, 0, .18);
+  pointer-events: none;
+}
+
+.yousium-watching-video-play svg {
+  padding: 8px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .62);
+}
+
+@media (max-width: 700px) {
+  .yousium-watching-video-thumb {
+    flex-basis: 132px;
+    width: 132px;
+  }
+}
+
+@media (max-width: 480px) {
+  .yousium-watching-card-main {
+    flex-wrap: wrap;
+  }
+
+  .yousium-watching-video-thumb {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+}

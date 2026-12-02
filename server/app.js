@@ -12,6 +12,7 @@ const createSeriesService = require('./services/series.service')
 const createNotificationService = require('./services/notifications.service')
 const createYoutubeService = require('./services/youtube.service')
 const createMaintenanceJobs = require('./jobs/maintenance')
+const createYousiumBackgroundUpdater = require('./jobs/yousiumBackgroundUpdate')
 
 const registerAuthRoutes = require('./routes/auth.routes')
 const registerImportRoutes = require('./routes/import.routes')
@@ -89,11 +90,14 @@ function createApp() {
     res.json({ ok: true })
   })
 
-  const jobs = createMaintenanceJobs({
+  const maintenanceJobs = createMaintenanceJobs({
     pool,
     upsertTmdbMovie: tmdb.upsertTmdbMovie,
     recalcStatusesForSeries: series.recalcStatusesForSeries,
   })
+
+  const yousiumJobs = createYousiumBackgroundUpdater({ pool, youtube })
+  const jobs = { ...maintenanceJobs, ...yousiumJobs }
 
   return { app, httpServer, pool, io, jobs }
 }

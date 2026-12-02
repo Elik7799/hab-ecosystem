@@ -925,7 +925,10 @@ module.exports = function registerYousiumRoutes({
                     AS "nextVideoTitle",
 
                 next_video.published_at
-                    AS "nextVideoDate"
+                    AS "nextVideoDate",
+
+                next_video.thumbnail_url
+                    AS "nextVideoThumbnailUrl"
 
             FROM channel_stats cs
 
@@ -933,7 +936,8 @@ module.exports = function registerYousiumRoutes({
                 SELECT
                     v.video_id,
                     v.title,
-                    v.published_at
+                    v.published_at,
+                    v.thumbnail_url
 
                 FROM public.yousium_videos v
 

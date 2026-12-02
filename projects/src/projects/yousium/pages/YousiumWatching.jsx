@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 
 import { useAuth } from '../../elysium/context/ElysiumAuthContext'
+import { showSuccess, showError } from '../utils/yousiumToast'
 
 const API_URL =
     import.meta.env.VITE_API_URL ||
@@ -144,6 +145,17 @@ function WatchingCard({
                     alt=""
                     loading="lazy"
                 />
+
+                <div className="yousium-watching-video-thumb">
+                    <img
+                        src={channel.nextVideoThumbnailUrl || '/icons/yousium-icon.png'}
+                        alt=""
+                        loading="lazy"
+                    />
+                    <span className="yousium-watching-video-play">
+                        <Play size={18} fill="currentColor" />
+                    </span>
+                </div>
 
                 <div className="yousium-watching-info">
                     <h3>{channel.title}</h3>
@@ -480,9 +492,7 @@ export default function YousiumWatching({
     }
 
     const markNextVideo = async (channel) => {
-        if (!channel.nextVideoId || !token) {
-            return
-        }
+        if (!channel.nextVideoId || !token) return
 
         try {
             const response = await fetch(
@@ -508,17 +518,25 @@ export default function YousiumWatching({
                 )
             }
 
+            // Показываем название именно того ролика, который отметили.
+            showSuccess(`Отмечен ролик: ${channel.nextVideoTitle}`)
+
+            // Обновляем список и прогресс.
             await fetchChannels({
                 silent: true,
                 requestedPage: page,
             })
-        } catch (err) {
-            setError(
-                err.message || 'Не удалось отметить ролик'
+
+            // Сообщаем другим страницам об изменении данных.
+            window.dispatchEvent(
+                new CustomEvent('yousium:channels-updated')
             )
+
+        } catch (err) {
+            showError(err.message || 'Не удалось отметить ролик')
         }
     }
-
+    
     return (
         <div className="yousium-watching-page">
             <div className="yousium-watching-header">

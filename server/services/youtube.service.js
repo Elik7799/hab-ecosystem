@@ -65,7 +65,11 @@ function mapVideo(item) {
 function createYoutubeService() {
   const apiKey = process.env.YOUTUBE_API_KEY
 
-  async function request(endpoint, params = {}) {
+  const ENDPOINT_COST = { search: 100, channels: 1, playlistItems: 1, videos: 1 }
+
+  async function request(endpoint, params = {}, onQuotaRequest) {
+    const cost = ENDPOINT_COST[endpoint] || 1
+    if (onQuotaRequest) onQuotaRequest(cost, endpoint)
     if (!apiKey) {
       const error = new Error(
         'На сервере не настроен YOUTUBE_API_KEY'
@@ -136,11 +140,11 @@ function createYoutubeService() {
     }
   }
 
-  async function getChannel(channelId) {
+  async function getChannel(channelId, onQuotaRequest) {
     const data = await request('channels', {
       part: 'snippet,statistics,contentDetails,brandingSettings',
       id: channelId,
-    })
+    }, onQuotaRequest)
 
     if (!data.items?.length) {
       const error = new Error('YouTube-канал не найден')
@@ -151,22 +155,22 @@ function createYoutubeService() {
     return mapChannel(data.items[0])
   }
 
-  async function getPlaylistPage(playlistId, pageToken) {
+  async function getPlaylistPage(playlistId, pageToken, onQuotaRequest) {
     return request('playlistItems', {
       part: 'snippet,contentDetails',
       playlistId,
       maxResults: '50',
       ...(pageToken ? { pageToken } : {}),
-    })
+    }, onQuotaRequest)
   }
 
-  async function getVideoDetails(ids) {
+  async function getVideoDetails(ids, onQuotaRequest) {
     if (!ids.length) return []
 
     const data = await request('videos', {
       part: 'snippet,contentDetails,statistics',
       id: ids.join(','),
-    })
+    }, onQuotaRequest)
 
     return (data.items || []).map(mapVideo)
   }
@@ -201,8 +205,8 @@ function createYoutubeService() {
   }
 
   // Загружает все страницы плейлиста загрузок канала.
-  async function getFullChannelSnapshot(channelId) {
-    const channel = await getChannel(channelId)
+  async function getFullChannelSnapshot(channelId, { onQuotaRequest } = {}) {
+    const channel = await getChannel(channelId, onQuotaRequest)
     const videos = []
 
     if (channel.uploadsPlaylistId) {
@@ -212,14 +216,15 @@ function createYoutubeService() {
       do {
         const page = await getPlaylistPage(
           channel.uploadsPlaylistId,
-          pageToken
+          pageToken,
+          onQuotaRequest
         )
 
         const ids = (page.items || [])
           .map((item) => item.contentDetails?.videoId)
           .filter(Boolean)
 
-        videos.push(...await getVideoDetails(ids))
+        videos.push(...await getVideoDetails(ids, onQuotaRequest))
 
         pageToken = page.nextPageToken || null
         pageCount += 1
