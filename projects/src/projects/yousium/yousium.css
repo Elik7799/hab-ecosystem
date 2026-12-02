@@ -11,6 +11,7 @@
   width: 100%;
   height: calc(70px + env(safe-area-inset-bottom, 0px));
   padding: 0 12px env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1599,7 +1600,7 @@
   }
 
   .yousium-navbar {
-    padding: 12px;
+    padding: 0 12px env(safe-area-inset-bottom, 0px);
   }
 
   .yousium-home-label,
