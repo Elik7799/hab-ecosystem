@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Bell, CalendarDays, Check, ChevronDown, ExternalLink, Eye, Play, Users, PauseCircle, Trash2 } from 'lucide-react'
 import { useAuth } from '../../elysium/context/ElysiumAuthContext'
-import { showSuccess, showError } from '../utils/yousiumToast'
+import { showSuccess, showError, showInfo } from '../utils/yousiumToast'
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://hab-ecosystem.onrender.com/api'
 
@@ -28,6 +28,12 @@ function monthKey(dateValue) {
 
 export default function YousiumChannel() {
   const { channelId } = useParams()
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [channelId])
   const { token } = useAuth()
   const [channel, setChannel] = useState(null)
   const [videos, setVideos] = useState([])
@@ -88,29 +94,67 @@ export default function YousiumChannel() {
     finally { setBusy(false) }
   }
 
+
   const unsubscribe = async () => {
-    if (!window.confirm('Отписаться от канала?')) return
+    if (markedCount > 0) {
+      showInfo(
+        `Нельзя отписаться от канала: у тебя отмечено ${markedCount} роликов. Сначала сними отметки просмотренных роликов.`
+      )
+      return
+    }
+
     setBusy(true)
+
     try {
-      await apiAction(`/yousium/channel/${encodeURIComponent(channelId)}/subscribe`, { method: 'DELETE' })
+      await apiAction(
+        `/yousium/channel/${encodeURIComponent(channelId)}/subscribe`,
+        { method: 'DELETE' }
+      )
+
       setStatus(null)
       setMarkedIds(new Set())
+
       showSuccess('Подписка отменена')
       await loadChannel()
-    } catch (err) { showError(err.message) }
-    finally { setBusy(false) }
+    } catch (err) {
+      showError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
+
   const changeStatus = async (nextStatus) => {
+    if (nextStatus === 'stopped' && markedCount === 0) {
+      showInfo(
+        'Чтобы отметить, что ты перестал смотреть канал, сначала отметь хотя бы один просмотренный ролик.'
+      )
+      return
+    }
+
     setBusy(true)
+
     try {
-      await apiAction(`/yousium/channel/${encodeURIComponent(channelId)}/status`, {
-        method: 'PATCH', body: JSON.stringify({ status: nextStatus }),
-      })
+      await apiAction(
+        `/yousium/channel/${encodeURIComponent(channelId)}/status`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ status: nextStatus }),
+        }
+      )
+
       setStatus(nextStatus)
-      showSuccess(nextStatus === 'stopped' ? 'Канал перемещён в «Перестал смотреть»' : 'Канал снова в «Смотрю»')
-    } catch (err) { showError(err.message) }
-    finally { setBusy(false) }
+
+      showSuccess(
+        nextStatus === 'stopped'
+          ? 'Канал перемещён в «Перестал смотреть»'
+          : 'Канал снова в «Смотрю»'
+      )
+    } catch (err) {
+      showError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const markVideos = async (ids, watched) => {
@@ -131,15 +175,35 @@ export default function YousiumChannel() {
     finally { setBusy(false) }
   }
 
+
   const markAllChannel = async () => {
+    if (allVideosMarked) {
+      showInfo('Все ролики этого канала уже отмечены.')
+      return
+    }
+
+    if (!videos.length) {
+      showInfo('У канала пока нет загруженных роликов.')
+      return
+    }
+
     setBusy(true)
+
     try {
-      const data = await apiAction(`/yousium/channel/${encodeURIComponent(channelId)}/videos/mark-all`, { method: 'POST' })
+      const data = await apiAction(
+        `/yousium/channel/${encodeURIComponent(channelId)}/videos/mark-all`,
+        { method: 'POST' }
+      )
+
       setStatus('watching')
       await loadChannel()
+
       showSuccess(`Отмечено роликов: ${data.markedVideoCount}`)
-    } catch (err) { showError(err.message) }
-    finally { setBusy(false) }
+    } catch (err) {
+      showError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const loadMore = async () => {
@@ -162,9 +226,19 @@ export default function YousiumChannel() {
 
   const markedCount = markedIds.size
 
+  const allVideosMarked =
+    videos.length > 0 &&
+    videos.every((video) => markedIds.has(video.videoId))
+
   return (
     <div className="yousium-channel-page">
-      <Link className="yousium-back-link" to="/yousium"><ArrowLeft size={17} /> Все каналы</Link>
+      <button
+        type="button"
+        className="yousium-back-link"
+        onClick={() => navigate(location.state?.from || -1)}
+      >
+        <ArrowLeft size={17} /> Назад
+      </button>
       {channel.bannerUrl && <div className="yousium-channel-banner" style={{ backgroundImage: `url(${JSON.stringify(channel.bannerUrl).slice(1, -1)})` }} />}
       <section className="yousium-channel-hero">
         <img className="yousium-channel-hero-avatar" src={channel.thumbnailUrl || '/icons/yousium-icon.png'} alt="" />
@@ -178,15 +252,73 @@ export default function YousiumChannel() {
             <span><Eye size={15} /> {compact(channel.viewCount)} просмотров</span>
           </div>
           {(channel.publishedAt || channel.country) && <p className="yousium-channel-meta">{channel.publishedAt ? `На YouTube с ${new Date(channel.publishedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}{channel.publishedAt && channel.country ? ' · ' : ''}{channel.country ? `Страна: ${channel.country}` : ''}</p>}
+
           <div className="yousium-channel-actions">
-            {!status ? <button type="button" className="yousium-primary-button yousium-action-button" onClick={subscribe} disabled={busy}><Bell size={16} /> Подписаться</button> : <>
-              {status === 'watching' ? <button type="button" className="yousium-secondary-button" onClick={() => changeStatus('stopped')} disabled={busy || markedCount === 0} title={markedCount === 0 ? 'Сначала отметь хотя бы один ролик' : ''}><PauseCircle size={16} /> Перестал смотреть</button>
-                : <button type="button" className="yousium-primary-button" onClick={() => changeStatus('watching')} disabled={busy}><Play size={16} /> Снова смотрю</button>}
-              <button type="button" className="yousium-secondary-button" onClick={unsubscribe} disabled={busy}><Trash2 size={16} /> Отписаться</button>
-            </>}
-            <button type="button" className="yousium-secondary-button" onClick={markAllChannel} disabled={busy}><Check size={16} /> Отметить весь канал</button>
-            <a className="yousium-secondary-button" href={`https://www.youtube.com/channel/${encodeURIComponent(channel.channelId)}`} target="_blank" rel="noreferrer">YouTube <ExternalLink size={15} /></a>
+            {!status ? (
+              <button
+                type="button"
+                className="yousium-primary-button yousium-action-button"
+                onClick={subscribe}
+                disabled={busy}
+              >
+                <Bell size={16} /> Подписаться
+              </button>
+            ) : (
+              <>
+                {status === 'watching' ? (
+                  <button
+                    type="button"
+                    className={`yousium-secondary-button ${markedCount === 0 ? 'is-muted-action' : ''
+                      }`}
+                    onClick={() => changeStatus('stopped')}
+                    disabled={busy}
+                    title="Перестал смотреть"
+                  >
+                    <PauseCircle size={16} /> Перестал смотреть
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="yousium-primary-button"
+                    onClick={() => changeStatus('watching')}
+                    disabled={busy}
+                  >
+                    <Play size={16} /> Снова смотрю
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className={`yousium-secondary-button ${markedCount > 0 ? 'is-muted-action' : ''
+                    }`}
+                  onClick={unsubscribe}
+                  disabled={busy}
+                >
+                  <Trash2 size={16} /> Отписаться
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              className={`yousium-secondary-button ${allVideosMarked ? 'is-muted-action' : ''
+                }`}
+              onClick={markAllChannel}
+              disabled={busy}
+            >
+              <Check size={16} /> Отметить весь канал
+            </button>
+
+            <a
+              className="yousium-youtube-button"
+              href={`https://www.youtube.com/channel/${encodeURIComponent(channel.channelId)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              YouTube <ExternalLink size={15} />
+            </a>
           </div>
+
           {status && <p className="yousium-channel-meta">Статус: {status === 'stopped' ? 'Перестал смотреть' : 'Смотрю'} · Отмечено роликов: {markedCount}</p>}
         </div>
       </section>
@@ -195,22 +327,146 @@ export default function YousiumChannel() {
 
       <section className="yousium-videos-section">
         <div className="yousium-section-heading"><h2>Видео канала</h2><span>{videos.length}{channel.videoCount ? ` / ${compact(channel.videoCount)}` : ''}</span></div>
-        {months.length ? <div className="yousium-month-list">
-          {months.map(([month, items], index) => {
-            const allMarked = items.length > 0 && items.every((video) => markedIds.has(video.videoId))
-            return <details className="yousium-month-group" key={month} open={index === 0}>
-              <summary><span className="yousium-month-title"><CalendarDays size={18} /> {month}</span><span className="yousium-month-count">{items.length} видео · {items.filter((video) => markedIds.has(video.videoId)).length} отмечено</span><ChevronDown className="yousium-month-chevron" size={18} /></summary>
-              <div className="yousium-month-toolbar"><button type="button" className="yousium-month-mark" onClick={() => markVideos(items.map((video) => video.videoId), !allMarked)} disabled={busy}><Check size={14} /> {allMarked ? 'Снять отметки месяца' : 'Отметить весь месяц'}</button></div>
-              <div className="yousium-video-list">
-                {items.map((video) => <article className={`yousium-video-row${markedIds.has(video.videoId) ? ' is-marked' : ''}`} key={video.videoId}>
-                  <a className="yousium-video-thumb-wrap" href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId)}`} target="_blank" rel="noreferrer"><img src={video.thumbnailUrl || '/icons/yousium-icon.png'} alt="" loading="lazy" />{video.durationSeconds > 0 && <span>{durationLabel(video.durationSeconds)}</span>}</a>
-                  <div className="yousium-video-info"><a href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId)}`} target="_blank" rel="noreferrer" className="yousium-video-title">{video.title}</a><p>{video.publishedAt ? new Date(video.publishedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Дата неизвестна'}{video.viewCount != null ? ` · ${compact(video.viewCount)} просмотров` : ''}</p></div>
-                  <button type="button" className={`yousium-video-mark${markedIds.has(video.videoId) ? ' active' : ''}`} onClick={() => markVideos([video.videoId], !markedIds.has(video.videoId))} disabled={busy} aria-label={markedIds.has(video.videoId) ? 'Снять отметку' : 'Отметить ролик'} title={markedIds.has(video.videoId) ? 'Снять отметку' : 'Отметить ролик'}><Check size={17} /></button>
-                </article>)}
-              </div>
-            </details>
-          })}
-        </div> : <div className="yousium-empty-state">У канала пока нет доступных видео.</div>}
+
+        {months.length ? (
+          <div className="yousium-month-list">
+            {months.map(([month, items]) => {
+              const monthMarkedCount = items.filter((video) =>
+                markedIds.has(video.videoId)
+              ).length
+
+              const allMonthMarked =
+                items.length > 0 &&
+                monthMarkedCount === items.length
+
+              return (
+                <div className="yousium-month-item" key={month}>
+                  <div className="yousium-month-toolbar">
+                    <button
+                      type="button"
+                      className={`yousium-month-mark ${allMonthMarked ? 'is-complete' : ''
+                        }`}
+                      onClick={() =>
+                        markVideos(
+                          items.map((video) => video.videoId),
+                          !allMonthMarked
+                        )
+                      }
+                      disabled={busy}
+                    >
+                      <Check size={14} />
+                      {allMonthMarked
+                        ? 'Снять отметки месяца'
+                        : 'Отметить весь месяц'}
+                    </button>
+                  </div>
+
+                  <details className="yousium-month-group">
+                    <summary>
+                      <span className="yousium-month-title">
+                        <CalendarDays size={18} />
+                        {month}
+                      </span>
+
+                      <span className="yousium-month-count">
+                        {items.length} видео · {monthMarkedCount} отмечено
+                      </span>
+
+                      <ChevronDown
+                        className="yousium-month-chevron"
+                        size={18}
+                      />
+                    </summary>
+
+                    <div className="yousium-video-list">
+                      {items.map((video) => (
+                        <article
+                          className={`yousium-video-row${markedIds.has(video.videoId) ? ' is-marked' : ''
+                            }`}
+                          key={video.videoId}
+                        >
+                          <a
+                            className="yousium-video-thumb-wrap"
+                            href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <img
+                              src={video.thumbnailUrl || '/icons/yousium-icon.png'}
+                              alt=""
+                              loading="lazy"
+                            />
+
+                            {video.durationSeconds > 0 && (
+                              <span>{durationLabel(video.durationSeconds)}</span>
+                            )}
+                          </a>
+
+                          <div className="yousium-video-info">
+                            <a
+                              href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId)}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="yousium-video-title"
+                            >
+                              {video.title}
+                            </a>
+
+                            <p>
+                              {video.publishedAt
+                                ? new Date(video.publishedAt).toLocaleDateString(
+                                  'ru-RU',
+                                  {
+                                    day: 'numeric',
+                                    month: 'long',
+                                    year: 'numeric',
+                                  }
+                                )
+                                : 'Дата неизвестна'}
+
+                              {video.viewCount != null
+                                ? ` · ${compact(video.viewCount)} просмотров`
+                                : ''}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            className={`yousium-video-mark${markedIds.has(video.videoId) ? ' active' : ''
+                              }`}
+                            onClick={() =>
+                              markVideos(
+                                [video.videoId],
+                                !markedIds.has(video.videoId)
+                              )
+                            }
+                            disabled={busy}
+                            aria-label={
+                              markedIds.has(video.videoId)
+                                ? 'Снять отметку'
+                                : 'Отметить ролик'
+                            }
+                            title={
+                              markedIds.has(video.videoId)
+                                ? 'Снять отметку'
+                                : 'Отметить ролик'
+                            }
+                          >
+                            <Check size={17} />
+                          </button>
+                        </article>
+                      ))}
+                    </div>
+                  </details>
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="yousium-empty-state">
+            У канала пока нет доступных видео.
+          </div>
+        )}
         {nextPageToken && <button type="button" className="yousium-load-more" onClick={loadMore} disabled={busy}>{busy ? 'Загружаем…' : 'Загрузить ещё видео'}</button>}
       </section>
     </div>

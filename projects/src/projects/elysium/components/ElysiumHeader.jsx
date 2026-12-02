@@ -73,9 +73,6 @@ export default function ElysiumHeader() {
 
         {user && (
           <>
-            <NavLink to="/elysium" end className={({ isActive }) => isActive ? 'header-button active' : 'header-button'} title="Главная">
-              <House />
-            </NavLink>
 
             <ElysiumNotificationsBell />
 

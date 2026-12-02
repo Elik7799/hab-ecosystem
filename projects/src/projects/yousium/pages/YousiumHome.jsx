@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { Search, Play, Users, ExternalLink, ArrowUpRight, CheckCircle2, PauseCircle } from 'lucide-react'
 import { useAuth } from '../../elysium/context/ElysiumAuthContext'
 
@@ -11,10 +11,16 @@ function formatCount(value) {
   return new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumFractionDigits: 1 }).format(count)
 }
 
-function ChannelCard({ channel, showStatus = false }) {
+function ChannelCard({ channel, showStatus = false, location }) {
   return (
     <article className="yousium-channel-card">
-      <Link to={`/yousium/channel/${encodeURIComponent(channel.channelId)}`} className="yousium-channel-card-main">
+
+      <Link
+        to={`/yousium/channel/${encodeURIComponent(channel.channelId)}`}
+        state={{ from: location.pathname }}
+        className="yousium-channel-card-main"
+      >
+
         <img className="yousium-channel-avatar" src={channel.thumbnailUrl || '/icons/yousium-icon.png'} alt="" loading="lazy" />
         <div className="yousium-channel-info">
           <h3>{channel.title}</h3>
@@ -33,8 +39,11 @@ function ChannelCard({ channel, showStatus = false }) {
   )
 }
 
-export default function YousiumHome() {
+export default function YousiumHome({ hidden = false }) {
   const { token } = useAuth()
+  const location = useLocation()
+  const previousPath = useRef(location.pathname)
+  const scrollFrame = useRef(null)
   const [query, setQuery] = useState('')
   const [channels, setChannels] = useState([])
   const [results, setResults] = useState([])
@@ -43,19 +52,101 @@ export default function YousiumHome() {
   const [error, setError] = useState('')
   const requestId = useRef(0)
 
-  const loadSavedChannels = useCallback(async () => {
-    if (!token) { setLoadingChannels(false); return }
-    setLoadingChannels(true)
+
+  const loadSavedChannels = useCallback(async ({ silent = false } = {}) => {
+    if (!token) {
+      setLoadingChannels(false)
+      return
+    }
+
+    if (!silent) setLoadingChannels(true)
+
     try {
-      const response = await fetch(`${API_URL}/yousium/channels`, { headers: { Authorization: `Bearer ${token}` } })
+      const response = await fetch(`${API_URL}/yousium/channels`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+
       const data = await response.json()
-      if (!response.ok) throw new Error(data.error || 'Не удалось загрузить каналы')
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Не удалось загрузить каналы')
+      }
+
       setChannels(data.channels || [])
-    } catch (err) { setError(err.message || 'Не удалось загрузить каналы') }
-    finally { setLoadingChannels(false) }
+      setError('')
+    } catch (err) {
+      setError(err.message || 'Не удалось загрузить каналы')
+    } finally {
+      if (!silent) setLoadingChannels(false)
+    }
   }, [token])
 
-  useEffect(() => { loadSavedChannels() }, [loadSavedChannels])
+
+
+  useEffect(() => {
+    loadSavedChannels()
+  }, [loadSavedChannels])
+
+  // При возвращении с канала обновляем список и статусы,
+  // не сбрасывая поиск, карточки и состояние главной.
+  useEffect(() => {
+    const wasChannel = previousPath.current.includes('/channel/')
+    const isHome = !location.pathname.includes('/channel/')
+
+    if (wasChannel && isHome) {
+      loadSavedChannels({ silent: true })
+    }
+
+    previousPath.current = location.pathname
+  }, [location.pathname, loadSavedChannels])
+
+  // Запоминаем положение прокрутки главной.
+  useEffect(() => {
+    if (hidden) {
+      sessionStorage.setItem(
+        'yousium-home-scroll',
+        String(window.scrollY)
+      )
+      return
+    }
+
+    const saved = Number(
+      sessionStorage.getItem('yousium-home-scroll') || 0
+    )
+
+    if (scrollFrame.current) {
+      cancelAnimationFrame(scrollFrame.current)
+    }
+
+    scrollFrame.current = requestAnimationFrame(() => {
+      window.scrollTo(0, saved)
+    })
+
+    return () => {
+      if (scrollFrame.current) {
+        cancelAnimationFrame(scrollFrame.current)
+      }
+    }
+  }, [hidden])
+
+  useEffect(() => {
+    if (hidden) return
+
+    const saveScroll = () => {
+      sessionStorage.setItem(
+        'yousium-home-scroll',
+        String(window.scrollY)
+      )
+    }
+
+    window.addEventListener('scroll', saveScroll, { passive: true })
+
+    return () => {
+      saveScroll()
+      window.removeEventListener('scroll', saveScroll)
+    }
+  }, [hidden])
+
 
   useEffect(() => {
     const term = query.trim()
@@ -107,14 +198,23 @@ export default function YousiumHome() {
         <section className="yousium-content-section">
           <div className="yousium-section-heading"><h2>Результаты поиска</h2><span>{searching ? 'Ищем…' : `${results.length} найдено`}</span></div>
           {searching ? <div className="yousium-empty-state"><div className="yousium-spinner" />Ищем каналы…</div>
-            : results.length ? <div className="yousium-channel-grid">{results.map((channel) => <ChannelCard key={channel.channelId} channel={channel} />)}</div>
+            : results.length ? <div className="yousium-channel-grid">{results.map((channel) => (
+              <ChannelCard key={channel.channelId} channel={channel} location={location} />
+            ))}</div>
               : <div className="yousium-empty-panel"><h3>Ничего не найдено</h3><p>Попробуй изменить поисковый запрос.</p></div>}
         </section>
       ) : (
         <section className="yousium-content-section">
           <div className="yousium-section-heading"><h2>Мои каналы</h2><span>{channels.length}</span></div>
           {loadingChannels ? <div className="yousium-empty-state"><div className="yousium-spinner" />Загружаем каналы…</div>
-            : channels.length ? <div className="yousium-channel-grid">{channels.map((channel) => <ChannelCard key={channel.channelId} channel={channel} showStatus />)}</div>
+            : channels.length ? <div className="yousium-channel-grid">{channels.map((channel) => (
+              <ChannelCard
+                key={channel.channelId}
+                channel={channel}
+                location={location}
+                showStatus
+              />
+            ))}</div>
               : <div className="yousium-empty-panel"><div className="yousium-empty-icon"><Play size={30} fill="currentColor" /></div><h3>Мои каналы</h3><p>Найди интересующий канал с помощью поиска выше.</p></div>}
         </section>
       )}
