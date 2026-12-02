@@ -14,7 +14,7 @@
 }
 
 .buckshot-app {
-    min-height: 100vh;
+    height: 100%;
     background-color: var(--leader);
     color: var(--dop);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -32,17 +32,12 @@
 }
 
 .buckshot-panel {
-    position: sticky;
-    top: 0;
-    z-index: 100;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 20px;
     padding: 16px 5%;
-    background: var(--middle);
     backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--dop);
     width: 100%;
     margin-bottom: 24px;
 }

@@ -160,7 +160,8 @@ app.get('/api/users/me/watchlist', authMiddleware, async (req, res) => {
         m.name_ru AS "nameRu", m.name_original AS "nameOriginal", m.year,
         m.poster_url_preview AS "posterUrlPreview",
         m.rating_imdb AS "ratingKinopoisk", m.rating_imdb AS "ratingImdb",
-        m.film_length AS "filmLength", m.description
+        m.film_length AS "filmLength", m.description,
+        um.id AS "watchlistId"
       FROM user_movies um
       JOIN movies m ON m.tmdb_id = um.movie_id AND m.type = um.movie_type
       WHERE um.user_id = $1 AND um.status = 'want_to_watch' AND m.type = 'FILM'

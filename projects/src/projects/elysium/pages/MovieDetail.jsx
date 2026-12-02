@@ -166,8 +166,16 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
   // Восстановление только при POP-навигации (кнопка «Назад»/«Вперёд»).
   // После обычного обновления страницы старые значения не применяются.
   useLayoutEffect(() => {
-    if (loading || navigationType !== 'POP') return
-    if (restoredScrollKeyRef.current === location.key) return
+    // При переходе PUSH на другую карточку сбрасываем guard.
+    // MovieDetail не размонтируется между фильмами, поэтому старый ключ
+    // иначе блокирует восстановление при возврате POP на исходный фильм.
+    if (navigationType !== 'POP') {
+      restoredScrollKeyRef.current = null
+      return undefined
+    }
+
+    if (loading) return undefined
+    if (restoredScrollKeyRef.current === location.key) return undefined
 
     let frame1 = 0
     let frame2 = 0
@@ -810,8 +818,8 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       {relations.length > 0 && (
         <div className="moviedetail-similars">
           <h2 className="moviedetail-heading">Связанные</h2>
-          <div 
-            className="moviedetail-moviesscroll" 
+          <div
+            className="moviedetail-moviesscroll"
             ref={relationsScrollRef}
           >
             {relations.map(renderCard)}
@@ -822,8 +830,8 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       {similars.length > 0 && (
         <div className="moviedetail-similars">
           <h2 className="moviedetail-heading">Похожие</h2>
-          <div 
-            className="moviedetail-moviesscroll" 
+          <div
+            className="moviedetail-moviesscroll"
             ref={similarsScrollRef}
           >
             {similars.map(renderCard)}

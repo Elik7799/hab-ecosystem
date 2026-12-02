@@ -16,6 +16,7 @@ const PAGE_KEY = 'my-movies-page'
 const SORT_KEY = 'my-movies-sort'
 
 const SORT_OPTIONS = [
+  { value: 'added_desc', label: 'Последний добавленный' },
   { value: 'name_asc', label: 'По названию (А-Я)' },
   { value: 'name_desc', label: 'По названию (Я-А)' },
   { value: 'year_desc', label: 'По году (новые-старые)' },
@@ -148,6 +149,7 @@ export default function ElysiumMyMovies() {
 
   const sorted = [...movies].sort((a, b) => {
     switch (sortBy) {
+      case 'added_desc': return (Number(b.watchlistId) || 0) - (Number(a.watchlistId) || 0)
       case 'name_asc': return getMovieName(a).localeCompare(getMovieName(b), 'ru')
       case 'name_desc': return getMovieName(b).localeCompare(getMovieName(a), 'ru')
       case 'year_desc': {

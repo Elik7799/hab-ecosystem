@@ -92,10 +92,6 @@ function Hab() {
           </div>
         ))}
       </main>
-
-      <footer className="hab-footer">
-        <span>© {new Date().getFullYear()} HAB. Все права защищены. Создатель: Корень Елисей</span>
-      </footer>
     </div>
   )
 }
