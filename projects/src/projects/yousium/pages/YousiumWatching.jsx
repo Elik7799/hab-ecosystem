@@ -152,9 +152,6 @@ function WatchingCard({
                         alt=""
                         loading="lazy"
                     />
-                    <span className="yousium-watching-video-play">
-                        <Play size={18} fill="currentColor" />
-                    </span>
                 </div>
 
                 <div className="yousium-watching-info">
