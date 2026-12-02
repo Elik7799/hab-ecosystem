@@ -126,7 +126,9 @@
 }
 
 .yousium-main {
-  flex: 1 1 auto;
+  /* Navbar is fixed and removed from the flex flow.
+     Do not let flex-grow expand this area back to the full viewport. */
+  flex: 0 0 auto;
   height: calc(100dvh - 70px - env(safe-area-inset-bottom));
   min-height: 0;
   padding: 0;
@@ -152,7 +154,7 @@
   height: 100%;
   margin-left: auto;
   margin-right: auto;
-  padding: 24px 12px 80px 12px;
+  padding: 24px 12px;
   box-sizing: border-box;
 }
 
@@ -575,7 +577,7 @@
   outline: none;
   background: var(--leader);
   color: var(--dop);
-  font-size: 15px;
+  font-size: 16px;
   box-sizing: border-box;
 }
 
@@ -585,7 +587,7 @@
 
 .yousium-field small {
   color: #ff7777;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
 }
 
@@ -637,7 +639,7 @@
 
 .yousium-channel-page {
   width: min(100% - 32px, 1300px);
-  padding: 24px 12px 80px 12px;
+  padding: 24px 12px;
   margin: 0 auto;
   box-sizing: border-box;
 }
@@ -809,7 +811,7 @@
   background: var(--middle);
 }
 
-.yousium-month-group > summary {
+.yousium-month-group>summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -820,11 +822,11 @@
   list-style: none;
 }
 
-.yousium-month-group > summary::-webkit-details-marker {
+.yousium-month-group>summary::-webkit-details-marker {
   display: none;
 }
 
-.yousium-month-group > summary > div {
+.yousium-month-group>summary>div {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -885,7 +887,7 @@
   border: 2px solid rgba(22, 136, 232, .2);
 }
 
-.yousium-month-group:not([open]) > summary {
+.yousium-month-group:not([open])>summary {
   border-radius: 14px;
 }
 
@@ -927,7 +929,7 @@
   object-fit: cover;
 }
 
-.yousium-video-thumb-wrap > span {
+.yousium-video-thumb-wrap>span {
   position: absolute;
   right: 5px;
   bottom: 5px;
@@ -1230,7 +1232,7 @@
   max-width: 1800px;
   min-width: 0;
   margin: 0 auto;
-  padding: 24px 12px 80px 12px;
+  padding: 24px 12px;
   box-sizing: border-box;
 }
 
@@ -1260,9 +1262,9 @@
   min-width: 260px;
   max-width: 440px;
   padding: 11px 14px;
-  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border: 1px solid var(--border, rgba(255, 255, 255, .12));
   border-radius: 12px;
-  background: var(--card, rgba(255,255,255,.04));
+  background: var(--card, rgba(255, 255, 255, .04));
 }
 
 .yousium-watching-sort select {
@@ -1301,9 +1303,9 @@
 .yousium-watching-card {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border: 1px solid var(--border, rgba(255, 255, 255, .12));
   border-radius: 15px;
-  background: var(--card, rgba(255,255,255,.04));
+  background: var(--card, rgba(255, 255, 255, .04));
   box-sizing: border-box;
   overflow: hidden;
 
@@ -1404,7 +1406,7 @@
   height: 6px;
   overflow: hidden;
   border-radius: 10px;
-  background: rgba(128,128,128,.2);
+  background: rgba(128, 128, 128, .2);
 }
 
 .yousium-watching-progress-fill {
@@ -1446,9 +1448,9 @@
   justify-content: center;
   gap: 7px;
   padding: 10px 15px;
-  border: 1px solid var(--border, rgba(255,255,255,.14));
+  border: 1px solid var(--border, rgba(255, 255, 255, .14));
   border-radius: 10px;
-  background: var(--card, rgba(255,255,255,.04));
+  background: var(--card, rgba(255, 255, 255, .04));
   color: inherit;
   font: inherit;
   font-size: 15px;
@@ -1528,9 +1530,9 @@
   justify-content: center;
   gap: 7px;
   padding: 10px 15px;
-  border: 1px solid var(--border, rgba(255,255,255,.14));
+  border: 1px solid var(--border, rgba(255, 255, 255, .14));
   border-radius: 10px;
-  background: var(--card, rgba(255,255,255,.04));
+  background: var(--card, rgba(255, 255, 255, .04));
   color: inherit;
   font: inherit;
   font-size: 15px;
@@ -1599,7 +1601,9 @@
   .yousium-watching-label {
     display: none;
   }
-}@media (max-width: 700px) {
+}
+
+@media (max-width: 700px) {
   .yousium-watching-header {
     align-items: stretch;
     flex-direction: column;
@@ -1617,7 +1621,7 @@
     flex-wrap: wrap;
     gap: 12px;
     padding: 13px;
-  
+
     flex-wrap: nowrap;
   }
 
@@ -1657,18 +1661,18 @@
   .yousium-watching-card {
     align-items: stretch;
     flex-direction: column;
-  
+
     flex-direction: column;
     align-items: stretch;
   }
 
-  
+
 
   .yousium-watching-card-action {
     justify-content: flex-end;
   }
 
-  
+
 
   .yousium-watching-card-action,
   .yousium-watching-mark-button {

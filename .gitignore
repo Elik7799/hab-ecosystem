@@ -2,11 +2,6 @@
 node_modules/
 **/node_modules/
 
-# ===== LOCK-ФАЙЛЫ (их два, чтобы не путались) =====
-package-lock.json
-projects/package-lock.json
-server/package-lock.json
-
 # ===== СБОРКА =====
 dist/
 build/
