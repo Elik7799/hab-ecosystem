@@ -14,7 +14,7 @@ body {
 }
 
 .app-wrapper {
-  min-height: 100vh;
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px));
   display: flex;
   flex-direction: column;
 }

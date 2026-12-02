@@ -1,6 +1,13 @@
 /* Базовые настройки контейнера */
 .hab {
-  min-height: 100vh;
+  /* body already reserves the top safe area globally */
+  height: calc(100dvh - env(safe-area-inset-top, 0px));
+  min-height: 0;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   background-color: var(--leader);
   color: #ffffff;
   display: flex;
@@ -19,6 +26,7 @@
   gap: 20px;
   padding: 20px;
   background-color: var(--middle);
+  flex: 0 0 auto;
 }
 
 .hab-brand {
@@ -58,9 +66,13 @@
 .hab-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  /* One row fills the free viewport height; additional rows create real content overflow. */
+  grid-auto-rows: minmax(220px, 1fr);
+  align-content: stretch;
   gap: 24px;
   padding: 20px;
-  flex: 1; /* Прижимает футер к низу */
+  flex: 1 0 auto;
+  min-height: 0;
 }
 
 /* Карточка проекта */
@@ -164,6 +176,7 @@
   color: #4a4a52;
   font-size: 14px;
   border-top: 1px solid var(--dop);
+  flex: 0 0 auto;
 }
 
 /* Адаптив под мобилки */
