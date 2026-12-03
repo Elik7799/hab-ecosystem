@@ -115,12 +115,12 @@
   --yousium-accent-strong: #0874d1;
   --yousium-accent-soft: rgba(22, 136, 232, 0.13);
 
-  position: fixed; /* Изменено: фиксируем приложение на весь экран */
-  inset: 0;        /* Изменено: прижимаем к краям */
+  position: fixed;
+  inset: 0;
   width: 100%;
-  height: 100vh;   /* Изменено: строгая высота вместо min-height */
+  height: 100vh;
   height: 100dvh;
-  overflow: hidden; /* Добавлено: запрещаем скролл самому контейнеру */
+  overflow: hidden;
   box-sizing: border-box;
 
   display: flex;
@@ -1598,7 +1598,9 @@
     width: 112px;
     flex-basis: 112px;
   }
+}
 
+@media (max-width: 640px) {
   .yousium-home-label,
   .yousium-social-label,
   .yousium-watching-label {
