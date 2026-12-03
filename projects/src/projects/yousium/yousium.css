@@ -115,10 +115,12 @@
   --yousium-accent-strong: #0874d1;
   --yousium-accent-soft: rgba(22, 136, 232, 0.13);
 
-  position: relative;
+  position: fixed; /* Изменено: фиксируем приложение на весь экран */
+  inset: 0;        /* Изменено: прижимаем к краям */
   width: 100%;
-  min-height: calc(100vh - env(safe-area-inset-top, 0px));
-  min-height: calc(100dvh - env(safe-area-inset-top, 0px));
+  height: 100vh;   /* Изменено: строгая высота вместо min-height */
+  height: 100dvh;
+  overflow: hidden; /* Добавлено: запрещаем скролл самому контейнеру */
   box-sizing: border-box;
 
   display: flex;
