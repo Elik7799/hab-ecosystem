@@ -13,44 +13,10 @@
     }
 }
 
-/* ________________Header___________________ */
-@media (max-width: 768px) {
-    .logo-desktop {
+/* ________________Footer___________________ */
+@media (max-width: 640px) {
+    .footer-label {
         display: none;
-    }
-
-    .logo-mobile {
-        display: inline;
-    }
-
-    .header-logotxt {
-        font-size: 27px;
-    }
-
-    .header-logo {
-        width: 40px;
-        height: 40px;
-    }
-}
-
-@media (max-width: 480px) {
-    .header-div {
-        gap: 4px;
-    }
-
-    .header-button {
-        padding: 8px;
-    }
-
-    .header-chevron {
-        display: none;
-    }
-}
-
-@media (max-width: 420px) {
-
-    .header-left-group {
-        gap: 6px;
     }
 }
 
@@ -128,7 +94,6 @@
 @media (max-width: 480px) {
     .profile-body {
         max-width: 360px;
-        padding: 10px 8px;
     }
 
     .profile-moviecard {

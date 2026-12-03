@@ -26,11 +26,160 @@ body {
   justify-content: center;
 }
 
+/* ________________Footer_______________ */
+
+.footer-navbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  height: 70px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 15px;
+  background-color: var(--middle);
+  border-top: solid var(--dop) 1px;
+  box-shadow: 0 -2px 12px var(--dop);
+  backdrop-filter: blur(10px);
+}
+
+.footer-div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.footer-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: rgb(199, 0, 0);
+  border-radius: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.footer-button:hover {
+  background: rgba(199, 0, 0, 0.08);
+}
+
+.footer-button.active {
+  background-color: rgb(199, 0, 0);
+  color: var(--leader);
+  box-shadow: 0 4px 12px rgba(199, 0, 0, 0.35);
+}
+
+.footer-notif-wrapper button,
+.footer-notif-wrapper [role="button"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: inherit !important;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.footer-dropdown-container {
+  position: relative;
+}
+
+.footer-chevron {
+  margin-left: 2px;
+}
+
+.footer-dropdown-menu {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--middle);
+  border: 1px solid var(--dop);
+  border-radius: 12px;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 6px;
+  z-index: 200;
+  animation: dropdownFadeIn 0.2s ease;
+}
+
+@keyframes dropdownFadeIn {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.footer-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  color: var(--dop);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background 0.2s, color 0.2s;
+  background: transparent;
+  border: none;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+
+.footer-dropdown-item.active {
+  background: rgba(199, 0, 0, 0.1);
+  color: rgb(199, 0, 0);
+}
+
+.footer-dropdown-divider {
+  height: 1px;
+  background: var(--dop);
+  opacity: 0.2;
+  margin: 6px 0;
+}
+
+.footer-dropdown-item-logout {
+  color: rgb(199, 0, 0);
+}
+
+.footer-dropdown-menu-right {
+  left: auto;
+  right: 0;
+  transform: none;
+  animation: dropdownFadeInRight 0.2s ease;
+}
+
+@keyframes dropdownFadeInRight {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.footer-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
 /* ________________Header_______________ */
 
 .header-navbar {
   position: fixed;
-  bottom: 0;
+  top: 0;
   left: 0;
   width: 100%;
   z-index: 100;
@@ -40,8 +189,8 @@ body {
   align-items: center;
   padding: 0 15px;
   background-color: var(--middle);
-  border-top: solid var(--dop) 1px;
-  box-shadow: 0 -2px 12px var(--dop);
+  border-bottom: solid var(--dop) 1px;
+  box-shadow: 0 2px 12px var(--dop);
   backdrop-filter: blur(10px);
 }
 
@@ -70,8 +219,13 @@ body {
   letter-spacing: 1px;
 }
 
-.logo-desktop { display: inline; }
-.logo-mobile { display: none; }
+.logo-desktop {
+  display: inline;
+}
+
+.logo-mobile {
+  display: none;
+}
 
 .header-div {
   display: flex;
@@ -129,13 +283,13 @@ body {
 
 .header-dropdown-menu {
   position: absolute;
-  bottom: calc(100% + 12px);
+  top: calc(100% + 12px);
   left: 50%;
   transform: translateX(-50%);
   background: var(--middle);
   border: 1px solid var(--dop);
   border-radius: 12px;
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
   min-width: 180px;
@@ -145,8 +299,15 @@ body {
 }
 
 @keyframes dropdownFadeIn {
-  from { opacity: 0; transform: translate(-50%, 10px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 .header-dropdown-item {
@@ -186,20 +347,20 @@ body {
 .header-dropdown-menu-right {
   left: auto;
   right: 0;
-  transform: none; /* Убираем сдвиг на 50% влево */
+  transform: none;
   animation: dropdownFadeInRight 0.2s ease;
 }
 
 @keyframes dropdownFadeInRight {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ________________Login&Register_______________ */
@@ -298,7 +459,7 @@ body {
 .main-body {
   width: 100%;
   margin: 0;
-  padding: 20px 0 80px 0;
+  padding: 80px 0 80px 0;
   max-width: 1520px;
 }
 
@@ -548,7 +709,7 @@ body {
 .moviedetail {
   flex: 1;
   width: 100%;
-  padding: 20px 15px 80px 15px;
+  padding: 80px 15px 80px 15px;
 }
 
 .moviedetail-loading,
@@ -908,7 +1069,7 @@ body {
   width: 100%;
   max-width: 800px;
   margin: 0 auto;
-  padding: 20px 15px 80px 15px;
+  padding: 80px 15px 80px 15px;
 }
 
 .friends-title {
@@ -1127,7 +1288,7 @@ body {
   width: 100%;
   max-width: 800px;
   margin: 0 auto;
-  padding: 20px 15px 80px 15px;
+  padding: 80px 15px 80px 15px;
 }
 
 .match-title {
@@ -1618,7 +1779,7 @@ body {
   width: 100%;
   max-width: 1520px;
   margin: 0 auto;
-  padding: 20px 15px 80px 15px;
+  padding: 80px 15px 80px 15px;
 }
 
 .profile-loading,
@@ -1980,7 +2141,8 @@ body {
 
 .notif-btn {
   position: relative;
-  background-color: transparent; /* Убрал var(--leader), чтобы не было квадрата на фоне */
+  background-color: transparent;
+  /* Убрал var(--leader), чтобы не было квадрата на фоне */
 }
 
 .notif-badge {
@@ -1998,21 +2160,24 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--middle); /* Подстраивается под тему */
+  border: 2px solid var(--middle);
+  /* Подстраивается под тему */
   pointer-events: none;
 }
 
 .notif-dropdown {
   position: absolute;
-  bottom: calc(100% + 12px); /* Открывается ВВЕРХ с отступом */
-  right: -130px;                  /* Прижат к правому краю, чтобы не вылезти за экран справа */
+  bottom: calc(100% + 12px);
+  right: -270px;
   width: 320px;
-  max-width: calc(100vw - 30px); /* Защита от вылезания за экран на мобилках */
+  max-width: calc(100vw - 30px);
+  /* Защита от вылезания за экран на мобилках */
   max-height: 480px;
   background: var(--middle);
   border-radius: 12px;
   border: 1px solid var(--dop);
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.15); /* ТЕНЬ ТЕПЕРЬ НАПРАВЛЕНА ВВЕРХ */
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.15);
+  /* ТЕНЬ ТЕПЕРЬ НАПРАВЛЕНА ВВЕРХ */
   overflow: hidden;
   z-index: 1000;
   display: flex;
@@ -2022,8 +2187,15 @@ body {
 
 /* Анимация выезда снизу вверх */
 @keyframes notifFadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .notif-header {
@@ -2031,7 +2203,8 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(199, 0, 0, 0.2); /* Сделал рамку аккуратнее */
+  border-bottom: 1px solid rgba(199, 0, 0, 0.2);
+  /* Сделал рамку аккуратнее */
 }
 
 .notif-title {
@@ -2057,7 +2230,8 @@ body {
 .notif-list {
   overflow-y: auto;
   flex: 1;
-  overscroll-behavior: contain; /* Предотвращает прокрутку страницы, когда листаем уведомления */
+  overscroll-behavior: contain;
+  /* Предотвращает прокрутку страницы, когда листаем уведомления */
 }
 
 .notif-item {
@@ -2189,7 +2363,7 @@ body {
   width: 100%;
   max-width: 600px;
   margin: 0 auto;
-  padding: 20px 15px 80px 15px;
+  padding: 80px 15px 80px 15px;
 }
 
 .my-series-title {
@@ -2585,7 +2759,7 @@ body {
 .import-body {
   max-width: 700px;
   margin: 0 auto;
-  padding: 20px 15px 80px 15px;
+  padding: 80px 15px 80px 15px;
 }
 
 .import-title {
