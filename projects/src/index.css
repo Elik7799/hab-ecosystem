@@ -5,6 +5,7 @@
   --middle: #16161c;
   --middleSK: #222230;
   --dropped: #1e1e1e;
+  --elysium: rgb(199, 0, 0);
 }
 
 [data-theme='light'] {
@@ -13,6 +14,7 @@
   --middle: #e4e4e4;
   --middleSK: #efefef;
   --dropped: #cbcbcb;
+  --elysium: rgb(199, 0, 0);
 }
 
 /* Общий сброс */

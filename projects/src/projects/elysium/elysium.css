@@ -46,7 +46,7 @@
   padding: 8px 12px;
   font-size: 15px;
   font-weight: 600;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   border-radius: 10px;
   text-decoration: none;
   white-space: nowrap;
@@ -61,7 +61,7 @@
 }
 
 .footer-button.active {
-  background-color: rgb(199, 0, 0);
+  background-color: var(--elysium);
   color: var(--leader);
   box-shadow: 0 4px 12px rgba(199, 0, 0, 0.35);
 }
@@ -129,7 +129,7 @@
 
 .footer-dropdown-item.active {
   background: rgba(199, 0, 0, 0.1);
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
 }
 
 .footer-dropdown-divider {
@@ -140,7 +140,7 @@
 }
 
 .footer-dropdown-item-logout {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
 }
 
 .footer-dropdown-menu-right {
@@ -189,7 +189,7 @@
   display: flex;
   align-items: center;
   text-decoration: none;
-  background-color: rgb(199, 0, 0);
+  background-color: var(--elysium);
   padding: 8px;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(199, 0, 0, 0.35);
@@ -225,7 +225,7 @@
   padding: 8px 12px;
   font-size: 15px;
   font-weight: 600;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   border-radius: 10px;
   text-decoration: none;
   white-space: nowrap;
@@ -240,7 +240,7 @@
 }
 
 .header-button.active {
-  background-color: rgb(199, 0, 0);
+  background-color: var(--elysium);
   color: var(--leader);
   box-shadow: 0 4px 12px rgba(199, 0, 0, 0.35);
 }
@@ -252,7 +252,7 @@
   padding: 8px 12px;
   font-size: 15px;
   font-weight: 600;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   background-color: rgba(199, 0, 0, 0.1);
   border-radius: 10px;
   white-space: nowrap;
@@ -315,7 +315,7 @@
 
 .header-dropdown-item.active {
   background: rgba(199, 0, 0, 0.1);
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
 }
 
 .header-dropdown-divider {
@@ -326,7 +326,7 @@
 }
 
 .header-dropdown-item-logout {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
 }
 
 .header-dropdown-menu-right {
@@ -401,14 +401,14 @@
 }
 
 .login-input:focus {
-  border-color: rgb(199, 0, 0);
+  border-color: var(--elysium);
   box-shadow: 0 0 0 3px rgba(199, 0, 0, 0.15);
 }
 
 .login-button {
   margin-top: 10px;
   padding: 12px 16px;
-  background-color: rgb(199, 0, 0);
+  background-color: var(--elysium);
   color: white;
   font-size: 16px;
   font-weight: bold;
@@ -422,7 +422,7 @@
 }
 
 .login-error {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-size: 16px;
   font-weight: 500;
 }
@@ -434,7 +434,7 @@
 }
 
 .login-link>a {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-weight: bold;
   text-decoration: none;
 }
@@ -478,7 +478,7 @@
 }
 
 .main-searchinput:focus {
-  border-color: rgb(199, 0, 0);
+  border-color: var(--elysium);
   box-shadow: 0 0 0 3px rgba(199, 0, 0, 0.15);
 }
 
@@ -489,7 +489,7 @@
   align-items: center;
   justify-content: center;
   background-color: var(--middle);
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   border: none;
   border-radius: 50%;
   font-size: 14px;
@@ -509,15 +509,15 @@
   padding: 8px 16px;
   font-size: 14px;
   font-weight: 600;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   background-color: var(--middle);
-  border: 2px solid rgb(199, 0, 0);
+  border: 2px solid var(--elysium);
   border-radius: 10px;
   cursor: pointer;
 }
 
 .main-filterbtn.active {
-  background-color: rgb(199, 0, 0);
+  background-color: var(--elysium);
   color: white;
 }
 
@@ -591,9 +591,9 @@
   padding: clamp(10px, 1.2vw, 14px) clamp(24px, 3vw, 36px);
   font-size: clamp(14px, 1.2vw, 16px);
   font-weight: 600;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   background-color: var(--middle);
-  border: 1px solid rgb(199, 0, 0);
+  border: 1px solid var(--elysium);
   border-radius: 12px;
   cursor: pointer;
 }
@@ -640,7 +640,7 @@
   font-weight: 600;
   color: var(--dop);
   background: var(--middle);
-  border: 2px solid rgb(199, 0, 0);
+  border: 2px solid var(--elysium);
   border-radius: 10px;
   outline: none;
   cursor: pointer;
@@ -758,7 +758,7 @@
 }
 
 .moviedetail-rating {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-weight: bold;
 }
 
@@ -773,15 +773,15 @@
   padding: 10px 15px;
   font-size: 14px;
   font-weight: 600;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   background: var(--middle);
-  border: 2px solid rgb(199, 0, 0);
+  border: 2px solid var(--elysium);
   border-radius: 10px;
   cursor: pointer;
 }
 
 .moviedetail-statusbtnactive {
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
 }
 
@@ -853,7 +853,7 @@
   content: '•';
   position: absolute;
   left: 8px;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-weight: bold;
 }
 
@@ -868,7 +868,7 @@
 
 .moviedetail-back {
   display: inline-block;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;
@@ -879,9 +879,9 @@
   padding: 10px 15px;
   font-size: 14px;
   font-weight: 600;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   background: var(--middle);
-  border: 2px solid rgb(199, 0, 0);
+  border: 2px solid var(--elysium);
   border-radius: 10px;
   cursor: pointer;
 }
@@ -1043,7 +1043,7 @@
 
 .episode-status {
   font-size: 12px;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-weight: 600;
   margin-top: 2px;
 }
@@ -1076,7 +1076,7 @@
 }
 
 .friends-count {
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
   font-size: 14px;
   padding: 2px 10px;
@@ -1118,13 +1118,13 @@
 }
 
 .friends-searchinput:focus {
-  border-color: rgb(199, 0, 0);
+  border-color: var(--elysium);
   box-shadow: 0 0 0 3px rgba(199, 0, 0, 0.15);
 }
 
 .friends-searchbtn {
   padding: 12px 16px;
-  background-color: rgb(199, 0, 0);
+  background-color: var(--elysium);
   color: white;
   font-size: 16px;
   font-weight: bold;
@@ -1140,7 +1140,7 @@
 }
 
 .friends-error {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-size: 13px;
   margin-top: 10px;
 }
@@ -1190,9 +1190,9 @@
   border: 2px solid transparent;
   cursor: pointer;
   white-space: nowrap;
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
-  border-color: rgb(199, 0, 0);
+  border-color: var(--elysium);
 }
 
 .friends-actionsecondary {
@@ -1217,8 +1217,8 @@
   cursor: pointer;
   white-space: nowrap;
   background: var(--middle);
-  color: rgb(199, 0, 0);
-  border-color: rgb(199, 0, 0);
+  color: var(--elysium);
+  border-color: var(--elysium);
 }
 
 .friends-empty {
@@ -1314,7 +1314,7 @@
 }
 
 .match-count {
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
   font-size: 14px;
   padding: 2px 10px;
@@ -1332,16 +1332,16 @@
   padding: 8px 16px;
   font-size: 14px;
   font-weight: 600;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   background: var(--middle);
-  border: 2px solid rgb(199, 0, 0);
+  border: 2px solid var(--elysium);
   border-radius: 24px;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .match-friend-active {
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
   box-shadow: 0 4px 12px rgba(199, 0, 0, 0.3);
 }
@@ -1366,21 +1366,21 @@
 }
 
 .match-criterion-active {
-  border-color: rgb(199, 0, 0);
+  border-color: var(--elysium);
   background: var(--leader);
   color: red;
   font-weight: 600;
 }
 
 .match-criterion input {
-  accent-color: rgb(199, 0, 0);
+  accent-color: var(--elysium);
   width: 18px;
   height: 18px;
   cursor: pointer;
 }
 
 .match-error {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-size: 14px;
   text-align: center;
 }
@@ -1390,7 +1390,7 @@
   font-size: 16px;
   font-weight: bold;
   color: white;
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   border: none;
   border-radius: 12px;
   cursor: pointer;
@@ -1455,7 +1455,7 @@
 }
 
 .match-link {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-weight: 600;
   text-decoration: none;
   font-size: 14px;
@@ -1512,7 +1512,7 @@
 }
 
 .match-join-badge {
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
   font-size: 10px;
   padding: 2px 8px;
@@ -1569,7 +1569,7 @@
 
 .match-progress-bar {
   height: 100%;
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   border-radius: 4px;
 }
 
@@ -1584,7 +1584,7 @@
 }
 
 .match-voter strong {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
 }
 
 .match-voting-card {
@@ -1650,8 +1650,8 @@
 
 .match-vote-yes {
   color: white;
-  border-color: rgb(199, 0, 0);
-  background: rgb(199, 0, 0);
+  border-color: var(--elysium);
+  background: var(--elysium);
   box-shadow: 0 4px 16px rgba(199, 0, 0, 0.3);
 }
 
@@ -1723,13 +1723,13 @@
 }
 
 .match-join-item-declined .match-join-status {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
 }
 
 .match-declined-notice {
   padding: 20px;
   background: rgba(199, 0, 0, 0.08);
-  border: 2px solid rgb(199, 0, 0);
+  border: 2px solid var(--elysium);
   border-radius: 14px;
   text-align: center;
   display: flex;
@@ -1778,7 +1778,7 @@
 .profile-back {
   display: inline-block;
   margin-top: 20px;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   text-decoration: none;
   font-weight: 600;
 }
@@ -1799,7 +1799,7 @@
   width: 100px;
   height: 100px;
   border-radius: 50%;
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
   display: flex;
   align-items: center;
@@ -1838,7 +1838,7 @@
   margin-top: 8px;
   padding: 4px 12px;
   background: rgba(199, 0, 0, 0.1);
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
@@ -1865,7 +1865,7 @@
 .profile-stat-value {
   font-size: 28px;
   font-weight: bold;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
 }
 
 .profile-stat-label {
@@ -1885,7 +1885,7 @@
   font-size: 14px;
   font-weight: 600;
   color: white;
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   border: none;
   border-radius: 12px;
   cursor: pointer;
@@ -1893,8 +1893,8 @@
 
 .profile-btn-secondary {
   background: var(--leader);
-  color: rgb(199, 0, 0);
-  border: 2px solid rgb(199, 0, 0);
+  color: var(--elysium);
+  border: 2px solid var(--elysium);
   margin-top: 20px;
 }
 
@@ -1951,7 +1951,7 @@
 }
 
 .profile-count {
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
   font-size: 14px;
   padding: 2px 10px;
@@ -1969,15 +1969,15 @@
   padding: 8px 14px;
   font-size: 13px;
   font-weight: 600;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   background: var(--middle);
-  border: 2px solid rgb(199, 0, 0);
+  border: 2px solid var(--elysium);
   border-radius: 10px;
   cursor: pointer;
 }
 
 .profile-filterbtn.active {
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
 }
 
@@ -2046,7 +2046,7 @@
   margin-top: 6px;
   padding: 2px 8px;
   background: rgba(199, 0, 0, 0.1);
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-size: 11px;
   font-weight: 600;
   border-radius: 8px;
@@ -2085,9 +2085,9 @@
 }
 
 .profile-action-primary {
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
-  border-color: rgb(199, 0, 0);
+  border-color: var(--elysium);
 }
 
 .profile-action-secondary {
@@ -2098,8 +2098,8 @@
 
 .profile-action-danger {
   background: var(--middle);
-  color: rgb(199, 0, 0);
-  border-color: rgb(199, 0, 0);
+  color: var(--elysium);
+  border-color: var(--elysium);
 }
 
 .profile-moviecard.status-want_to_watch {
@@ -2137,7 +2137,7 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  background-color: rgb(199, 0, 0);
+  background-color: var(--elysium);
   color: white;
   font-size: 11px;
   font-weight: bold;
@@ -2201,7 +2201,7 @@
 .notif-read-all {
   background: none;
   border: none;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -2376,7 +2376,7 @@
 }
 
 .my-series-link {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-weight: 600;
   text-decoration: none;
 }
@@ -2459,7 +2459,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
   border: none;
   padding: 6px 14px;
@@ -2503,7 +2503,7 @@
 .my-series-stat-value {
   font-size: 24px;
   font-weight: bold;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   line-height: 1;
 }
 
@@ -2523,7 +2523,7 @@
 
 .my-series-progress-fill {
   height: 100%;
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   border-radius: 3px;
 }
 
@@ -2589,7 +2589,7 @@
 }
 
 .my-series-title-planned {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
 }
 
 .my-series-card-planned {
@@ -2619,7 +2619,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-weight: 600;
 }
 
@@ -2628,8 +2628,8 @@
   height: 44px;
   border-radius: 50%;
   background: rgba(199, 0, 0, 0.1);
-  border: 2px solid rgb(199, 0, 0);
-  color: rgb(199, 0, 0);
+  border: 2px solid var(--elysium);
+  color: var(--elysium);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2662,9 +2662,9 @@
   padding: 10px 18px;
   font-size: 14px;
   font-weight: 600;
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   background: var(--middle);
-  border: 2px solid rgb(199, 0, 0);
+  border: 2px solid var(--elysium);
   border-radius: 10px;
   cursor: pointer;
 }
@@ -2713,8 +2713,8 @@
   align-items: center;
   gap: 6px;
   background: transparent;
-  color: rgb(199, 0, 0);
-  border: 2px solid rgb(199, 0, 0);
+  color: var(--elysium);
+  border: 2px solid var(--elysium);
   padding: 4px 12px;
   border-radius: 6px;
   font-size: 14px;
@@ -2820,7 +2820,7 @@
   justify-content: center;
   gap: 8px;
   padding: 12px 24px;
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
   font-size: 16px;
   font-weight: bold;
@@ -2850,7 +2850,7 @@
 .import-btn {
   display: inline-block;
   padding: 10px 20px;
-  background: rgb(199, 0, 0);
+  background: var(--elysium);
   color: white;
   border-radius: 8px;
   text-decoration: none;
@@ -2937,7 +2937,7 @@
 }
 
 .my-movies-rating {
-  color: rgb(199, 0, 0);
+  color: var(--elysium);
   font-weight: 600;
 }
 
@@ -2972,8 +2972,8 @@
   height: 44px;
   border-radius: 50%;
   background: transparent;
-  border: 2px solid rgb(199, 0, 0);
-  color: rgb(199, 0, 0);
+  border: 2px solid var(--elysium);
+  color: var(--elysium);
   display: flex;
   align-items: center;
   justify-content: center;
