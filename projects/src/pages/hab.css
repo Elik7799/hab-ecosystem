@@ -3,21 +3,22 @@
   position: relative;
   width: 100%;
   min-height: 100vh;
-  min-height: 100lvh;
+  min-height: 100dvh;
+
   box-sizing: border-box;
 
   display: flex;
   flex-direction: column;
 
   background-color: var(--leader);
-  color: #ffffff;
+  color: var(--dop);
 
-  overflow-x: hidden;
-  overflow-y: visible;
+  overflow: visible;
 
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
 }
+
 
 
 /* Шапка */
@@ -66,6 +67,7 @@
   font-size: 15px;
 }
 
+
 .hab-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -74,18 +76,17 @@
 
   gap: 24px;
   padding: 20px;
-  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 100px;
 
   flex: 1 1 auto;
-  min-height: 0;
+  min-height: auto;
   min-width: 0;
 
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
+  overflow: visible;
+
   background: var(--leader);
 }
+
 
 /* Карточка проекта */
 .hab-card {
