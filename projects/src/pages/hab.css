@@ -1,5 +1,6 @@
 
 .hab {
+  padding: 80px 0 0;
   position: relative;
   width: 100%;
   min-height: 100vh;
@@ -22,17 +23,17 @@
 
 
 .hab-header {
-  position: sticky;
+  position: fixed;
   top: 0;
   z-index: 10;
 
   display: flex;
+  justify-content: start;
   align-items: center;
-  justify-content: center;
-  border-bottom: 1px solid var(--dop);
+  border-bottom: solid var(--dop) 2px;
   width: 100%;
   gap: 20px;
-  padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 20px;
+  padding: calc(env(safe-area-inset-top, 0px)) 20px 20px;
   background-color: var(--middle);
   flex: 0 0 auto;
 }
