@@ -8,16 +8,28 @@
 .app-shell {
   position: fixed;
   inset: 0;
+
   display: flex;
   flex-direction: column;
+
   box-sizing: border-box;
 
+  /* Оставляем верхний отступ, но убираем нижний */
   padding:
     var(--safe-top)
     var(--safe-right)
-    var(--safe-bottom)
+    0
     var(--safe-left);
 
   overflow: hidden;
-  background: var(--leader);
+
+  /* Верхняя Safe Area — цвет шапки,
+     остальная область — цвет фона приложения */
+  background: linear-gradient(
+    to bottom,
+    var(--middle) 0,
+    var(--middle) var(--safe-top),
+    var(--leader) var(--safe-top),
+    var(--leader) 100%
+  );
 }
