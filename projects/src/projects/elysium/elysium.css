@@ -22,7 +22,7 @@
   justify-content: space-between;
   align-items: center;
   border-top: solid var(--dop) 1px;
-  box-shadow: 0 -2px 12px var(--dop);
+  box-shadow: 0 0 12px var(--dop);
   width: 100%;
   gap: 20px;
   padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
@@ -170,7 +170,7 @@
   justify-content: space-between;
   align-items: center;
   border-bottom: solid var(--dop) 1px;
-  box-shadow: 0 2px 12px var(--dop);
+  box-shadow: 0 0 12px var(--dop);
   width: 100%;
   gap: 20px;
   padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 20px;
