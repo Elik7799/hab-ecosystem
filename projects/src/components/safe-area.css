@@ -8,27 +8,18 @@
 .app-shell {
   position: fixed;
   inset: 0;
+
   display: flex;
   flex-direction: column;
+
   box-sizing: border-box;
 
-  padding:
-    var(--safe-top)
-    var(--safe-right)
-    0
-    var(--safe-left);
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
 
   overflow: hidden;
-  background: var(--leader);
-}
 
-.app-shell::before {
-  content: "";
-  position: absolute;
-  top: calc(-1 * var(--safe-top));
-  left: 0;
-  right: 0;
-  height: var(--safe-top);
+  /* Цвет шапки будет продолжаться за статус-бар */
   background: var(--middle);
-  pointer-events: none;
 }
