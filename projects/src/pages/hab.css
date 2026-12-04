@@ -1,19 +1,14 @@
-/* Базовые настройки контейнера */
+/* Основной экран */
 .hab {
   position: fixed;
   inset: 0;
 
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
-
+  height: auto;
   box-sizing: border-box;
 
-  /* Safe Area непосредственно внутри HAB */
-  padding:
-    env(safe-area-inset-top, 0px)
-    0
-    env(safe-area-inset-bottom, 0px);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 
   display: flex;
   flex-direction: column;
@@ -21,9 +16,7 @@
   background-color: var(--leader);
   color: #ffffff;
 
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
+  overflow: hidden;
 
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
@@ -75,15 +68,21 @@
   font-size: 15px;
 }
 
-/* Сетка */
+/* Область карточек */
 .hab-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  grid-auto-rows: minmax(300px, 1fr);
+  grid-auto-rows: minmax(300px, auto);
   gap: 24px;
   padding: 20px;
-  flex: 1 0 auto;
+
+  flex: 1 1 auto;
   min-height: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Карточка проекта */
@@ -181,7 +180,7 @@
   opacity: 0;
 }
 
-/* Адаптив под мобилки */
+/* Мобильная версия */
 @media (max-width: 768px) {
   .hab-grid {
     grid-template-columns: 1fr;
