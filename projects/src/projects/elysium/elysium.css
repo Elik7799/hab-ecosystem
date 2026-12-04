@@ -161,22 +161,21 @@
 }
 
 /* ________________Header_______________ */
-
 .header-navbar {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 100;
-  height: 70px;
+  z-index: 10;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 15px;
-  background-color: var(--middle);
   border-bottom: solid var(--dop) 1px;
   box-shadow: 0 2px 12px var(--dop);
-  backdrop-filter: blur(10px);
+  width: 100%;
+  gap: 20px;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 20px;
+  background-color: var(--middle);
+  flex: 0 0 auto;
 }
 
 .header-left-group {
