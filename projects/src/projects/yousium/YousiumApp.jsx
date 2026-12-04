@@ -1,5 +1,5 @@
 import { Routes, Route, useLocation } from 'react-router-dom'
-import YousiumHeader from './components/YousiumHeader'
+import YousiumFooter from './components/YousiumFooter'
 import YousiumProtectedRoute from './components/YousiumProtectedRoute'
 import YousiumLogin from './pages/YousiumLogin'
 import YousiumRegister from './pages/YousiumRegister'
@@ -34,7 +34,6 @@ function YousiumContent() {
 export default function YousiumApp() {
   return (
     <div className="yousium-app">
-      <YousiumHeader />
       <main className="yousium-main">
         <Routes>
           <Route path="login" element={<YousiumLogin />} />
@@ -42,6 +41,7 @@ export default function YousiumApp() {
           <Route path="*" element={<YousiumContent />} />
         </Routes>
       </main>
+      <YousiumFooter />
     </div>
   )
 }

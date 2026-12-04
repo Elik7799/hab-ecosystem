@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { ChevronDown, House, LogOut, Users, PlayCircle } from 'lucide-react'
+import { ChevronDown, House, LogOut, Users, PlayCircle, Sun, Moon } from 'lucide-react'
 import { useAuth } from '../../elysium/context/ElysiumAuthContext'
+import { useTheme } from '../../../context/ThemeContext'
 
-export default function YousiumHeader() {
+export default function YousiumFooter() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -30,11 +31,15 @@ export default function YousiumHeader() {
     ? (user.name.length > 14 ? `${user.name.slice(0, 14)}…` : user.name)
     : ''
 
+  const { theme, toggleTheme } = useTheme()
   return (
     <nav className="yousium-navbar" ref={menuRef} aria-label="Навигация YouSium">
       <div className="yousium-nav-left">
         <Link to="/" className="yousium-hab-logo" aria-label="HAB — главная">H</Link>
         <Link to="/yousium" className="yousium-brand">YouSium</Link>
+        <button type="button" className="theme-toggle" onClick={toggleTheme} title="Сменить тему">
+          {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+        </button>
       </div>
 
       <div className="yousium-nav-right">
