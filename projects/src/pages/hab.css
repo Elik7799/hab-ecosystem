@@ -1,9 +1,8 @@
 .hab {
   position: relative;
   width: 100%;
-  height: 100%;
+  flex: 1 1 0;
   min-height: 0;
-  flex: 1 1 auto;
   box-sizing: border-box;
 
   display: flex;
@@ -11,7 +10,6 @@
 
   background-color: var(--leader);
   color: var(--dop);
-
   overflow: hidden;
 
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
