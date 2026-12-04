@@ -16,7 +16,7 @@ function PageTheme() {
 
     const routeColors = [
       { path: '/', variable: '--leader' },
-      { path: '/elysium', variable: '--middle' },
+      { path: '/elysium', variable: '--leader' },
       { path: '/cluedo', variable: '--leader' },
       { path: '/buckshot', variable: '--leader' },
       { path: '/yousium', variable: '--leader' },

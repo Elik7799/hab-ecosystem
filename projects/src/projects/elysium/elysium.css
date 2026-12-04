@@ -1,3 +1,13 @@
+.main-body,
+.moviedetail,
+.friends-body,
+.match-body,
+.profile-body,
+.my-series-body,
+.import-body {
+  padding: 80px 0 80px;
+}
+
 .app-wrapper {
   min-height: calc(100dvh - env(safe-area-inset-top, 0px));
   display: flex;
@@ -441,7 +451,6 @@
 .main-body {
   width: 100%;
   margin: 0;
-  padding: 20px 0 20px 0;
   max-width: 1520px;
 }
 
@@ -691,7 +700,6 @@
 .moviedetail {
   flex: 1;
   width: 100%;
-  padding: 20px 15px 20px 15px;
 }
 
 .moviedetail-loading,
@@ -1051,7 +1059,6 @@
   width: 100%;
   max-width: 800px;
   margin: 0 auto;
-  padding: 20px 15px 20px 15px;
 }
 
 .friends-title {
@@ -1270,7 +1277,6 @@
   width: 100%;
   max-width: 800px;
   margin: 0 auto;
-  padding: 20px 15px 20px 15px;
 }
 
 .match-title {
@@ -1761,7 +1767,6 @@
   width: 100%;
   max-width: 1520px;
   margin: 0 auto;
-  padding: 20px 15px 20px 15px;
 }
 
 .profile-loading,
@@ -2345,7 +2350,6 @@
   width: 100%;
   max-width: 600px;
   margin: 0 auto;
-  padding: 20px 15px 20px 15px;
 }
 
 .my-series-title {
