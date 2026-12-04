@@ -1,40 +1,33 @@
-
 .hab {
   position: relative;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100lvh;
+  height: auto;
   box-sizing: border-box;
-
   display: flex;
   flex-direction: column;
-
   background-color: var(--leader);
   color: #ffffff;
-
-  overflow: hidden;
-
+  overflow-x: hidden;
+  overflow-y: visible;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
 }
 
-/* Закреплённая шапка */
 .hab-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 10;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
-  flex: 0 0 auto;
+  border-bottom: 1px solid var(--dop);
   width: 100%;
   gap: 20px;
-
   padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 20px;
-
-  border-bottom: 1px solid var(--dop);
   background-color: var(--middle);
+  flex: 0 0 auto;
 }
 
 .hab-brand {
@@ -72,28 +65,18 @@
   font-size: 15px;
 }
 
-/* Прокручиваемая сетка карточек */
 .hab-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   grid-auto-rows: minmax(300px, auto);
   align-content: start;
-
   gap: 24px;
-
   padding: 20px;
-  padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
-
-  flex: 1 1 auto;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  flex: 0 0 auto;
   min-height: 0;
   min-width: 0;
-
-  overflow-x: hidden;
-  overflow-y: auto;
-
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-
+  overflow: visible;
   background: var(--leader);
 }
 
