@@ -15,11 +15,11 @@ function PageTheme() {
     const meta = document.querySelector('meta[name="theme-color"]')
 
     const routeColors = [
-      { path: '/', variable: '--middle' },
+      { path: '/', variable: '--leader' },
       { path: '/elysium', variable: '--middle' },
-      { path: '/cluedo', variable: '--middleSK' },
-      { path: '/buckshot', variable: '--dropped' },
-      { path: '/yousium', variable: '--middle' },
+      { path: '/cluedo', variable: '--leader' },
+      { path: '/buckshot', variable: '--leader' },
+      { path: '/yousium', variable: '--leader' },
     ]
 
     const route = routeColors.find(item =>
@@ -28,7 +28,7 @@ function PageTheme() {
         : pathname === item.path || pathname.startsWith(item.path + '/')
     )
 
-    const variable = route?.variable || '--middle'
+    const variable = route?.variable || '--leader'
 
     const updateColor = () => {
       const color = getComputedStyle(document.documentElement)
