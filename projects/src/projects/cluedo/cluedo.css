@@ -13,18 +13,19 @@ button {
 
 /* ===== ПАНЕЛЬ ===== */
 .cluedo-panel {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 16px 5%;
-    background: var(--middle);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--dop);
-    flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--dop);
+  width: 100%;
+  gap: 20px;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 20px;
+  background-color: var(--middle);
+  flex: 0 0 auto;
 }
 
 .cluedo-panel-block {
