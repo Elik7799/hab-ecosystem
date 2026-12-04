@@ -14,7 +14,7 @@
 /* ________________Footer_______________ */
 
 .footer-navbar {
-  position: sticky;
+  position: fixed;
   bottom: 0;
   z-index: 10;
 
@@ -161,7 +161,7 @@
 
 /* ________________Header_______________ */
 .header-navbar {
-  position: sticky;
+  position: fixed;
   top: 0;
   z-index: 10;
 
