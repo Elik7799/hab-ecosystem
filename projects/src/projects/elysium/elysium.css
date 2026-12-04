@@ -21,11 +21,10 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-top: solid var(--dop) 1px;
-  box-shadow: 0 0 12px var(--dop);
+  border-top: solid var(--dop) 2px;
   width: 100%;
   gap: 20px;
-  padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 20px 20px calc(env(safe-area-inset-bottom, 0px));
   background-color: var(--middle);
   flex: 0 0 auto;
 }
@@ -169,11 +168,10 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: solid var(--dop) 1px;
-  box-shadow: 0 0 12px var(--dop);
+  border-bottom: solid var(--dop) 2px;
   width: 100%;
   gap: 20px;
-  padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 20px;
+  padding: calc(env(safe-area-inset-top, 0px)) 20px 20px;
   background-color: var(--middle);
   flex: 0 0 auto;
 }
