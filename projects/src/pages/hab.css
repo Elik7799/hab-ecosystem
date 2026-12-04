@@ -1,24 +1,31 @@
+
 .hab {
   position: relative;
   width: 100%;
   min-height: 100vh;
-  min-height: 100lvh;
-  height: auto;
+  min-height: 100dvh;
+
   box-sizing: border-box;
+
   display: flex;
   flex-direction: column;
+
   background-color: var(--leader);
-  color: #ffffff;
-  overflow-x: hidden;
-  overflow-y: visible;
+  color: var(--dop);
+
+  overflow: visible;
+
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
 }
+
+
 
 .hab-header {
   position: sticky;
   top: 0;
   z-index: 10;
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -41,11 +48,9 @@
   height: 40px;
   background: linear-gradient(135deg, #4bffff, #009fc7);
   border-radius: 8px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   font-weight: 800;
   font-size: 27px;
   color: #fff;
@@ -65,20 +70,26 @@
   font-size: 15px;
 }
 
+
 .hab-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   grid-auto-rows: minmax(300px, auto);
   align-content: start;
+
   gap: 24px;
   padding: 20px;
-  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
-  flex: 0 0 auto;
-  min-height: 0;
+  padding-bottom: 100px;
+
+  flex: 1 1 auto;
+  min-height: auto;
   min-width: 0;
+
   overflow: visible;
+
   background: var(--leader);
 }
+
 
 /* Карточка проекта */
 .hab-card {
@@ -86,15 +97,11 @@
   border: 1px solid var(--dop);
   border-radius: 20px;
   padding: 30px;
-
   display: flex;
   flex-direction: column;
-
   position: relative;
   cursor: pointer;
-
   transition: all 0.3s ease;
-
   overflow: hidden;
   min-height: 300px;
 }
@@ -105,16 +112,9 @@
   position: absolute;
   top: 0;
   left: 0;
-
   width: 100%;
   height: 100%;
-
-  background: radial-gradient(
-    circle at top right,
-    rgba(199, 0, 0, 0.1),
-    transparent 50%
-  );
-
+  background: radial-gradient(circle at top right, rgba(199, 0, 0, 0.1), transparent 50%);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -157,13 +157,10 @@
   position: absolute;
   bottom: 30px;
   right: 30px;
-
   font-size: 24px;
   color: var(--dop);
-
   opacity: 0;
   transform: translateX(-10px);
-
   transition: all 0.3s ease;
 }
 
