@@ -7,18 +7,39 @@ module.exports = function createTmdbService({ pool }) {
   // ═════════════════════════ TMDB HELPERS ═════════════════════════
 
   async function tmdbFetch(url, retries = 2) {
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${TMDB_TOKEN}` } })
+    const res = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${TMDB_TOKEN}`
+      }
+    })
+
     if (res.status === 429 && retries > 0) {
       const ra = parseInt(res.headers.get('retry-after') || '10')
       await new Promise(r => setTimeout(r, ra * 1000))
       return tmdbFetch(url, retries - 1)
     }
+
     if (!res.ok) {
       const text = await res.text().catch(() => '')
-      throw new Error(`TMDB HTTP ${res.status}: ${text.slice(0, 200)}`)
+
+      let body = {}
+      try {
+        body = JSON.parse(text)
+      } catch { }
+
+      const error = new Error(
+        `TMDB HTTP ${res.status}: ${text.slice(0, 200)}`
+      )
+
+      error.status = res.status
+      error.tmdbCode = body.status_code
+
+      throw error
     }
+
     return res.json()
   }
+
 
   function pathTypeToDb(pt) {
     return pt === 'tv' ? 'TV_SERIES' : 'FILM'
@@ -34,9 +55,38 @@ module.exports = function createTmdbService({ pool }) {
     const isTV = type === 'TV_SERIES'
     const endpoint = isTV ? 'tv' : 'movie'
 
-    const data = await tmdbFetch(
-      `${TMDB_BASE}/${endpoint}/${tmdbId}?language=ru-RU&append_to_response=external_ids`
-    )
+
+    let data
+
+    try {
+      data = await tmdbFetch(
+        `${TMDB_BASE}/${endpoint}/${tmdbId}?language=ru-RU&append_to_response=external_ids`
+      )
+    } catch (err) {
+      // TMDB: объект не найден.
+      // Сохраняем дату проверки, но не трогаем старые данные.
+      if (err.status === 404 && err.tmdbCode === 34) {
+        await pool.query(`
+      UPDATE movies
+      SET last_checked_at = NOW()
+      WHERE tmdb_id = $1 AND type = $2
+    `, [tmdbId, type])
+
+        console.log(
+          `TMDB: ${type}/${tmdbId} не найден — дата проверки обновлена, старые данные сохранены`
+        )
+
+        return {
+          tmdbId,
+          type,
+          isTV,
+          notFound: true
+        }
+      }
+
+      throw err
+    }
+
 
     const nameRu = data.title || data.name || '—'
     const nameOriginal = data.original_title || data.original_name || '—'
@@ -86,20 +136,20 @@ module.exports = function createTmdbService({ pool }) {
       imdb_id = COALESCE(EXCLUDED.imdb_id, movies.imdb_id),
       last_checked_at = NOW()
   `, [
-    tmdbId,
-    type,
-    nameRu,
-    nameOriginal,
-    year,
-    posterUrl,
-    posterPreview,
-    backdropUrlPreview,
-    rating,
-    description,
-    filmLength,
-    slogan,
-    imdbId,
-  ])
+      tmdbId,
+      type,
+      nameRu,
+      nameOriginal,
+      year,
+      posterUrl,
+      posterPreview,
+      backdropUrlPreview,
+      rating,
+      description,
+      filmLength,
+      slogan,
+      imdbId,
+    ])
 
     // Жанры
     await pool.query('DELETE FROM movie_genres WHERE movie_id = $1 AND movie_type = $2', [tmdbId, type])
@@ -177,7 +227,12 @@ module.exports = function createTmdbService({ pool }) {
 
     if (existing.rows.length === 0 || needsRefresh) {
       try {
-        await upsertTmdbMovie(tmdbId, type)
+        const syncResult = await upsertTmdbMovie(tmdbId, type)
+
+        if (syncResult?.notFound) {
+          return existing.rows
+        }
+
         const fresh = await pool.query(
           `SELECT season_number, episode_number, name_ru, air_date as release_date
          FROM tmdb_episodes WHERE movie_id = $1 AND movie_type = $2
