@@ -226,8 +226,12 @@
 
     .my-series-poster {
         width: 80px;
-        /* На мобилке делаем постер чуть больше */
         height: 120px;
+    }
+
+    .my-series-image-link {
+        width: 140px;
+        height: 90px;
     }
 
     .my-series-info {

@@ -1,3 +1,4 @@
+
 module.exports = function register({ app, pool, authMiddleware, tmdbFetch, TMDB_BASE, IMAGE_BASE, upsertTmdbMovie, syncMovieRelations, getEpisodesFromDb }) {
 // ═════════════════════════ MAIN / SEARCH ═════════════════════════
 
@@ -16,6 +17,7 @@ app.get('/api/kinopoisk/main', authMiddleware, async (req, res) => {
         SELECT m.tmdb_id AS "kinopoiskId", m.tmdb_id AS "tmdbId", m.type,
           m.name_ru AS "nameRu", m.name_original AS "nameOriginal",
           m.year, m.poster_url AS "posterUrl", m.poster_url_preview AS "posterUrlPreview",
+          m.backdrop_url_preview AS "backdropUrlPreview",
           m.rating_imdb AS "ratingKinopoisk", m.rating_imdb AS "ratingImdb",
           m.description, m.film_length AS "filmLength", m.slogan,
           COALESCE(um.status, 'not_watched') AS status
@@ -87,6 +89,9 @@ app.get('/api/kinopoisk/main', authMiddleware, async (req, res) => {
         type,
         posterUrl: item.poster_path ? `${IMAGE_BASE}w500${item.poster_path}` : null,
         posterUrlPreview: item.poster_path ? `${IMAGE_BASE}w200${item.poster_path}` : null,
+        backdropUrlPreview: item.backdrop_path
+          ? `${IMAGE_BASE}w780${item.backdrop_path}`
+          : null,
         ratingKinopoisk: item.vote_average || 0,
         ratingImdb: item.vote_average || 0,
         description: item.overview || '—',
@@ -160,7 +165,6 @@ function movieTitleMatchScore(query, titles) {
   if (!q) return null
 
   const queryLength = [...q].length
-  // Для коротких слов порог строже, чтобы не выдавать шум.
   const maxDistance = queryLength >= 8 ? 2 : queryLength >= 5 ? 1 : 0
   let best = null
 
@@ -174,8 +178,6 @@ function movieTitleMatchScore(query, titles) {
     else if (title.includes(q)) score = 20
     else {
       const candidates = [title]
-      // Для однословного запроса ищем опечатку также в отдельных словах
-      // составного названия: "ведьмак" -> "Ведьмак: ...".
       if (!q.includes(' ')) candidates.push(...title.split(' '))
       const distance = Math.min(
         ...candidates.map(candidate =>
@@ -196,8 +198,6 @@ function buildMovieSearchVariants(value) {
   if (!normalized) return []
   const variants = new Set([normalized])
 
-  // TMDB иногда хорошо обрабатывает запрос с правильным разделительным ъ,
-  // хотя исходный пользовательский ввод его пропустил.
   const chars = [...normalized]
   const vowels = new Set(['е', 'ю', 'я'])
   const consonants = /[бвгджзйклмнпрстфхцчшщ]/
@@ -221,6 +221,7 @@ function mapLocalMovieToSearchItem(row) {
     first_air_date: row.type === 'TV_SERIES' && row.year ? `${row.year}-01-01` : undefined,
     poster_path: null,
     poster_url_preview: row.poster_url_preview,
+    backdrop_url_preview: row.backdrop_url_preview,
     _fromLocalIndex: true,
   }
 }
@@ -234,17 +235,13 @@ app.get('/api/kinopoisk/search', authMiddleware, async (req, res) => {
   }
 
   try {
-    // Источник №1: все фильмы/сериалы, которые уже известны нашей БД.
-    // Это и есть настоящий fuzzy-кандидатный индекс, а не только результаты TMDB.
     const localPromise = pool.query(`
-      SELECT tmdb_id, type, name_ru, name_original, year, poster_url_preview
+      SELECT tmdb_id, type, name_ru, name_original, year,
+             poster_url_preview, backdrop_url_preview
       FROM movies
       WHERE name_ru IS NOT NULL OR name_original IS NOT NULL
     `)
 
-    // Источник №2: TMDB — чтобы поиск находил новые для нашей БД фильмы.
-    // Levenshtein ранжирует полученные результаты, но TMDB сам по себе
-    // не гарантирует выдачу по произвольной опечатке.
     const variants = buildMovieSearchVariants(keyword)
     const tmdbPromise = Promise.allSettled(
       variants.map(variant =>
@@ -270,12 +267,12 @@ app.get('/api/kinopoisk/search', authMiddleware, async (req, res) => {
         if (item.media_type !== 'movie' && item.media_type !== 'tv') continue
         const key = `${item.media_type}:${item.id}`
         const existing = candidates.get(key)
-        // Предпочитаем свежую запись TMDB, но сохраняем локальный постер как fallback.
         candidates.set(key, {
           ...existing,
           ...item,
           poster_path: item.poster_path || existing?.poster_path || null,
           poster_url_preview: existing?.poster_url_preview || null,
+          backdrop_url_preview: existing?.backdrop_url_preview || null,
         })
       }
     }
@@ -326,6 +323,9 @@ app.get('/api/kinopoisk/search', authMiddleware, async (req, res) => {
         posterUrlPreview: item.poster_path
           ? `${IMAGE_BASE}w200${item.poster_path}`
           : item.poster_url_preview || null,
+        backdropUrlPreview: item.backdrop_path
+          ? `${IMAGE_BASE}w780${item.backdrop_path}`
+          : item.backdrop_url_preview || null,
         status: statusMap[`${item.id}:${type}`] || 'not_watched',
       }
     })
@@ -375,6 +375,7 @@ async function handleDetail(req, res, dbType) {
       type: movie.type,
       posterUrl: movie.poster_url,
       posterUrlPreview: movie.poster_url_preview,
+      backdropUrlPreview: movie.backdrop_url_preview,
       ratingKinopoisk: movie.rating_imdb,
       ratingImdb: movie.rating_imdb,
       description: movie.description,

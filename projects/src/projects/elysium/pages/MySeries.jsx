@@ -47,6 +47,46 @@ function readSavedPage() {
   return Number.isFinite(p) && p >= 1 ? p : 1
 }
 
+
+function SeriesCardImage({ show }) {
+  const [imageType, setImageType] = useState(
+    show.backdropUrlPreview ? 'backdrop' :
+      show.posterUrlPreview ? 'poster' : 'placeholder'
+  )
+
+  const imageUrl =
+    imageType === 'backdrop' ? show.backdropUrlPreview :
+      imageType === 'poster' ? show.posterUrlPreview :
+        null
+
+  const handleImageError = () => {
+    if (imageType === 'backdrop' && show.posterUrlPreview) {
+      setImageType('poster')
+    } else {
+      setImageType('placeholder')
+    }
+  }
+
+  if (imageType === 'placeholder') {
+    return (
+      <div className="my-series-image-placeholder">
+        <span>{getMovieName(show)}</span>
+      </div>
+    )
+  }
+
+  return (
+    <img
+      src={imageUrl}
+      alt={getMovieName(show)}
+      className={`my-series-image my-series-image-${imageType}`}
+      loading="lazy"
+      onError={handleImageError}
+    />
+  )
+}
+
+
 export default function ElysiumMySeries() {
   const { token } = useAuth()
 
@@ -211,15 +251,14 @@ export default function ElysiumMySeries() {
         <>
           <div className="my-series-list">
             {pageItems.map(show => (
-              <div key={show.kinopoiskId} className="my-series-card">
-                <Link to={getMoviePath(show)}>
-                  <img
-                    src={show.posterUrlPreview || 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png'}
-                    alt={getMovieName(show)}
-                    className="my-series-poster"
-                    onError={e => { e.target.src = 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png' }}
-                  />
+              <div className="my-series-card">
+                <Link
+                  to={getMoviePath(show)}
+                  className="my-series-image-link"
+                >
+                  <SeriesCardImage show={show} />
                 </Link>
+
                 <div className="my-series-info">
                   <Link to={getMoviePath(show)} className="my-series-name">{getMovieName(show)}</Link>
                   {show.totalAired === 0 ? (

@@ -7,7 +7,9 @@ app.get('/api/users/me/watching', authMiddleware, async (req, res) => {
     const movies = await pool.query(`
       SELECT m.tmdb_id AS "kinopoiskId", m.tmdb_id AS "tmdbId", m.type,
         m.name_ru AS "nameRu", m.name_original AS "nameOriginal",
-        m.poster_url_preview AS "posterUrlPreview", m.year,
+        m.poster_url_preview AS "posterUrlPreview",
+        m.backdrop_url_preview AS "backdropUrlPreview",
+        m.year,
         um.status,
         um.last_watched_at AS "lastWatchedAt"
       FROM user_movies um
