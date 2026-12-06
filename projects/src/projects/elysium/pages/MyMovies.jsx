@@ -4,7 +4,7 @@ import { useAuth } from '../context/ElysiumAuthContext'
 import { getMovieName, getMoviePath } from '../../../utils/ElysiumMovieName'
 import { showSuccess, showError } from '../../../utils/ElysiumToast'
 import { useScrollRestore, scrollToTop } from '../../../utils/ElysiumScroll'
-import { Check, ArrowDownUp, Clock, Star, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { Check, ArrowDownUp, Star, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import ElysiumCardImage from '../components/ElysiumCardImage'
 
 const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
@@ -241,7 +241,7 @@ export default function ElysiumMyMovies() {
               <div key={movie.kinopoiskId} className="my-movies-card">
                 <Link
                   to={getMoviePath(movie)}
-                  className="elysium-card-image-link"
+                  className="elysium-card-image-link my-movies-poster"
                 >
                   <ElysiumCardImage movie={movie} />
                 </Link>
@@ -249,15 +249,11 @@ export default function ElysiumMyMovies() {
                   <Link to={getMoviePath(movie)} className="my-movies-name">
                     {getMovieName(movie)}
                   </Link>
-                  {movie.nameOriginal && (
-                    <p className="my-movies-original">{movie.nameOriginal}</p>
-                  )}
                   <div className="my-movies-meta">
                     <span className="my-movies-year">
                       {movie.year && movie.year !== 0 ? movie.year : '—'}
                     </span>
                     <span className="my-movies-meta-item">
-                      <Clock size={12} />
                       {movie.filmLength ? `${movie.filmLength} мин` : '—'}
                     </span>
                     <span className="my-movies-meta-item my-movies-rating">
@@ -271,20 +267,20 @@ export default function ElysiumMyMovies() {
                   return (
                     <div className="my-movies-btn-group">
                       <button
-                        className="my-movies-watched-btn"
-                        onClick={() => handleMarkWatched(movie)}
-                        disabled={isBusy}
-                        title="Отметить просмотренным"
-                      >
-                        <Check size={20} />
-                      </button>
-                      <button
                         className="my-movies-remove-btn"
                         onClick={() => handleRemove(movie)}
                         disabled={isBusy}
                         title="Убрать из списка"
                       >
                         <X size={20} />
+                      </button>
+                      <button
+                        className="my-movies-watched-btn"
+                        onClick={() => handleMarkWatched(movie)}
+                        disabled={isBusy}
+                        title="Отметить просмотренным"
+                      >
+                        <Check size={20} />
                       </button>
                     </div>
                   )

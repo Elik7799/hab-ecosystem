@@ -220,44 +220,45 @@ export default function ElysiumMySeries() {
                   <ElysiumCardImage movie={show} />
                 </Link>
 
-                <div className="my-series-info">
-                  <Link to={getMoviePath(show)} className="my-series-name">{getMovieName(show)}</Link>
-                  {show.totalAired === 0 ? (
-                    <p className="my-series-done" style={{ color: '#888' }}>Серии ещё не вышли</p>
-                  ) : show.nextEpisode ? (
-                    <div className="my-series-next">
-                      <p className="my-series-next-label">Следующая серия:</p>
-                      <p className="my-series-next-title">
-                        {show.nextEpisodeName || `Сезон ${show.nextSeason}, Серия ${show.nextEpisode}`}
-                      </p>
-                      <p className="my-series-next-meta">Сезон {show.nextSeason} · Серия {show.nextEpisode}</p>
-                      {(() => {
-                        const isBusy = updatingId === show.kinopoiskId || droppingId === show.kinopoiskId
-                        return (
-                          <div className="my-series-btn-group">
-                            <button
-                              className="my-series-btn-mark"
-                              onClick={() => handleMarkWatched(show, show.nextSeason, show.nextEpisode)}
-                              disabled={isBusy}
-                            >
-                              <Check size={16} />
-                              {updatingId === show.kinopoiskId ? 'Загрузка...' : 'Отметить'}
-                            </button>
-                            <button
-                              className="my-series-btn-dropped"
-                              onClick={() => handleDrop(show)}
-                              disabled={isBusy}
-                            >
-                              <X size={16} />
-                              {droppingId === show.kinopoiskId ? 'Загрузка...' : 'Перестал'}
-                            </button>
-                          </div>
-                        )
-                      })()}
-                    </div>
-                  ) : (
-                    <p className="my-series-done">Все вышедшие просмотрены!</p>
-                  )}
+                <div className="my-series-info-all">
+                  <div className="my-series-info">
+                    <Link to={getMoviePath(show)} className="my-series-name">{getMovieName(show)}</Link>
+                    {show.totalAired === 0 ? (
+                      <p className="my-series-done" style={{ color: '#888' }}>Серии ещё не вышли</p>
+                    ) : show.nextEpisode ? (
+                      <div className="my-series-next">
+                        <p className="my-series-next-meta">Серия {show.nextEpisode} · Сезон {show.nextSeason}</p>
+                        <p className="my-series-next-title">
+                          {show.nextEpisodeName || `Серия ${show.nextEpisode}, Сезон ${show.nextSeason}`}
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="my-series-done">Все вышедшие просмотрены!</p>
+                    )}
+                  </div>
+                  {(() => {
+                    const isBusy = updatingId === show.kinopoiskId || droppingId === show.kinopoiskId
+                    return (
+                      <div className="my-series-btn-group">
+                        <button
+                          className="my-series-btn-dropped"
+                          onClick={() => handleDrop(show)}
+                          disabled={isBusy}
+                        >
+                          <X size={16} />
+                          {droppingId === show.kinopoiskId ? '...' : ''}
+                        </button>
+                        <button
+                          className="my-series-btn-mark"
+                          onClick={() => handleMarkWatched(show, show.nextSeason, show.nextEpisode)}
+                          disabled={isBusy}
+                        >
+                          <Check size={16} />
+                          {updatingId === show.kinopoiskId ? '...' : ''}
+                        </button>
+                      </div>
+                    )
+                  })()}
                 </div>
                 <div className="my-series-stats">
                   <div className="my-series-stat">

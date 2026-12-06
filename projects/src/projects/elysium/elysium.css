@@ -2390,7 +2390,7 @@
 
 .my-series-card {
   display: flex;
-  gap: 15px;
+  gap: 1px;
   background: var(--middle);
   border-radius: 12px;
   padding: 12px;
@@ -2400,12 +2400,32 @@
   min-height: 110px;
 }
 
+.my-series-info-all {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 10px;
+  margin-right: 10px;
+}
+
 .my-series-info {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-width: 0;
+  margin-left: 10px;
+}
+
+.my-series-btn-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-self: flex-start;
 }
 
 .my-series-name {
@@ -2425,12 +2445,6 @@
   gap: 3px;
 }
 
-.my-series-next-label {
-  font-size: 13px;
-  color: #888;
-  text-transform: uppercase;
-}
-
 .my-series-next-title {
   font-size: 15px;
   font-weight: 600;
@@ -2443,6 +2457,9 @@
 .my-series-next-meta {
   font-size: 14px;
   color: #888;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .my-series-btn {
@@ -2539,8 +2556,9 @@
 
 .my-series-header-row {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  align-items: flex-start;
   flex-wrap: wrap;
   gap: 15px;
   margin-bottom: 20px;
@@ -2584,6 +2602,15 @@
 
 .my-series-card-planned {
   opacity: 0.95;
+  display: flex;
+  gap: 1px;
+  background: var(--middle);
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid var(--dop);
+  align-items: stretch;
+  box-shadow: 0 2px 8px var(--dop);
+  min-height: 110px;
 }
 
 .my-series-original {
@@ -2670,14 +2697,6 @@
   font-weight: 500;
 }
 
-.my-series-btn-group {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-self: flex-start;
-  margin-top: 8px;
-}
-
 .my-series-btn-mark {
   display: inline-flex;
   align-items: center;
@@ -2685,7 +2704,7 @@
   gap: 6px;
   color: rgb(9, 201, 89);
   border: 2px solid rgb(9, 201, 89);
-  padding: 6px 14px;
+  padding: 0 7px;
   border-radius: 6px;
   font-size: 14px;
   font-weight: 600;
@@ -2705,7 +2724,7 @@
   background: transparent;
   color: var(--elysium);
   border: 2px solid var(--elysium);
-  padding: 4px 12px;
+  padding: 0 7px;
   border-radius: 6px;
   font-size: 14px;
   font-weight: 600;
@@ -2864,7 +2883,6 @@
   border: 1px solid var(--dop);
   align-items: center;
   box-shadow: 0 2px 8px var(--dop);
-  min-height: 110px;
 }
 
 .my-movies-info {
@@ -2881,15 +2899,6 @@
   color: var(--dop);
   text-decoration: none;
   margin-bottom: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.my-movies-original {
-  font-size: 13px;
-  color: #888;
-  margin-bottom: 8px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2975,8 +2984,8 @@
 
 .elysium-card-image-link {
   display: block;
-  width: 180px;
-  height: 110px;
+  width: 130px;
+  height: 80px;
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 8px;

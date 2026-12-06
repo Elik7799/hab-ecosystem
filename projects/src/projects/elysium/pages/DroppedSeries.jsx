@@ -200,7 +200,7 @@ export default function ElysiumDroppedSeries() {
                       <span className="my-series-rating"><Star size={12} /> {show.ratingKinopoisk}</span>
                     ) : null}
                     {show.watchedCount > 0 && (
-                      <span>просмотрено {show.watchedCount} из {show.episodesCount}</span>
+                      <span>{show.watchedCount} из {show.episodesCount}</span>
                     )}
                   </div>
                 </div>

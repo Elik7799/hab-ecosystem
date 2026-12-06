@@ -136,16 +136,6 @@ export default function ElysiumMySeriesPlanned() {
 
   return (
     <div className="my-series-body">
-      <div style={{ textAlign: 'center', margin: '0 0 20px' }}>
-        <Link
-          to="/elysium/my-series"
-          className="my-series-btn"
-          style={{ textDecoration: 'none', display: 'inline-flex' }}
-        >
-          ← Смотрю сейчас
-        </Link>
-      </div>
-
       <div className="my-series-header-row">
         <div>
           <h1 className="my-series-title">Буду смотреть</h1>
@@ -167,7 +157,7 @@ export default function ElysiumMySeriesPlanned() {
         <>
           <div className="my-series-list">
             {pageItems.map(show => (
-              <div key={show.kinopoiskId} className="my-series-card my-series-card-planned">
+              <div key={show.kinopoiskId} className="my-series-card-planned">
                 <Link
                   to={getMoviePath(show)}
                   className="elysium-card-image-link"
@@ -176,11 +166,10 @@ export default function ElysiumMySeriesPlanned() {
                 </Link>
                 <div className="my-series-info">
                   <Link to={getMoviePath(show)} className="my-series-name">{getMovieName(show)}</Link>
-                  {show.nameOriginal && <p className="my-series-original">{show.nameOriginal}</p>}
                   <div className="my-series-meta-row">
                     {show.year ? <span>{show.year}</span> : null}
                     {show.ratingKinopoisk ? <span className="my-series-rating"><Star size={12} /> {show.ratingKinopoisk}</span> : null}
-                    {show.remaining > 0 && <span>осталось {show.remaining} сер.</span>}
+                    {show.remaining > 0 && <span>{show.remaining} эпиз.</span>}
                   </div>
                 </div>
                 <button
