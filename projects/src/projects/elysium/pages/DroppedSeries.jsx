@@ -5,6 +5,7 @@ import { getMovieName, getMoviePath } from '../../../utils/ElysiumMovieName'
 import { showSuccess, showError } from '../../../utils/ElysiumToast'
 import { useScrollRestore, scrollToTop } from '../../../utils/ElysiumScroll'
 import { ArrowDownUp, Play, Star, ChevronLeft, ChevronRight } from 'lucide-react'
+import ElysiumCardImage from '../components/ElysiumCardImage'
 
 const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
 const PAGE_SIZE = 10
@@ -184,13 +185,11 @@ export default function ElysiumDroppedSeries() {
           <div className="my-series-list">
             {pageItems.map(show => (
               <div key={show.kinopoiskId} className="my-series-card my-series-card-dropped status-dropped">
-                <Link to={getMoviePath(show)}>
-                  <img
-                    src={show.posterUrlPreview || 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png'}
-                    alt={getMovieName(show)}
-                    className="my-series-poster"
-                    onError={e => { e.target.src = 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png' }}
-                  />
+                <Link
+                  to={getMoviePath(show)}
+                  className="elysium-card-image-link"
+                >
+                  <ElysiumCardImage movie={show} />
                 </Link>
                 <div className="my-series-info">
                   <Link to={getMoviePath(show)} className="my-series-name">{getMovieName(show)}</Link>

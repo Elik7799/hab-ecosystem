@@ -5,6 +5,7 @@ import { getMovieName, getMoviePath } from '../../../utils/ElysiumMovieName'
 import { showSuccess, showError } from '../../../utils/ElysiumToast'
 import { useScrollRestore, scrollToTop } from '../../../utils/ElysiumScroll'
 import { Check, ArrowDownUp, X, ChevronLeft, ChevronRight } from 'lucide-react'
+import ElysiumCardImage from '../components/ElysiumCardImage'
 
 const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
 const PAGE_SIZE = 10
@@ -46,46 +47,6 @@ function readSavedPage() {
   const p = Number(localStorage.getItem(SS.PAGE))
   return Number.isFinite(p) && p >= 1 ? p : 1
 }
-
-
-function SeriesCardImage({ show }) {
-  const [imageType, setImageType] = useState(
-    show.backdropUrlPreview ? 'backdrop' :
-      show.posterUrlPreview ? 'poster' : 'placeholder'
-  )
-
-  const imageUrl =
-    imageType === 'backdrop' ? show.backdropUrlPreview :
-      imageType === 'poster' ? show.posterUrlPreview :
-        null
-
-  const handleImageError = () => {
-    if (imageType === 'backdrop' && show.posterUrlPreview) {
-      setImageType('poster')
-    } else {
-      setImageType('placeholder')
-    }
-  }
-
-  if (imageType === 'placeholder') {
-    return (
-      <div className="my-series-image-placeholder">
-        <span>{getMovieName(show)}</span>
-      </div>
-    )
-  }
-
-  return (
-    <img
-      src={imageUrl}
-      alt={getMovieName(show)}
-      className={`my-series-image my-series-image-${imageType}`}
-      loading="lazy"
-      onError={handleImageError}
-    />
-  )
-}
-
 
 export default function ElysiumMySeries() {
   const { token } = useAuth()
@@ -254,9 +215,9 @@ export default function ElysiumMySeries() {
               <div className="my-series-card">
                 <Link
                   to={getMoviePath(show)}
-                  className="my-series-image-link"
+                  className="elysium-card-image-link"
                 >
-                  <SeriesCardImage show={show} />
+                  <ElysiumCardImage movie={show} />
                 </Link>
 
                 <div className="my-series-info">

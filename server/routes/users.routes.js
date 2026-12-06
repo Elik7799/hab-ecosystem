@@ -88,6 +88,7 @@ app.get('/api/users/me/watchlist-series', authMiddleware, async (req, res) => {
       SELECT m.tmdb_id AS "kinopoiskId", m.tmdb_id AS "tmdbId", m.type,
         m.name_ru AS "nameRu", m.name_original AS "nameOriginal", m.year,
         m.poster_url_preview AS "posterUrlPreview",
+        m.backdrop_url_preview AS "backdropUrlPreview",
         m.rating_imdb AS "ratingKinopoisk", m.rating_imdb AS "ratingImdb",
         m.film_length AS "filmLength"
       FROM user_movies um
@@ -123,6 +124,7 @@ app.get('/api/users/me/dropped', authMiddleware, async (req, res) => {
       SELECT m.tmdb_id AS "kinopoiskId", m.tmdb_id AS "tmdbId", m.type,
         m.name_ru AS "nameRu", m.name_original AS "nameOriginal", m.year,
         m.poster_url_preview AS "posterUrlPreview",
+        m.backdrop_url_preview AS "backdropUrlPreview",
         m.rating_imdb AS "ratingKinopoisk", m.rating_imdb AS "ratingImdb",
         m.film_length AS "filmLength",
         um.last_watched_at AS "lastWatchedAt"
@@ -161,6 +163,7 @@ app.get('/api/users/me/watchlist', authMiddleware, async (req, res) => {
       SELECT m.tmdb_id AS "kinopoiskId", m.tmdb_id AS "tmdbId", m.type,
         m.name_ru AS "nameRu", m.name_original AS "nameOriginal", m.year,
         m.poster_url_preview AS "posterUrlPreview",
+        m.backdrop_url_preview AS "backdropUrlPreview",
         m.rating_imdb AS "ratingKinopoisk", m.rating_imdb AS "ratingImdb",
         m.film_length AS "filmLength", m.description,
         um.id AS "watchlistId"
@@ -243,6 +246,7 @@ app.get('/api/users/:id/movies', authMiddleware, async (req, res) => {
       SELECT mv.tmdb_id AS "kinopoiskId", mv.tmdb_id AS "tmdbId", mv.type,
         mv.name_ru AS "nameRu", mv.name_original AS "nameOriginal", mv.year,
         mv.poster_url_preview AS "posterUrlPreview",
+        m.backdrop_url_preview AS "backdropUrlPreview",
         um_owner.status AS status, um_me.status AS my_status
       FROM user_movies um_owner
       LEFT JOIN movies mv

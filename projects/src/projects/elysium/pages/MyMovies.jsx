@@ -5,6 +5,7 @@ import { getMovieName, getMoviePath } from '../../../utils/ElysiumMovieName'
 import { showSuccess, showError } from '../../../utils/ElysiumToast'
 import { useScrollRestore, scrollToTop } from '../../../utils/ElysiumScroll'
 import { Check, ArrowDownUp, Clock, Star, ChevronLeft, ChevronRight, X } from 'lucide-react'
+import ElysiumCardImage from '../components/ElysiumCardImage'
 
 const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
 const PAGE_SIZE = 10
@@ -193,7 +194,7 @@ export default function ElysiumMyMovies() {
         const data = await res.json()
         setMovies(data.movies || [])
       }
-    } catch {}
+    } catch { }
   }, [token])
 
   useEffect(() => {
@@ -238,13 +239,11 @@ export default function ElysiumMyMovies() {
           <div className="my-movies-list">
             {pageItems.map(movie => (
               <div key={movie.kinopoiskId} className="my-movies-card">
-                <Link to={getMoviePath(movie)}>
-                  <img
-                    src={movie.posterUrlPreview || 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png'}
-                    alt={getMovieName(movie)}
-                    className="my-movies-poster"
-                    onError={e => { e.target.src = 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png' }}
-                  />
+                <Link
+                  to={getMoviePath(movie)}
+                  className="elysium-card-image-link"
+                >
+                  <ElysiumCardImage movie={movie} />
                 </Link>
                 <div className="my-movies-info">
                   <Link to={getMoviePath(movie)} className="my-movies-name">
