@@ -1,0 +1,335 @@
+.cluedo-block {
+    padding: 20px 10px;
+    background-color: var(--middle);
+    width: 100%;
+    border-radius: 20px;
+    border: 1px solid var(--dop);
+}
+
+.cluedo-block-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--dop);
+    letter-spacing: 1px;
+    padding-left: 20px;
+}
+
+.cluedo-table {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: var(--leader);
+    border-radius: 7px;
+    border: 1px solid var(--dop);
+    margin-top: 15px;
+}
+
+.cluedo-header-row {
+    display: grid;
+    grid-template-columns: minmax(100px, 1.2fr) repeat(auto-fit, minmax(40px, 1fr));
+    border-radius: 8px;
+    background: var(--leader);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.cluedo-row {
+    display: grid;
+    grid-template-columns: minmax(100px, 1.2fr) repeat(auto-fit, minmax(40px, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 8px;
+    border-bottom: 1px solid var(--middle);
+    transition: background 0.2s;
+}
+
+.cluedo-row-crossed {
+    background: rgba(255, 0, 0, 0.178);
+}
+
+.cluedo-row-crossed>.cluedo-row-title {
+    color: #ff6b6b;
+    text-decoration: line-through;
+    background: rgba(255, 0, 0, 0.178);
+    background-image:
+        linear-gradient(to top right, transparent 49%, currentColor 49%, currentColor 51%, transparent 51%),
+        linear-gradient(to top left, transparent 49%, currentColor 49%, currentColor 51%, transparent 51%);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+.cluedo-row-outlined {
+    background: rgba(21, 255, 0, 0.178);
+}
+
+.cluedo-row-outlined .cluedo-row-title {
+    color: #1e8000;
+    background: rgba(21, 255, 0, 0.178);
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+}
+
+.cluedo-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 4px;
+    text-align: center;
+    box-sizing: border-box;
+    background: var(--leader);
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+    font-size: 16px;
+    color: var(--dop);
+    border: none;
+    outline: none;
+    min-height: 44px;
+}
+
+.cluedo-cell-first {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-weight: 500;
+    text-align: left;
+    background: var(--middle);
+    white-space: normal;
+    word-break: break-word;
+    hyphens: auto;
+    line-height: 1.2;
+    font-size: 10px;
+    min-width: 75px;
+}
+
+.cluedo-cell-value {
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--dop);
+    background: var(--middle);
+}
+
+.cluedo-player-static {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--dop);
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+
+.cluedo-name-input {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 4px;
+    color: var(--dop);
+    font-size: 13px;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.cluedo-row-title {
+    background: var(--leader);
+    border: none;
+    color: var(--dop);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 500;
+    transition: background 0.15s;
+}
+
+.cluedo-logo-txt {
+    color: var(--cluedo);
+}
+
+.cluedo-footer {
+    bottom: 0;
+    position: fixed;
+    padding: 10px 20px;
+    background-color: var(--middle);
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+    border-top: 1px solid var(--dop);
+}
+
+.cluedo-main {
+    padding: 0 20px 80px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    gap: 30px;
+}
+
+.cluedo-newgame {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--cluedo);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.cluedo-panel-block {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.cluedo-panel-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: var(--dop);
+    font-weight: 500;
+}
+
+.cluedo-slider {
+    width: 520px;
+    accent-color: var(--cluedo);
+    cursor: pointer;
+}
+
+.cluedo-popup {
+    position: fixed;
+    z-index: 1000;
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    background: var(--middle);
+    padding: 10px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    border: 1px solid var(--dop);
+}
+
+.cluedo-popup-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: var(--leader);
+    border-radius: 8px;
+    color: var(--dop);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+.cluedo-cell-yes,
+.popup-yes {
+    background: rgba(46, 204, 113, 0.25) !important;
+    color: #2ecc71 !important;
+}
+
+.cluedo-cell-no,
+.popup-no {
+    background: rgba(231, 76, 60, 0.25) !important;
+    color: #e74c3c !important;
+}
+
+.cluedo-cell-dot,
+.popup-dot {
+    background: rgba(155, 89, 182, 0.25) !important;
+    color: #b07ad6 !important;
+}
+
+.cluedo-cell-Q1,
+.popup-Q1 {
+    background: rgba(89, 95, 182, 0.25) !important;
+    color: #7b7ad6 !important;
+}
+
+.cluedo-cell-Q2,
+.popup-Q2 {
+    background: rgba(51, 60, 182, 0.25) !important;
+    color: #4b49d6 !important;
+}
+
+.cluedo-cell-Q3,
+.popup-Q3 {
+    background: rgba(17, 28, 184, 0.25) !important;
+    color: #1d1ad8 !important;
+}
+
+.cluedo-cell-num-1,
+.popup-num-1 {
+    background: rgba(241, 196, 15, 0.20) !important;
+    color: #f1c40f !important;
+}
+
+.cluedo-cell-num-2,
+.popup-num-2 {
+    background: rgba(243, 156, 18, 0.20) !important;
+    color: #f39c12 !important;
+}
+
+.cluedo-cell-num-3,
+.popup-num-3 {
+    background: rgba(230, 126, 34, 0.20) !important;
+    color: #e67e22 !important;
+}
+
+.cluedo-cell-num-4,
+.popup-num-4 {
+    background: rgba(211, 84, 0, 0.20) !important;
+    color: #d35400 !important;
+}
+
+.cluedo-cell-num-5,
+.popup-num-5 {
+    background: rgba(192, 57, 43, 0.20) !important;
+    color: #c0392b !important;
+}
+
+.cluedo-cell-num-6,
+.popup-num-6 {
+    background: rgba(169, 50, 38, 0.20) !important;
+    color: #a93226 !important;
+}
+
+.cluedo-cell-num-7,
+.popup-num-7 {
+    background: rgba(146, 43, 33, 0.20) !important;
+    color: #922b21 !important;
+}
+
+.cluedo-cell-num-8,
+.popup-num-8 {
+    background: rgba(123, 36, 28, 0.20) !important;
+    color: #7b241c !important;
+}
+
+.cluedo-cell-num-9,
+.popup-num-9 {
+    background: rgba(100, 30, 22, 0.20) !important;
+    color: #641e16 !important;
+}
+
+.cluedo-cell-len-2 { font-size: 15px; }
+.cluedo-cell-len-3 { font-size: 12px; }
+.cluedo-cell-len-4 { font-size: 10px; }
+.cluedo-cell-len-5 { font-size: 9px;  }

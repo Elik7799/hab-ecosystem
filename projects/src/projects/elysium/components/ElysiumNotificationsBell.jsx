@@ -1,21 +1,17 @@
-import { useState, useEffect, useRef, useCallback } from 'react' // <-- Добавлен useCallback
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell } from 'lucide-react'
 import { useAuth } from '../context/ElysiumAuthContext'
 import { useSocket } from '../context/ElysiumSocketContext'
 
 const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
 
-export default function ElysiumNotificationsBell() {
+export default function ElysiumNotificationsBell({ open, onClose, onUnreadChange }) {
   const { token } = useAuth()
   const { socket } = useSocket()
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
   const [notifications, setNotifications] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
-  const dropdownRef = useRef(null)
 
-  // Обернуто в useCallback для стабильности ссылки на функцию
   const loadNotifications = useCallback(async () => {
     if (!token) return
     try {
@@ -39,22 +35,15 @@ export default function ElysiumNotificationsBell() {
 
   useEffect(() => {
     if (!socket) return
-    const handleNotif = () => {
-      loadNotifications()
-    }
+    const handleNotif = () => loadNotifications()
     socket.on('notification', handleNotif)
     return () => socket.off('notification', handleNotif)
   }, [socket, loadNotifications])
 
+  // Прокидываем количество непрочитанных наверх — для бейджа в меню
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+    if (onUnreadChange) onUnreadChange(unreadCount)
+  }, [unreadCount, onUnreadChange])
 
   const handleClick = async (n) => {
     try {
@@ -72,7 +61,7 @@ export default function ElysiumNotificationsBell() {
     setUnreadCount((prev) => Math.max(0, prev - 1))
 
     if (n.link) navigate(`/elysium${n.link}`)
-    setOpen(false)
+    if (onClose) onClose()
   }
 
   const handleReadAll = async () => {
@@ -100,58 +89,42 @@ export default function ElysiumNotificationsBell() {
     return date.toLocaleDateString('ru-RU')
   }
 
+  if (!open) return null
+
   return (
-    <div className="notif-wrapper" ref={dropdownRef}>
-      <button
-        type="button"
-        className={`header-button notif-btn ${open ? 'active' : ''}`}
-        onClick={() => setOpen((prev) => !prev)}
-        title="Уведомления"
-      >
-        <Bell />
+    <div className="notif-dropdown notif-dropdown-footer">
+      <div className="notif-header">
+        <span className="notif-title">Уведомления</span>
         {unreadCount > 0 && (
-          <span className="notif-badge">
-            {unreadCount > 99 ? '99+' : unreadCount}
-          </span>
+          <button
+            type="button"
+            className="notif-read-all"
+            onClick={handleReadAll}
+          >
+            Прочитать все
+          </button>
         )}
-      </button>
+      </div>
 
-      {open && (
-        <div className="notif-dropdown">
-          <div className="notif-header">
-            <span className="notif-title">Уведомления</span>
-            {unreadCount > 0 && (
-              <button
-                type="button"
-                className="notif-read-all"
-                onClick={handleReadAll}
-              >
-                Прочитать все
-              </button>
-            )}
-          </div>
-
-          <div className="notif-list">
-            {notifications.length === 0 ? (
-              <div className="notif-empty">Уведомлений нет</div>
-            ) : (
-              notifications.map((n) => (
-                <button
-                  type="button"
-                  key={n.id}
-                  className={
-                    n.read ? 'notif-item' : 'notif-item notif-item-unread'
-                  }
-                  onClick={() => handleClick(n)}
-                >
-                  <p className="notif-message">{n.message}</p>
-                  <span className="notif-time">{formatTime(n.created_at)}</span>
-                </button>
-              ))
-            )}
-          </div>
-        </div>
-      )}
+      <div className="notif-list">
+        {notifications.length === 0 ? (
+          <div className="notif-empty">Уведомлений нет</div>
+        ) : (
+          notifications.map((n) => (
+            <button
+              type="button"
+              key={n.id}
+              className={
+                n.read ? 'notif-item' : 'notif-item notif-item-unread'
+              }
+              onClick={() => handleClick(n)}
+            >
+              <p className="notif-message">{n.message}</p>
+              <span className="notif-time">{formatTime(n.created_at)}</span>
+            </button>
+          ))
+        )}
+      </div>
     </div>
   )
 }

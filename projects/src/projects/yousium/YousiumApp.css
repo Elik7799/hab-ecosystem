@@ -1,0 +1,19 @@
+.yousium-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 1800px;
+
+  margin: 0 auto;
+  padding: 0 0 calc(70px + env(safe-area-inset-bottom, 0px));
+
+  box-sizing: border-box;
+  background: var(--leader);
+
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: auto;
+}

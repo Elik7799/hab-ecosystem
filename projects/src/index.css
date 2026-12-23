@@ -1,53 +1,49 @@
-
 :root {
-  --leader: rgb(0, 0, 0);
-  --dop: rgb(255, 255, 255);
-  --middle: #16161c;
-  --middleSK: #222230;
-  --dropped: #1e1e1e;
-  --elysium: rgb(199, 0, 0);
+  --leader: #0e0f12;
+  --dop: #e8eaee;
+  --middle: #17181d;
+  --middleSK: #24262e;
+  --dropped: #1c1d22;
+
+  --elysium: rgb(100, 0, 0);
+  --yousium: #0874d1;
+  --buckshot: #938200;
+  --cluedo: #8c00ff;
 }
 
 [data-theme='light'] {
-  --leader: rgb(255, 255, 255);
-  --dop: rgb(0, 0, 0);
-  --middle: #e4e4e4;
-  --middleSK: #efefef;
-  --dropped: #cbcbcb;
-  --elysium: rgb(199, 0, 0);
+  --leader: #f7f8fa;
+  --dop: #16171b;
+  --middle: #eef0f3;
+  --middleSK: #d7dae0;
+  --dropped: #dde0e5;
 }
 
-/* Общий сброс */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  user-select: none;
+  font-family: system-ui, sans-serif;
 }
-
 
 html {
   width: 100%;
   min-height: 100%;
-  background: var(--middle);
+  background: var(--leader);
 }
 
 body {
   width: 100%;
   min-height: 100%;
   margin: 0;
-
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Helvetica, Arial, sans-serif;
-
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
   color: var(--dop);
   background: var(--leader);
-
   overflow-x: hidden;
   overflow-y: auto;
-
   transition: background-color 0.3s, color 0.3s;
 }
 
@@ -59,8 +55,6 @@ body {
   overflow: visible;
 }
 
-
-/* Общие элементы */
 a {
   text-decoration: none;
   color: inherit;
@@ -77,7 +71,6 @@ img {
   display: block;
 }
 
-/* Поля ввода: предотвращаем автоматическое увеличение масштаба на iPhone */
 @media (max-width: 768px) {
   input[type="text"],
   input[type="email"],
@@ -92,16 +85,13 @@ img {
   }
 }
 
-/* Переключатель темы */
-.theme-toggle {
+.global-theme {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 40px;
   height: 40px;
-  min-height: 40px;
-  min-width: 40px;
-  border-radius: 10px;
+  border-radius: 16px;
   background: var(--leader);
   border: 1px solid var(--dop);
   color: var(--dop);
@@ -109,20 +99,68 @@ img {
   transition: 0.2s;
 }
 
-.theme-toggle:hover {
-  box-shadow: 0 8px 20px rgba(199, 0, 0, 0.15);
-}
-
-/* Логотип HAB */
-.hab-logo {
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, #4bffff, #009fc7);
-  border-radius: 8px;
+.global-logo-H {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--leader);
+  border: 1px solid var(--dop);
+  border-radius: 16px;
   font-weight: 800;
-  font-size: 27px;
-  color: #fff;
+  font-size: 24px;
+  color: var(--dop);
+}
+
+.global-app {
+  height: 100%;
+  width: 100%;
+  padding-top: 80px;
+}
+
+.global-header {
+  top: 0;
+  position: fixed;
+  padding: 10px 20px;
+  background-color: var(--middle);
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 60px;
+  border-bottom: 1px solid var(--dop);
+  z-index: 1000;
+  transition: transform 0.25s ease;
+  will-change: transform;
+}
+
+.global-header-hidden {
+  transform: translateY(-100%);
+}
+
+.global-logo-block {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
+.global-logo-txt {
+  font-weight: 800;
+  font-size: 24px;
+}
+
+.global-footer {
+  bottom: 0;
+  position: fixed;
+  padding: 10px 20px;
+  background-color: var(--middle);
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 60px;
+  border-top: 1px solid var(--dop);
+  z-index: 1000;
 }

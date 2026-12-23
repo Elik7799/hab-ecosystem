@@ -1,25 +1,66 @@
-
-.hab {
-  padding: 80px 0 0;
-  position: relative;
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
-
-  box-sizing: border-box;
-
+.hab-main {
   display: flex;
-  flex-direction: column;
-
-  background-color: var(--leader);
-  color: var(--dop);
-
-  overflow: visible;
-
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Helvetica, Arial, sans-serif;
+  justify-content: center;
+  align-items: start;
+  gap: 30px;
+  flex-wrap: wrap;
+  padding: 0 20px;
 }
 
+.hab-card {
+  padding: 20px;
+  border-radius: 30px;
+  border: 1px solid var(--dop);
+  height: 200px;
+  width: 300px;
+  background-color: var(--middle);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.hab-card:hover {
+  border-top: 3px solid var(--elysium);
+  border-right: 3px solid var(--buckshot);
+  border-bottom: 3px solid var(--yousium);
+  border-left: 3px solid var(--cluedo);
+}
+
+.hab-card-disabled {
+  cursor: default;
+  opacity: 0.5;
+  border-style: dashed;
+  padding: 20px;
+  border-radius: 30px;
+  border: 1px solid var(--dop);
+  height: 200px;
+  width: 300px;
+  background-color: var(--middle);
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  align-items: start;
+}
+
+.hab-card-icon {
+  font-size: 40px;
+  padding-bottom: 20px;
+}
+
+.hab-card-title {
+  font-size: 30px;
+  font-weight: 500;
+  padding-bottom: 10px;
+  color: var(--dop);
+}
+
+.hab-card-description {
+  color: var(--dop);
+  font-size: 15px;
+}
+/* 
 
 
 .hab-header {
@@ -42,19 +83,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.hab-logo {
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, #4bffff, #009fc7);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 27px;
-  color: #fff;
 }
 
 .hab-brand h1 {
@@ -91,8 +119,6 @@
   background: var(--leader);
 }
 
-
-/* Карточка проекта */
 .hab-card {
   background: var(--middle);
   border: 1px solid var(--dop);
@@ -107,7 +133,6 @@
   min-height: 300px;
 }
 
-/* Эффект свечения при наведении */
 .hab-card::before {
   content: '';
   position: absolute;
@@ -170,7 +195,6 @@
   transform: translateX(0);
 }
 
-/* Заглушка для будущих проектов */
 .hab-card--disabled {
   cursor: default;
   opacity: 0.5;
@@ -187,9 +211,8 @@
   opacity: 0;
 }
 
-/* Мобильная версия */
 @media (max-width: 768px) {
   .hab-grid {
     grid-template-columns: 1fr;
   }
-}
+} */

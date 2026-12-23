@@ -1,0 +1,134 @@
+.elysium-register-main {
+    padding: 0 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.elysium-register-form {
+    background-color: var(--middle);
+    padding: 30px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    flex-direction: column;
+    max-width: 350px;
+    gap: 10px;
+    width: 100%;
+}
+
+.elysium-register-title-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: 5px;
+}
+
+.elysium-register-title {
+    color: var(--dop);
+    letter-spacing: 0;
+    font-size: 32px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.elysium-register-subtitle {
+  text-align: center;
+  font-size: 14px;
+  color: #888;
+}
+
+.elysium-register-row {
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+}
+
+.elysium-register-row-txt {
+    font-size: 16px;
+    color: var(--dop);
+}
+
+.elysium-register-row-inp {
+    padding: 8px;
+    border-radius: 16px;
+    width: 100%;
+    border: 1px solid var(--dop);
+    color: var(--leader);
+
+}
+
+.elysium-register-row-inp:focus {
+    background-color: var(--middle);
+    color: var(--dop);
+}
+
+.elysium-register-error {
+    color: #ff7777;
+    font-size: 15px;
+}
+
+.elysium-register-btn {
+    width: 100%;
+    padding: 10px;
+    font-size: 18px;
+    border-radius: 12px;
+    background-color: var(--elysium);
+    color: white;
+    margin-top: 20px;
+}
+
+.elysium-register-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.elysium-register-switch {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--dop);
+    width: 100%;
+}
+
+.elysium-register-switch-link {
+    color: var(--elysium);
+}
+
+/* ____________________________________________________________________________________________________________ */
+
+@media (max-width: 400px) {
+  .elysium-register-title {
+    font-size: 24px;
+  }
+
+  .elysium-register-subtitle {
+    font-size: 12px;
+  }
+
+  .elysium-register-btn {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 335px) {
+  .elysium-register-title {
+    font-size: 20px;
+  }
+
+  .elysium-register-subtitle {
+    font-size: 10px;
+  }
+
+  .elysium-register-btn {
+    font-size: 12px;
+  }
+}

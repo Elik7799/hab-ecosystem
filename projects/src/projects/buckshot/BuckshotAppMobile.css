@@ -1,0 +1,11 @@
+@media (max-width: 768px) {
+    .buckshot-probs {
+        width: 70vw;
+    }
+}
+
+@media (max-width: 480px) {
+    .buckshot-probs {
+        width: 80vw;
+    }
+}

@@ -6,9 +6,9 @@ export function getScrollY() {
     candidates.push(window.pageYOffset || 0)
     candidates.push(document.documentElement?.scrollTop || 0)
     candidates.push(document.body?.scrollTop || 0)
-    const main = document.querySelector('.app-main')
+    const main = document.querySelector('.elysium-app-main')
     if (main) candidates.push(main.scrollTop || 0)
-    const wrapper = document.querySelector('.app-wrapper')
+    const wrapper = document.querySelector('.elysium-app-wrapper')
     if (wrapper) candidates.push(wrapper.scrollTop || 0)
     return Math.max(...candidates)
 }
@@ -17,9 +17,9 @@ export function setScrollY(y) {
     window.scrollTo(0, y)
     if (document.documentElement) document.documentElement.scrollTop = y
     if (document.body) document.body.scrollTop = y
-    const main = document.querySelector('.app-main')
+    const main = document.querySelector('.elysium-app-main')
     if (main) main.scrollTop = y
-    const wrapper = document.querySelector('.app-wrapper')
+    const wrapper = document.querySelector('.elysium-app-wrapper')
     if (wrapper) wrapper.scrollTop = y
 }
 

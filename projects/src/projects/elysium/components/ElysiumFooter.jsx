@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
-import {
-    Users, Sparkles, User, LogOut,
-    Tv, Film, PauseCircle, Bookmark, ChevronDown, House
-} from 'lucide-react'
+import { Users, Sparkles, User, LogOut, Tv, Film, PauseCircle, Bookmark, ChevronDown, House, Bell, Sun, Moon } from 'lucide-react'
+import { useTheme } from '../../../context/ThemeContext'
 import { useAuth } from '../context/ElysiumAuthContext'
 import ElysiumNotificationsBell from './ElysiumNotificationsBell'
+
 
 export default function ElysiumFooter() {
     const { user, logout } = useAuth()
@@ -13,16 +12,15 @@ export default function ElysiumFooter() {
     const location = useLocation()
 
     const [openDropdown, setOpenDropdown] = useState(null)
-    const [isNotifOpen, setIsNotifOpen] = useState(false) // Стейт для уведомлений
+    const [isNotifOpen, setIsNotifOpen] = useState(false)
+    const [unreadCount, setUnreadCount] = useState(0)
     const menuRef = useRef(null)
 
-    // Проверяем активные пути для Сериалов
     const isSeriesActive =
         location.pathname.includes('/elysium/my-series') ||
         location.pathname.includes('/elysium/planned-series') ||
         location.pathname.includes('/elysium/dropped-series')
 
-    // Проверяем активные пути для Социального
     const isSocialActive =
         location.pathname.includes('/elysium/friends') ||
         location.pathname.includes('/elysium/match') ||
@@ -30,14 +28,14 @@ export default function ElysiumFooter() {
 
     useEffect(() => {
         setOpenDropdown(null)
-        setIsNotifOpen(false) // Закрываем уведомления при смене страницы
+        setIsNotifOpen(false)
     }, [location.pathname])
 
     useEffect(() => {
         const handleClickOutside = (e) => {
             if (menuRef.current && !menuRef.current.contains(e.target)) {
                 setOpenDropdown(null)
-                setIsNotifOpen(false) // Закрываем уведомления при клике вне хедера
+                setIsNotifOpen(false)
             }
         }
         document.addEventListener('mousedown', handleClickOutside)
@@ -46,30 +44,28 @@ export default function ElysiumFooter() {
 
     const handleLogout = () => {
         setOpenDropdown(null)
+        setIsNotifOpen(false)
         logout()
         navigate('/elysium/login')
     }
 
     const toggleDropdown = (name) => {
-        setOpenDropdown(prev => prev === name ? null : name)
+        const next = openDropdown === name ? null : name
+        setOpenDropdown(next)
+        if (next !== 'social') setIsNotifOpen(false)
     }
 
     const displayName = user?.name?.length > 10
         ? user.name.slice(0, 10) + '...'
         : user?.name
 
-    return (
-        <nav className="footer-navbar" ref={menuRef}>
-            <div className="footer-div">
-                {user && (
-                    <>
-                        {/* Уведомления */}
-                        <div className={`footer-button footer-notif-wrapper ${isNotifOpen ? 'active' : ''}`} title="Уведомления">
-                            <ElysiumNotificationsBell />
-                        </div>
+    const { theme, toggleTheme } = useTheme()
 
-                        {/* Главная */}
-                        <NavLink
+    return (
+        <div>
+            {user ? (<>
+            <div className="global-footer" ref={menuRef} aria-label="Навигация Elysium">
+                         <NavLink
                             to="/elysium"
                             end
                             className={({ isActive }) => isActive ? 'footer-button active' : 'footer-button'}
@@ -79,7 +75,6 @@ export default function ElysiumFooter() {
                             <span className="footer-label">Главная</span>
                         </NavLink>
 
-                        {/* Сериалы */}
                         <div className="footer-dropdown-container">
                             <button
                                 className={`footer-button ${openDropdown === 'series' || isSeriesActive ? 'active' : ''}`}
@@ -104,8 +99,6 @@ export default function ElysiumFooter() {
                                 </div>
                             )}
                         </div>
-
-                        {/* Фильмы */}
                         <NavLink
                             to="/elysium/my-movies"
                             className={({ isActive }) => isActive ? 'footer-button active' : 'footer-button'}
@@ -115,7 +108,6 @@ export default function ElysiumFooter() {
                             <span className="footer-label">Фильмы</span>
                         </NavLink>
 
-                        {/* Социальное */}
                         <div className="footer-dropdown-container">
                             <button
                                 className={`footer-button ${openDropdown === 'social' || isSocialActive ? 'active' : ''}`}
@@ -128,12 +120,33 @@ export default function ElysiumFooter() {
                             </button>
                             {openDropdown === 'social' && (
                                 <div className="footer-dropdown-menu footer-dropdown-menu-right">
+                                    <ElysiumNotificationsBell
+                                        open={isNotifOpen}
+                                        onClose={() => setIsNotifOpen(false)}
+                                        onUnreadChange={setUnreadCount}
+                                    />
+
                                     <NavLink to="/elysium/friends" className="footer-dropdown-item">
                                         <Users size={16} /> Друзья
                                     </NavLink>
                                     <NavLink to="/elysium/match" className="footer-dropdown-item">
                                         <Sparkles size={16} /> Кино-Подбор
                                     </NavLink>
+
+                                    <div className="footer-dropdown-divider" />
+
+                                    <button
+                                        type="button"
+                                        className={`footer-dropdown-item ${isNotifOpen ? 'active' : ''}`}
+                                        onClick={() => setIsNotifOpen(prev => !prev)}
+                                    >
+                                        <Bell size={16} /> Уведомления
+                                        {unreadCount > 0 && (
+                                            <span className="footer-dropdown-badge">
+                                                {unreadCount > 99 ? '99+' : unreadCount}
+                                            </span>
+                                        )}
+                                    </button>
 
                                     <div className="footer-dropdown-divider" />
 
@@ -150,9 +163,11 @@ export default function ElysiumFooter() {
                                 </div>
                             )}
                         </div>
-                    </>
-                )}
             </div>
-        </nav>
+        </>
+      ) : (
+        null
+      )}
+    </div>
     )
 }

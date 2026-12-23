@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { ChevronDown, House, LogOut, Users, PlayCircle, Sun, Moon } from 'lucide-react'
+import { ChevronDown, House, LogOut, Users, PlayCircle } from 'lucide-react'
 import { useAuth } from '../../elysium/context/ElysiumAuthContext'
-import { useTheme } from '../../../context/ThemeContext'
 
 export default function YousiumFooter() {
   const { user, logout } = useAuth()
@@ -31,50 +30,39 @@ export default function YousiumFooter() {
     ? (user.name.length > 14 ? `${user.name.slice(0, 14)}…` : user.name)
     : ''
 
-  const { theme, toggleTheme } = useTheme()
   return (
-    <nav className="yousium-navbar" ref={menuRef} aria-label="Навигация YouSium">
-      <div className="yousium-nav-left">
-        <Link to="/" className="yousium-hab-logo" aria-label="HAB — главная">H</Link>
-        <Link to="/yousium" className="yousium-brand">YouSium</Link>
-        <button type="button" className="theme-toggle" onClick={toggleTheme} title="Сменить тему">
-          {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-        </button>
-      </div>
-
-      <div className="yousium-nav-right">
-        {user ? (
-          <>
-            <NavLink to="/yousium" end className={({ isActive }) => `yousium-nav-button${isActive ? ' active' : ''}`} title="Главная" aria-label="Главная">
-              <House size={20} />
-              <span className="yousium-home-label">Главная</span>
+    <div>
+      {user ? (
+        <>
+          <div className="global-footer" ref={menuRef} aria-label="Навигация YouSium">
+            <NavLink to="/yousium" end className={({ isActive }) => `yousium-footer-button${isActive ? ' active' : ''}`} title="Главная" aria-label="Главная">
+              <House className='yousium-footer-icon' />
+              <span className="yousium-footer-label">Главная</span>
             </NavLink>
-
-            <NavLink to="/yousium/watching" end className={({ isActive }) => `yousium-nav-button${isActive ? ' active' : ''}`} title="Смотрю сейчас" aria-label="Смотрю сейчас">
-              <PlayCircle size={19} />
-              <span className="yousium-watching-label">Смотрю сейчас</span>
+            <NavLink to="/yousium/watching" end className={({ isActive }) => `yousium-footer-button${isActive ? ' active' : ''}`} title="Смотрю сейчас" aria-label="Смотрю сейчас">
+              <PlayCircle className='yousium-footer-icon' />
+              <span className="yousium-footer-label">Смотрю сейчас</span>
             </NavLink>
-
-            <div className="yousium-menu-wrap">
-              <button type="button" className={`yousium-nav-button${socialOpen ? ' active' : ''}`} onClick={() => setSocialOpen((open) => !open)} aria-expanded={socialOpen} aria-haspopup="menu">
-                <Users size={19} />
-                <span className="yousium-social-label">Социальное</span>
-                <ChevronDown size={14} />
+            <div>
+              <button type="button" className={`yousium-footer-button${socialOpen ? ' active' : ''}`} onClick={() => setSocialOpen((open) => !open)} aria-expanded={socialOpen} aria-haspopup="menu">
+                <Users className='yousium-footer-icon'/>
+                <span className="yousium-footer-label">Социальное</span>
+                <ChevronDown className='yousium-footer-icon' />
               </button>
               {socialOpen && (
-                <div className="yousium-dropdown" role="menu">
-                  <div className="yousium-dropdown-user">@{displayName}</div>
-                  <button type="button" className="yousium-dropdown-item" onClick={handleLogout} role="menuitem">
-                    <LogOut size={16} /> Выйти
+                <div className="yousium-footer-menu" role="menu">
+                  <div className="yousium-footer-user">@{displayName}</div>
+                  <button type="button" className="yousium-footer-menu-btn" onClick={handleLogout} role="menuitem">
+                    <LogOut className='yousium-footer-icon' /> Выйти
                   </button>
                 </div>
               )}
             </div>
-          </>
-        ) : (
-          <Link to="/yousium/login" className="yousium-nav-button">Войти</Link>
-        )}
-      </div>
-    </nav>
+          </div>
+        </>
+      ) : (
+        null
+      )}
+    </div>
   )
 }

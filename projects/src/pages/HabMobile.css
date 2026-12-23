@@ -1,0 +1,19 @@
+@media (max-width: 768px) {
+    .hab-card,
+    .hab-card-disabled {
+        width: 45%;
+    }
+}
+
+@media (max-width: 480px) {
+    .hab-main {
+        gap: 10px;
+    }
+    .hab-card,
+    .hab-card-disabled {
+        width: 100%;
+        flex-direction: row;
+        height: 140px;
+        justify-content: start;
+    }
+}

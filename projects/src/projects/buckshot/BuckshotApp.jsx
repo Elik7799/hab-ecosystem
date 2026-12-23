@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { Target, Settings2, Sun, Moon } from 'lucide-react'
-import './buckshot.css'
-import { useTheme } from '../../context/ThemeContext'
-import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
+import { Target, Settings2 } from 'lucide-react'
+import './BuckshotApp.css'
+import './BuckshotAppMobile.css'
 
 export default function BuckshotApp() {
-    const { theme, toggleTheme } = useTheme()
     const [isSetup, setIsSetup] = useState(true)
     const [liveCount, setLiveCount] = useState(2)
     const [blankCount, setBlankCount] = useState(2)
@@ -114,99 +112,63 @@ export default function BuckshotApp() {
 
     if (isSetup) {
         return (
-            <div className="buckshot-app">
-                <div className='buckshot-panel'>
-                    <Link to="/">
-                        <div className="hab-logo">H</div>
-                    </Link>
-                    <button
-                        type="button"
-                        className="theme-toggle"
-                        onClick={toggleTheme}
-                        title="Сменить тему"
-                    >
-                        {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-                    </button>
-                    <h1 className='buckshot-header-title'>Buckshot Helper</h1>
-                </div>
-
-                <p className='buckshot-header-txt'>Настройка раунда</p>
-
-                <div className="buckshot-setup">
-                    <div className="setup-group">
-                        <label className="setup-label live-label">Боевые (Красные)</label>
-                        <div className="setup-controls">
-                            <button onClick={() => setLiveCount(Math.max(0, liveCount - 1))}>-</button>
-                            <span className="setup-value">{liveCount}</span>
-                            <button onClick={() => setLiveCount(Math.min(8, liveCount + 1))}>+</button>
+            <div className="global-app">
+                <div className='buckshot-main'>
+                    <p className='buckshot-title'>Настройка раунда</p>
+                    <div className="buckshot-setup">
+                        <div className="buckshot-setup-group">
+                            <p className="buckshot-subtitle buckshot-subtitle-live">Боевые</p>
+                            <div className="buckshot-setup-controls">
+                                <button className='buckshot-setup-button' onClick={() => setLiveCount(Math.max(0, liveCount - 1))}>-</button>
+                                <span className='buckshot-setup-span'>{liveCount}</span>
+                                <button className='buckshot-setup-button' onClick={() => setLiveCount(Math.min(8, liveCount + 1))}>+</button>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="setup-group">
-                        <label className="setup-label blank-label">Холостые (Синие)</label>
-                        <div className="setup-controls">
-                            <button onClick={() => setBlankCount(Math.max(0, blankCount - 1))}>-</button>
-                            <span className="setup-value">{blankCount}</span>
-                            <button onClick={() => setBlankCount(Math.min(8, blankCount + 1))}>+</button>
+                        <div className="buckshot-setup-group">
+                            <p className="buckshot-subtitle buckshot-subtitle-blank">Холостые</p>
+                            <div className="buckshot-setup-controls">
+                                <button className='buckshot-setup-button' onClick={() => setBlankCount(Math.max(0, blankCount - 1))}>-</button>
+                                <span className='buckshot-setup-span'>{blankCount}</span>
+                                <button className='buckshot-setup-button' onClick={() => setBlankCount(Math.min(8, blankCount + 1))}>+</button>
+                            </div>
                         </div>
-                    </div>
 
-                    <button
-                        className="buckshot-start-btn"
-                        onClick={startGame}
-                        disabled={liveCount + blankCount === 0 || liveCount + blankCount > 8}
-                    >
-                        Начать ({liveCount + blankCount} патр.)
-                    </button>
+                        <button
+                            className="buckshot-button"
+                            onClick={startGame}
+                            disabled={liveCount + blankCount === 0 || liveCount + blankCount > 8}
+                        >
+                            Начать
+                        </button>
+                    </div>
                 </div>
             </div>
         )
     }
 
     return (
-        <div className="buckshot-app">
-            <div className='buckshot-panel'>
-                <Link to="/">
-                    <div className="hab-logo">H</div>
-                </Link>
-                <button
-                    type="button"
-                    className="theme-toggle"
-                    onClick={toggleTheme}
-                    title="Сменить тему"
-                >
-                    {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-                </button>
-                <h1 className='buckshot-header-title'>Buckshot Helper</h1>
-            </div>
-
-            <p className='buckshot-header-txt'>В стволе осталось: {shells.length - currentIndex} патр.</p>
-
-            <main className="buckshot-main">
+        <div className="global-app">
+            <div className='buckshot-main'>
+                <p className='buckshot-title'>{shells.length - currentIndex} патр.</p>
                 <div className="buckshot-stats">
-                    <div className="stat-box live-stat">
-                        <span className="stat-title">Боевых</span>
-                        <span className="stat-value">{liveCount}</span>
+                    <div className="buckshot-stat-box buckshot-live-stat">
+                        <span className="buckshot-stat-title buckshot-stat-title-live">БОЕВЫХ</span>
+                        <span className="buckshot-stat-value">{liveCount}</span>
                     </div>
-                    <div className="stat-box blank-stat">
-                        <span className="stat-title">Холостых</span>
-                        <span className="stat-value">{blankCount}</span>
+                    <div className="buckshot-stat-box buckshot-blank-stat">
+                        <span className="buckshot-stat-title buckshot-stat-title-blank">ХОЛОСТЫХ</span>
+                        <span className="buckshot-stat-value">{blankCount}</span>
                     </div>
                 </div>
-
                 <div className="buckshot-probs">
-                    <div className={`prob-bar live-bar ${probs.live === 100 ? 'full' : ''}`} style={{ width: `${probs.live}%` }}>
+                    <div className="buckshot-prob-bar buckshot-live-bar" style={{ width: `${probs.live}%` }}>
                         {probs.live > 10 && `${probs.live}%`}
                     </div>
-                    <div className={`prob-bar blank-bar ${probs.blank === 100 ? 'full' : ''}`} style={{ width: `${probs.blank}%` }}>
+                    <div className={`buckshot-prob-bar buckshot-blank-bar ${probs.blank === 100 ? 'full' : ''}`} style={{ width: `${probs.blank}%` }}>
                         {probs.blank > 10 && `${probs.blank}%`}
                     </div>
                 </div>
-                <div className="buckshot-prob-labels">
-                    <span>Шанс Боевого: {probs.live}%</span>
-                    <span>Шанс Холостого: {probs.blank}%</span>
-                </div>
-
                 <div className="buckshot-track">
                     {shells.map((state, index) => {
                         const isFired = index < currentIndex
@@ -228,25 +190,23 @@ export default function BuckshotApp() {
                         )
                     })}
                 </div>
-
+                {isGameOver && <div>Ствол пуст!</div>}
                 <div className="buckshot-actions">
-                    <button
+                    {!isGameOver && <button
                         className="buckshot-action-btn shoot"
                         onClick={shoot}
-                        disabled={isCurrentShellUnknown || isGameOver}
+                        disabled={isCurrentShellUnknown}
                     >
                         <Target size={18} />
                         {isCurrentShellUnknown ? 'Выстрел (выберите патрон)' : 'Выстрел'}
-                    </button>
+                    </button>}
 
                     <button className="buckshot-action-btn reset" onClick={resetGame}>
                         <Settings2 size={18} />
                         Новый раунд
                     </button>
                 </div>
-
-                {isGameOver && <div className="buckshot-gameover">Ствол пуст!</div>}
-            </main>
+            </div>
         </div>
     )
 }

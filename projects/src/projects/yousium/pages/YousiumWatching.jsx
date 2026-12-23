@@ -1,4 +1,3 @@
-
 import {
     useCallback,
     useEffect,
@@ -148,6 +147,7 @@ function WatchingCard({
 
                 <div className="yousium-watching-video-thumb">
                     <img
+                        className="yousium-watching-video-thumb-img"
                         src={channel.nextVideoThumbnailUrl || '/icons/yousium-icon.png'}
                         alt=""
                         loading="lazy"
@@ -155,7 +155,9 @@ function WatchingCard({
                 </div>
 
                 <div className="yousium-watching-info">
-                    <h3>{channel.title}</h3>
+                    <h3 className="yousium-watching-info-title">
+                        {channel.title}
+                    </h3>
 
                     <p className="yousium-watching-next-title">
                         {channel.nextVideoTitle}
@@ -164,7 +166,7 @@ function WatchingCard({
                     <div className="yousium-watching-next">
                         <CalendarDays size={15} />
 
-                        <span>
+                        <span className="yousium-watching-next-date">
                             {formatDate(channel.nextVideoDate)}
                         </span>
                     </div>
@@ -179,7 +181,7 @@ function WatchingCard({
                             />
                         </div>
 
-                        <span>
+                        <span className="yousium-watching-progress-label">
                             {watched} / {total}
                         </span>
                     </div>
@@ -195,7 +197,7 @@ function WatchingCard({
                     title="Отметить следующий ролик просмотренным"
                 >
                     <CheckCircle2 size={17} />
-                    Отметить
+                    <div className='yousium-watching-mark-txt'>Отметить</div>
                 </button>
             </div>
         </article>
@@ -275,9 +277,6 @@ export default function YousiumWatching({
                 return
             }
 
-            // Дополнительная проверка:
-            // канал показывается только при наличии
-            // непросмотренных роликов и следующего ролика.
             const eligibleChannels = (
                 data.channels || []
             ).filter((channel) =>
@@ -310,12 +309,10 @@ export default function YousiumWatching({
         }
     }, [token, page, sortBy])
 
-    // Первичная загрузка, смена страницы и сортировки.
     useEffect(() => {
         fetchChannels()
     }, [fetchChannels])
 
-    // Обновление при возвращении со страницы канала.
     useEffect(() => {
         const wasChannel =
             previousPath.current.includes('/channel/')
@@ -338,7 +335,6 @@ export default function YousiumWatching({
         page,
     ])
 
-    // Обновление после подписки, отписки и изменения статуса.
     useEffect(() => {
         const refresh = () => {
             fetchChannels({
@@ -360,7 +356,6 @@ export default function YousiumWatching({
         }
     }, [fetchChannels, page])
 
-    // Сохраняем прокрутку только пока страница видима.
     useEffect(() => {
         if (hidden) return undefined
 
@@ -384,7 +379,6 @@ export default function YousiumWatching({
         }
     }, [hidden])
 
-    // Восстановление позиции прокрутки.
     useLayoutEffect(() => {
         if (
             hidden ||
@@ -398,7 +392,6 @@ export default function YousiumWatching({
             cancelAnimationFrame(restoreFrame.current)
         }
 
-        // Если список пуст, всегда начинаем сверху.
         if (channels.length === 0) {
             sessionStorage.setItem(
                 STORAGE.SCROLL,
@@ -515,16 +508,13 @@ export default function YousiumWatching({
                 )
             }
 
-            // Показываем название именно того ролика, который отметили.
             showSuccess(`Отмечен ролик: ${channel.nextVideoTitle}`)
 
-            // Обновляем список и прогресс.
             await fetchChannels({
                 silent: true,
                 requestedPage: page,
             })
 
-            // Сообщаем другим страницам об изменении данных.
             window.dispatchEvent(
                 new CustomEvent('yousium:channels-updated')
             )
@@ -533,26 +523,21 @@ export default function YousiumWatching({
             showError(err.message || 'Не удалось отметить ролик')
         }
     }
-    
+
     return (
         <div className="yousium-watching-page">
             <div className="yousium-watching-header">
-                <div>
-                    <p className="yousium-eyebrow">
-                        YOUSIUM
-                    </p>
-
-                    <h1>Смотрю сейчас</h1>
-
-                    <p className="yousium-watching-subtitle">
-                        Каналы, за которыми ты следишь
-                    </p>
+                <div className="yousium-watching-header-info">
+                    <h1 className="yousium-watching-title">
+                        Смотрю сейчас
+                    </h1>
                 </div>
 
                 <div className="yousium-watching-sort">
                     <ArrowDownUp size={18} />
 
                     <select
+                        className="yousium-watching-sort-select"
                         value={sortBy}
                         onChange={(event) =>
                             handleSortChange(event.target.value)
@@ -563,6 +548,7 @@ export default function YousiumWatching({
                             <option
                                 key={option.value}
                                 value={option.value}
+                                className="yousium-watching-sort-option"
                             >
                                 {option.label}
                             </option>
@@ -572,31 +558,33 @@ export default function YousiumWatching({
             </div>
 
             <div className="yousium-watching-count">
-                <span>
-                    Каналов: <strong>{total}</strong>
+                <span className="yousium-watching-count-text">
+                    Каналов: <strong className="yousium-watching-count-strong">{total}</strong>
                 </span>
             </div>
 
             {error && (
-                <div className="yousium-error-banner">
+                <div className="yousium-watching-error-banner">
                     {error}
                 </div>
             )}
 
             {loading && channels.length === 0 ? (
-                <div className="yousium-empty-state">
-                    <div className="yousium-spinner" />
+                <div className="yousium-watching-empty-state">
+                    <div className="yousium-watching-spinner" />
                     Загружаем каналы…
                 </div>
             ) : channels.length === 0 ? (
-                <div className="yousium-empty-panel">
-                    <div className="yousium-empty-icon">
+                <div className="yousium-watching-empty-panel">
+                    <div className="yousium-watching-empty-icon">
                         <Play size={30} fill="currentColor" />
                     </div>
 
-                    <h3>Пока нет каналов</h3>
+                    <h3 className="yousium-watching-empty-title">
+                        Пока нет каналов
+                    </h3>
 
-                    <p>
+                    <p className="yousium-watching-empty-text">
                         Подпишись на канал и он появится здесь.
                     </p>
 
@@ -625,6 +613,7 @@ export default function YousiumWatching({
                         <div className="yousium-watching-pagination">
                             <button
                                 type="button"
+                                className="yousium-watching-pagination-button"
                                 onClick={() =>
                                     handlePageChange(
                                         Math.max(1, page - 1)
@@ -636,12 +625,13 @@ export default function YousiumWatching({
                                 Назад
                             </button>
 
-                            <span>
+                            <span className="yousium-watching-pagination-info">
                                 {page} из {totalPages}
                             </span>
 
                             <button
                                 type="button"
+                                className="yousium-watching-pagination-button"
                                 onClick={() =>
                                     handlePageChange(
                                         Math.min(

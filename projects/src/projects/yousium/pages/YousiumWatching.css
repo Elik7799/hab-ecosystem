@@ -1,0 +1,406 @@
+.yousium-watching-page {
+  --yousium-accent: #1688e8;
+
+  width: 100%;
+  max-width: 1800px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0 20px 80px 20px;
+  box-sizing: border-box;
+}
+
+.yousium-watching-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.yousium-watching-header-info {
+  min-width: 0;
+}
+
+.yousium-watching-title {
+  margin: 4px 0 6px;
+  font-size: 28px;
+}
+
+.yousium-watching-sort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 260px;
+  max-width: 440px;
+  padding: 11px 14px;
+  border: 1px solid var(--border, rgba(255, 255, 255, .12));
+  border-radius: 12px;
+  background: var(--card, rgba(255, 255, 255, .04));
+}
+
+.yousium-watching-sort-select {
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.yousium-watching-sort-option {
+  color: #222;
+}
+
+.yousium-watching-count {
+  margin-bottom: 16px;
+  color: var(--text-secondary, #999);
+  font-size: 15px;
+}
+
+.yousium-watching-count-text {
+  font-size: 15px;
+}
+
+.yousium-watching-count-strong {
+  color: inherit;
+}
+
+.yousium-watching-error-banner {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 2px solid rgba(230, 70, 70, 0.35);
+  border-radius: 10px;
+  color: #ff7777;
+  background: rgba(220, 40, 40, 0.08);
+  font-size: 15px;
+}
+
+.yousium-watching-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 36px 20px;
+  border: 2px dashed rgba(22, 136, 232, 0.32);
+  border-radius: 15px;
+  color: var(--dop);
+  text-align: center;
+  opacity: 0.85;
+  font-size: 15px;
+}
+
+.yousium-watching-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(22, 136, 232, 0.2);
+  border-top-color: var(--yousium-accent);
+  border-radius: 50%;
+  animation: yousium-watching-spin 0.75s linear infinite;
+}
+
+@keyframes yousium-watching-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.yousium-watching-empty-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 44px 20px;
+  border: 2px solid rgba(22, 136, 232, 0.32);
+  border-radius: 15px;
+  color: var(--dop);
+  text-align: center;
+  opacity: 1;
+  font-size: 15px;
+  background: var(--middle);
+}
+
+.yousium-watching-empty-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: #fff;
+  background: linear-gradient(140deg, #28a5ff, #0867bd);
+  box-shadow: 0 8px 24px rgba(22, 136, 232, 0.22);
+  width: 62px;
+  height: 62px;
+  margin-bottom: 5px;
+  border-radius: 19px;
+}
+
+.yousium-watching-empty-title {
+  font-size: 18px;
+}
+
+.yousium-watching-empty-text {
+  max-width: 470px;
+  color: var(--dop);
+  opacity: 0.68;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.yousium-watching-home-link {
+  display: inline-flex;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--accent, #3986ff);
+  color: white;
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.yousium-watching-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.yousium-watching-card {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border, rgba(255, 255, 255, .12));
+  border-radius: 15px;
+  background: var(--card, rgba(255, 255, 255, .04));
+  box-sizing: border-box;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 15px;
+}
+
+.yousium-watching-card-main {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  flex: 1 1 auto;
+
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  color: inherit;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.yousium-watching-avatar {
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.yousium-watching-video-thumb {
+  position: relative;
+  flex: 0 0 160px;
+  width: 160px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #101820;
+}
+
+.yousium-watching-video-thumb-img {
+  display: block;
+  width: 100%;
+  max-width: 160px;
+  object-fit: cover;
+}
+
+.yousium-watching-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.yousium-watching-info-title {
+  margin: 0 0 5px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.yousium-watching-next-title {
+  margin: 5px 0 9px;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.yousium-watching-next {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--text-secondary, #999);
+  margin-bottom: 11px;
+}
+
+.yousium-watching-next-date {
+  font-size: 15px;
+}
+
+.yousium-watching-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 460px;
+  color: var(--text-secondary, #999);
+  font-size: 14px;
+}
+
+.yousium-watching-progress-track {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(128, 128, 128, .2);
+}
+
+.yousium-watching-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent, #3986ff);
+}
+
+.yousium-watching-progress-label {
+  font-size: 14px;
+}
+
+.yousium-watching-card-action {
+  flex: 0 0 auto;
+  width: auto;
+  display: flex;
+  align-items: center;
+}
+
+.yousium-watching-mark-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  white-space: nowrap;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent, #3986ff);
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.yousium-watching-mark-button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.yousium-watching-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  margin-top: 28px;
+}
+
+.yousium-watching-pagination-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border: 1px solid var(--border, rgba(255, 255, 255, .14));
+  border-radius: 10px;
+  background: var(--card, rgba(255, 255, 255, .04));
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.yousium-watching-pagination-button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.yousium-watching-pagination-info {
+  font-size: 15px;
+}
+
+/* _____________________________________________________________________________________________________ */
+
+@media (max-width: 700px) {
+  .yousium-watching-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .yousium-watching-sort {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+  }
+
+  .yousium-watching-card-main {
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding: 13px;
+  }
+
+  .yousium-watching-avatar,
+  .yousium-watching-video-thumb {
+    display: none;
+  }
+
+  .yousium-watching-info {
+    flex: 1 1 calc(100% - 80px);
+  }
+
+  .yousium-watching-progress {
+    max-width: 100%;
+  }
+
+  .yousium-watching-pagination {
+    gap: 12px;
+  }
+
+  .yousium-watching-pagination-button {
+    padding: 9px 11px;
+  }
+
+  .yousium-watching-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .yousium-watching-card-action {
+    justify-content: flex-end;
+  }
+
+  .yousium-watching-card-action,
+  .yousium-watching-mark-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .yousium-watching-card-main {
+    flex-wrap: wrap;
+  }
+}

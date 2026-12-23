@@ -54,48 +54,49 @@ export default function ElysiumLogin() {
   }
 
   return (
-    <div className="login-body">
-      <form className="login-container" onSubmit={handleSubmit}>
-        <h1 className="login-title">Вход</h1>
+        <div className='elysium-login-main'>
+      <form className="elysium-login-form" onSubmit={handleSubmit} noValidate>
+        <div className='elysium-login-title-block'>
+          <p className="elysium-login-title">Вход в YouSium</p>
+          <p className="elysium-login-subtitle">Войдите, используя аккаунт HAB</p>
+        </div>
 
-        <div className="login-field">
-          <label htmlFor="email" className="login-txt">
-            Адрес электронной почты
-          </label>
+        <label className="elysium-login-row">
+          <span className="elysium-login-row-txt">Электронная почта</span>
           <input
-            id="email"
+            className="elysium-login-row-inp"
             name="email"
             type="email"
+            autoComplete="email"
             placeholder="ivan@example.com"
-            className="login-input"
             value={formData.email}
             onChange={handleChange}
+            required
           />
-        </div>
+        </label>
 
-        <div className="login-field">
-          <label htmlFor="password" className="login-txt">
-            Пароль
-          </label>
+        <label className="elysium-login-row">
+          <span className="elysium-login-row-txt">Пароль</span>
           <input
-            id="password"
+            className="elysium-login-row-inp"
             name="password"
             type="password"
-            placeholder="••••••••"
-            className="login-input"
+            autoComplete="current-password"
+            placeholder="Ваш пароль"
             value={formData.password}
             onChange={handleChange}
+            required
           />
-        </div>
+        </label>
 
-        {error && <p className="login-error">{error}</p>}
+        {error && <p className="elysium-login-error">{error}</p>}
 
-        <button type="submit" className="login-button" disabled={loading}>
-          {loading ? 'Вход...' : 'Войти'}
+        <button className="elysium-login-btn" type="submit" disabled={loading}>
+          {loading ? 'Входим…' : 'Войти'}
         </button>
 
-        <p className="login-link">
-          Нет аккаунта? <Link to="/elysium/register">Зарегистрироваться</Link>
+        <p className="elysium-login-switch">
+          Нет аккаунта? <Link to="/elysium/register" className='elysium-login-switch-link'>Зарегистрироваться</Link>
         </p>
       </form>
     </div>

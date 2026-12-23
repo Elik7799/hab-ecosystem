@@ -246,7 +246,7 @@ app.get('/api/users/:id/movies', authMiddleware, async (req, res) => {
       SELECT mv.tmdb_id AS "kinopoiskId", mv.tmdb_id AS "tmdbId", mv.type,
         mv.name_ru AS "nameRu", mv.name_original AS "nameOriginal", mv.year,
         mv.poster_url_preview AS "posterUrlPreview",
-        m.backdrop_url_preview AS "backdropUrlPreview",
+        mv.backdrop_url_preview AS "backdropUrlPreview",
         um_owner.status AS status, um_me.status AS my_status
       FROM user_movies um_owner
       LEFT JOIN movies mv

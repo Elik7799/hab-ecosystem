@@ -209,12 +209,26 @@ async function updateOldMovies(batchSize = 41) {
 
 async function checkAndUpdateOnStartup() {
   try {
+
+
+    //========================================================================
+
+    // Вариант 1: логика как сейчас (пропуск <1ч, динамический batch)
+    // const FORCE_ALWAYS_500 = false
+
+    // Вариант 2: всегда запускать, batch=500
+    const FORCE_ALWAYS_500 = true
+    //========================================================================
+
     const r = await pool.query('SELECT MAX(last_checked_at_all) AS lu FROM movies')
     const last = r.rows[0]?.lu
     const now = Date.now()
     let batch = 20
 
-    if (!last) {
+    if (FORCE_ALWAYS_500) {
+      console.log('🕒 Фон. обновление: режим "всегда", batch=500')
+      batch = 500
+    } else if (!last) {
       console.log('🕒 Фон. обновление: никогда не запускалось → batch=500')
       batch = 500
     } else {
@@ -226,7 +240,7 @@ async function checkAndUpdateOnStartup() {
       }
       if (dh >= 24) {
         batch = 500
-        console.log(`🕒 Прошло ≥ 24ч → batch=984`)
+        console.log(`🕒 Прошло ≥ 24ч → batch=500`)
       } else {
         batch = Math.min(500, Math.floor(dh * 20))
         console.log(`🕒 batch=${batch} (${dh.toFixed(2)}ч × 20)`)

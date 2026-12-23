@@ -96,88 +96,41 @@ export default function ElysiumRegister() {
   }
 
   return (
-    <div className="login-body">
-      <form className="login-container" onSubmit={handleSubmit}>
-        <h1 className="login-title">Регистрация</h1>
-
-        <div className="login-field">
-          <label htmlFor="name" className="login-txt">
-            Ник
-          </label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            placeholder="elik"
-            className="login-input"
-            value={formData.name}
-            onChange={handleChange}
-          />
-          {errors.name && <span className="login-error">{errors.name}</span>}
+        <div className='elysium-register-main'>
+      <form className="elysium-register-form" onSubmit={handleSubmit} noValidate>
+        <div className='elysium-register-title-block'>
+          <p className="elysium-register-title">Регистрация</p>
+          <p className="elysium-register-subtitle">Создайте общий аккаунт HAB</p>
         </div>
 
-        <div className="login-field">
-          <label htmlFor="email" className="login-txt">
-            Адрес электронной почты
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            placeholder="ivan@example.com"
-            className="login-input"
-            value={formData.email}
-            onChange={handleChange}
-          />
-          {errors.email && <span className="login-error">{errors.email}</span>}
-        </div>
+        <label className="elysium-register-row">
+          <span className="elysium-register-row-txt">Ник</span>
+          <input className="elysium-register-row-inp" name="name" type="text" autoComplete="username" placeholder="elik" value={formData.name} onChange={handleChange} required />{errors.name && <small className='elysium-register-error'>{errors.name}</small>}
+        </label>
+        <label className="elysium-register-row">
+          <span className="elysium-register-row-txt">Электронная почта</span>
+          <input className="elysium-register-row-inp" name="email" type="email" autoComplete="email" placeholder="ivan@example.com" value={formData.email} onChange={handleChange} required />{errors.email && <small className='elysium-register-error'>{errors.email}</small>}
+        </label>
+        <label className="elysium-register-row">
+          <span className="elysium-register-row-txt">Пароль</span>
+          <input className="elysium-register-row-inp" name="password" type="password" autoComplete="new-password" placeholder="Минимум 6 символов" value={formData.password} onChange={handleChange} required />{errors.password && <small className='elysium-register-error'>{errors.password}</small>}
+        </label>
+        <label className="elysium-register-row">
+          <span className="elysium-register-row-txt">Повторите пароль</span>
+          <input className="elysium-register-row-inp" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Повторите пароль" value={formData.confirmPassword} onChange={handleChange} required />{errors.confirmPassword && <small className='elysium-register-error'>{errors.confirmPassword}</small>}
+        </label>
 
-        <div className="login-field">
-          <label htmlFor="password" className="login-txt">
-            Пароль
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            placeholder="••••••••"
-            className="login-input"
-            value={formData.password}
-            onChange={handleChange}
-          />
-          {errors.password && (
-            <span className="login-error">{errors.password}</span>
-          )}
-        </div>
+        {serverError && <p className="elysium-register-error">{serverError}</p>}
 
-        <div className="login-field">
-          <label htmlFor="confirmPassword" className="login-txt">
-            Повторите пароль
-          </label>
-          <input
-            id="confirmPassword"
-            name="confirmPassword"
-            type="password"
-            placeholder="••••••••"
-            className="login-input"
-            value={formData.confirmPassword}
-            onChange={handleChange}
-          />
-          {errors.confirmPassword && (
-            <span className="login-error">{errors.confirmPassword}</span>
-          )}
-        </div>
-
-        {serverError && <p className="login-error">{serverError}</p>}
-
-        <button type="submit" className="login-button" disabled={loading}>
-          {loading ? 'Регистрация...' : 'Зарегистрироваться'}
+        <button className="elysium-register-btn" type="submit" disabled={loading}>
+          {loading ? 'Создаём аккаунт…' : 'Зарегистрироваться'}
         </button>
 
-        <p className="login-link">
-          Уже есть аккаунт? <Link to="/elysium/login">Войти</Link>
+        <p className="elysium-register-switch">
+          Уже есть аккаунт? <Link to="/elysium/login" className='elysium-register-switch-link'>Войти</Link>
         </p>
       </form>
     </div>
+
   )
 }

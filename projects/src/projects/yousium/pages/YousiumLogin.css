@@ -1,0 +1,126 @@
+.yousium-login-main {
+    padding: 0 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.yousium-login-form {
+    background-color: var(--middle);
+    padding: 30px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    flex-direction: column;
+    max-width: 400px;
+    gap: 30px;
+    width: 100%;
+}
+
+.yousium-login-title-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+}
+
+.yousium-login-title {
+    color: var(--dop);
+    letter-spacing: 0;
+    font-size: 32px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.yousium-login-subtitle {
+  text-align: center;
+  font-size: 14px;
+  color: #888;
+}
+
+.yousium-login-row {
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+}
+
+.yousium-login-row-txt {
+    font-size: 16px;
+    color: var(--dop);
+}
+
+.yousium-login-row-inp {
+    padding: 8px;
+    border-radius: 16px;
+    width: 100%;
+    border: 1px solid var(--dop);
+    color: var(--leader);
+
+}
+
+.yousium-login-row-inp:focus {
+    background-color: var(--middle);
+    color: var(--dop);
+}
+
+.yousium-login-error {
+    color: #ff7777;
+    font-size: 15px;
+}
+
+.yousium-login-btn {
+    width: 100%;
+    padding: 10px;
+    font-size: 18px;
+    border-radius: 12px;
+    background-color: var(--yousium);
+    color: white;
+    margin-top: 20px;
+}
+
+.yousium-login-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.yousium-login-switch {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--dop);
+    width: 100%;
+}
+
+.yousium-login-switch-link {
+    color: var(--yousium);
+}
+
+/* __________________________________________________________________________________________ */
+
+@media (max-width: 400px) {
+    .yousium-login-title {
+        font-size: 24px;
+    }
+
+    .yousium-login-subtitle {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 335px) {
+    .yousium-login-title {
+        font-size: 20px;
+    }
+
+    .yousium-login-subtitle {
+        font-size: 10px;
+    }
+}

@@ -1,20 +1,45 @@
 import { useState, useRef, useEffect } from 'react'
-import { RotateCcw, Users, Sun, Moon } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import './cluedo.css'
-import { useTheme } from '../../context/ThemeContext'
+import { RotateCcw, Users } from 'lucide-react'
+import './CluedoApp.css'
+import './CluedoAppMobile.css'
 
-const SUSPECTS = ['Грин', 'Мастард', 'Оркид', 'Пикок', 'Плам', 'Скарлет']
-const WEAPONS = ['Подсвечник', 'Кинжал', 'Труба', 'Револьвер', 'Статуя', 'Яд']
-const ROOMS = [
-  'Бальный зал', 'Бильярдная', 'Зимний сад', 'Столовая', 'Холл',
-  'Кухня', 'Библиотека', 'Гостинная', 'Кабинет',
+const SUSPECTS = [
+  'Грин',
+  'Мастард',
+  'Оркид',
+  'Пикок',
+  'Плам',
+  'Скарлет'
 ]
 
-const STATUSES = ['', '✓', '✕', '•', '?', '??', '???', '1', '2', '3', '4', '5', '6', '7', '8', '9']
+const WEAPONS = ['Подсвечник',
+  'Кинжал',
+  'Труба',
+  'Револьвер',
+  'Статуя',
+  'Яд'
+]
+
+const ROOMS = [
+  'Бальный зал',
+  'Бильярдная',
+  'Зимний сад',
+  'Столовая',
+  'Холл',
+  'Кухня',
+  'Библиотека',
+  'Гостинная',
+  'Кабинет',
+]
+
+const STATUSES = [
+  '',
+  '✓', '✕', '•',
+  '?', '??', '???',
+  '1', '2', '3', '4', '5', '6', '7', '8', '9'
+]
 
 export default function CluedoApp() {
-  const { theme, toggleTheme } = useTheme()
   const [playersCount, setPlayersCount] = useState(2)
 
   const [otherPlayers, setOtherPlayers] = useState(Array(1).fill(''))
@@ -31,8 +56,18 @@ export default function CluedoApp() {
         setPopup(null)
       }
     }
+
+    const handleScroll = () => setPopup(null)
+
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('scroll', handleScroll, { capture: true, passive: true })
+    document.addEventListener('touchmove', handleScroll, { passive: true })
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('scroll', handleScroll, { capture: true })
+      document.removeEventListener('touchmove', handleScroll)
+    }
   }, [])
 
   const handlePlayersCountChange = (count) => {
@@ -77,7 +112,26 @@ export default function CluedoApp() {
 
   const handleSelectValue = (value) => {
     if (!popup) return
-    setCells((prev) => ({ ...prev, [popup.key]: value }))
+    const current = cells[popup.key] || ''
+    const isDigit = /^\d$/.test(value)
+
+    let next
+
+    if (isDigit) {
+      if (/^\d+$/.test(current)) {
+        if (current.includes(value)) {
+          next = current.replace(value, '')
+        } else {
+          next = current + value
+        }
+      } else {
+        next = value
+      }
+    } else {
+      next = value
+    }
+
+    setCells((prev) => ({ ...prev, [popup.key]: next }))
     setPopup(null)
   }
 
@@ -108,8 +162,22 @@ export default function CluedoApp() {
     else if (value === '?') cls += ' cluedo-cell-Q1'
     else if (value === '??') cls += ' cluedo-cell-Q2'
     else if (value === '???') cls += ' cluedo-cell-Q3'
-    else if (/^[1-9]$/.test(value)) cls += ` cluedo-cell-num-${value}`
+    else if (/^\d+$/.test(value)) {
+      const lastDigit = value[value.length - 1]
+      cls += ` cluedo-cell-num-${lastDigit}`
+      if (value.length > 1) {
+        cls += ` cluedo-cell-len-${Math.min(value.length, 5)}`
+      }
+    }
     return cls
+  }
+
+  const isStatusActive = (status) => {
+    if (popup.currentValue === status) return true
+    if (/^\d$/.test(status) && /^\d+$/.test(popup.currentValue || '')) {
+      return popup.currentValue.includes(status)
+    }
+    return false
   }
 
   const renderBlock = (title, blockId, rows) => (
@@ -120,14 +188,14 @@ export default function CluedoApp() {
         style={{ '--players': playersCount }}
       >
         <div className="cluedo-header-row">
-          <div className="cluedo-cell cluedo-cell-header cluedo-cell-first">Игрок</div>
+          <div className="cluedo-cell cluedo-cell-first">Игрок</div>
 
-          <div className="cluedo-cell cluedo-cell-header cluedo-cell-player">
+          <div className="cluedo-cell">
             <span className="cluedo-player-static">Я</span>
           </div>
 
           {otherPlayers.map((name, i) => (
-            <div key={i} className="cluedo-cell cluedo-cell-header cluedo-cell-player">
+            <div key={i} className="cluedo-cell">
               <input
                 type="text"
                 className="cluedo-name-input"
@@ -157,7 +225,6 @@ export default function CluedoApp() {
                 {row}
               </button>
 
-              {/* Ячейка "Я" */}
               <button
                 type="button"
                 className={getCellClass(cells[`${blockId}-${row}-0`] || '')}
@@ -166,7 +233,6 @@ export default function CluedoApp() {
                 {cells[`${blockId}-${row}-0`] || ''}
               </button>
 
-              {/* Ячейки других игроков */}
               {otherPlayers.map((_, i) => {
                 const idx = i + 1
                 const cellKey = `${blockId}-${row}-${idx}`
@@ -190,48 +256,27 @@ export default function CluedoApp() {
   )
 
   return (
-    <div className='cluedo-app'>
-      <div className="cluedo-panel">
-        <div className="cluedo-panel-actions">
-          <Link to="/">
-            <div className="hab-logo">H</div>
-          </Link>
-          <button
-            type="button"
-            className="theme-toggle"
-            onClick={toggleTheme}
-            title="Сменить тему"
-          >
-            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
+    <div className="global-app">
 
-          <button type="button" className="cluedo-newgame" onClick={handleNewGame}>
-            <RotateCcw size={18} />
-            <span>Новая игра</span>
-          </button>
-        </div>
-        <div className="cluedo-panel-block">
-          <div className="cluedo-panel-label">
-            <Users size={18} />
-            <span>Игроки: {playersCount}</span>
-          </div>
-          <input
-            type="range"
-            min="2"
-            max="6"
-            value={playersCount}
-            onChange={(e) => handlePlayersCountChange(Number(e.target.value))}
-            className="cluedo-slider"
-          />
-        </div>
-      </div>
-
-      <div className="cluedo-body">
+      <div className='cluedo-main'>
         {renderBlock('Кто?', 'who', SUSPECTS)}
         {renderBlock('Чем?', 'weapon', WEAPONS)}
         {renderBlock('Где?', 'room', ROOMS)}
       </div>
 
+      <div className='cluedo-footer'>
+        <button type="button" className="cluedo-newgame" onClick={handleNewGame}>
+          <RotateCcw size={18} />
+          <span>Новая игра</span>
+        </button>
+        <div className="cluedo-panel-block">
+          <div className="cluedo-panel-label">
+            <Users size={18} />
+            <span>{playersCount}</span>
+          </div>
+          <input type="range" min="2" max="6" value={playersCount} onChange={(e) => handlePlayersCountChange(Number(e.target.value))} className="cluedo-slider"/>
+        </div>
+      </div>
       {popup && (
         <div
           className="cluedo-popup"
@@ -245,7 +290,7 @@ export default function CluedoApp() {
             <button
               key={status || 'empty'}
               type="button"
-              className={`cluedo-popup-item ${popup.currentValue === status ? 'active' : ''
+              className={`cluedo-popup-item ${isStatusActive(status) ? 'active' : ''
                 } ${status === '✓' ? 'popup-yes' : ''
                 } ${status === '✕' ? 'popup-no' : ''
                 } ${status === '•' ? 'popup-dot' : ''
@@ -261,6 +306,7 @@ export default function CluedoApp() {
           ))}
         </div>
       )}
+
     </div>
   )
 }

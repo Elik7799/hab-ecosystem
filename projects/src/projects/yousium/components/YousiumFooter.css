@@ -1,0 +1,76 @@
+.yousium-footer-label {
+    font-size: 18px;
+    color: var(--yousium);
+}
+
+.yousium-footer-menu {
+    position: absolute;
+    right: 10px;
+    bottom: 70px;
+    min-width: 190px;
+    padding: 7px;
+    border: 2px solid var(--yousium);
+    border-radius: 13px;
+    background: var(--middle);
+}
+
+.yousium-footer-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.yousium-footer-user {
+    padding: 10px 11px;
+    color: var(--dop);
+    font-size: 16px;
+    font-weight: 750;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.yousium-footer-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 9px;
+    padding: 10px 11px;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--dop);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.yousium-footer-button {
+    color: var(--yousium);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 5px 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.yousium-footer-button.active {
+    border-bottom: 2px solid var(--yousium);
+}
+
+/* _____________________________________________________________________________________ */
+
+@media (max-width: 530px) {
+    .yousium-footer-label {
+        display: none;
+    }
+
+    .yousium-footer-button {
+        width: 100px;
+    }
+
+    .yousium-footer-icon {
+        width: 25px;
+        height: 25px;
+    }
+}

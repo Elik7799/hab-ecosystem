@@ -1,0 +1,201 @@
+.my-series-body {
+  padding: 80px 10px 80px;
+  flex: 1;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.my-series-header-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.my-series-title {
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--dop);
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.my-series-subtitle {
+  text-align: center;
+  color: #888;
+  font-size: 16px;
+  margin-bottom: 25px;
+}
+
+.my-series-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--middle);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--dop);
+  color: var(--dop);
+}
+
+.my-series-sort-select {
+  background: transparent;
+  border: none;
+  color: var(--dop);
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.my-series-sort-select option {
+  background: var(--middle);
+  color: var(--dop);
+}
+
+.my-series-empty {
+  text-align: center;
+  padding: 40px;
+  color: #888;
+  font-size: 16px;
+  background: var(--middle);
+  border-radius: 12px;
+}
+
+.my-series-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.my-series-card {
+  display: flex;
+  gap: 1px;
+  background: var(--middle);
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid var(--dop);
+  align-items: stretch;
+  box-shadow: 0 2px 8px var(--dop);
+  min-height: 110px;
+}
+
+.my-series-card-dropped {
+  opacity: 0.85;
+}
+
+.my-series-card.status-dropped {
+  background-color: var(--dropped);
+}
+
+.elysium-card-image-link {
+  display: block;
+  width: 130px;
+  height: 80px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--leader);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.my-series-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  margin-left: 10px;
+}
+
+.my-series-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--dop);
+  text-decoration: none;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.my-series-original {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.my-series-meta-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 14px;
+  color: var(--dop);
+  font-weight: 500;
+}
+
+.my-series-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--elysium);
+  font-weight: 600;
+}
+
+.my-series-start-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(199, 0, 0, 0.1);
+  border: 2px solid var(--elysium);
+  color: var(--elysium);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.my-series-start-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.my-series-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 20px 0 30px;
+  padding: 12px;
+}
+
+.my-series-page-btn {
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--elysium);
+  background: var(--middle);
+  border: 2px solid var(--elysium);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.my-series-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.my-series-page-info {
+  font-size: 14px;
+  color: var(--dop);
+  font-weight: 500;
+}

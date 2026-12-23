@@ -5,7 +5,7 @@ export default function YousiumProtectedRoute({ children }) {
   const { user, loading } = useAuth()
 
   if (loading) {
-    return <div className="yousium-state">Загрузка...</div>
+    return <div className="yousium-protectedRoute-loading">Загрузка...</div>
   }
 
   if (!user) {

@@ -65,53 +65,48 @@ export default function YousiumRegister() {
     } catch (err) {
       const message = err.message || 'Не удалось подключиться к серверу'
       setServerError(message)
-      showError(message)
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <section className="yousium-auth-page">
-      <form className="yousium-auth-card yousium-register-card" onSubmit={handleSubmit}>
-        <div className="yousium-auth-mark">Y</div>
-        <h1>Регистрация</h1>
-        <p className="yousium-auth-subtitle">Создайте общий аккаунт HAB</p>
+    <div className='yousium-register-main'>
+      <form className="yousium-register-form" onSubmit={handleSubmit} noValidate>
+        <div className='yousium-register-title-block'>
+          <p className="yousium-register-title">Регистрация</p>
+          <p className="yousium-register-subtitle">Создайте общий аккаунт HAB</p>
+        </div>
 
-        <label className="yousium-field">
-          <span>Ник</span>
-          <input name="name" type="text" autoComplete="username" placeholder="elik" value={form.name} onChange={handleChange} required />
-          {errors.name && <small>{errors.name}</small>}
+        <label className="yousium-register-row">
+          <span className="yousium-register-row-txt">Ник</span>
+          <input className="yousium-register-row-inp" name="name" type="text" autoComplete="username" placeholder="elik" value={form.name} onChange={handleChange} required />{errors.name && <small className='yousium-register-error'>{errors.name}</small>}
+        </label>
+        <label className="yousium-register-row">
+          <span className="yousium-register-row-txt">Электронная почта</span>
+          <input className="yousium-register-row-inp" name="email" type="email" autoComplete="email" placeholder="ivan@example.com" value={form.email} onChange={handleChange} required />{errors.email && <small className="yousium-register-error">{errors.email}</small>}
+        </label>
+        <label className="yousium-register-row">
+          <span className="yousium-register-row-txt">Пароль</span>
+          <input className="yousium-register-row-inp" name="password" type="password" autoComplete="new-password" placeholder="Минимум 6 символов" value={form.password} onChange={handleChange} required />{errors.password && <small className="yousium-register-error">{errors.password}</small>}
+        </label>
+        <label className="yousium-register-row">
+          <span className="yousium-register-row-txt">Повторите пароль</span>
+          <input className="yousium-register-row-inp" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Повторите пароль" value={form.confirmPassword} onChange={handleChange} required />{errors.confirmPassword && <small className="yousium-register-error">{errors.confirmPassword}</small>}
         </label>
 
-        <label className="yousium-field">
-          <span>Электронная почта</span>
-          <input name="email" type="email" autoComplete="email" placeholder="ivan@example.com" value={form.email} onChange={handleChange} required />
-          {errors.email && <small>{errors.email}</small>}
-        </label>
 
-        <label className="yousium-field">
-          <span>Пароль</span>
-          <input name="password" type="password" autoComplete="new-password" placeholder="Минимум 6 символов" value={form.password} onChange={handleChange} required />
-          {errors.password && <small>{errors.password}</small>}
-        </label>
 
-        <label className="yousium-field">
-          <span>Повторите пароль</span>
-          <input name="confirmPassword" type="password" autoComplete="new-password" placeholder="Повторите пароль" value={form.confirmPassword} onChange={handleChange} required />
-          {errors.confirmPassword && <small>{errors.confirmPassword}</small>}
-        </label>
+        {serverError && <p className="yousium-register-error">{serverError}</p>}
 
-        {serverError && <p className="yousium-form-error">{serverError}</p>}
-
-        <button className="yousium-primary-button" type="submit" disabled={submitting}>
+        <button className="yousium-register-btn" type="submit" disabled={submitting}>
           {submitting ? 'Создаём аккаунт…' : 'Зарегистрироваться'}
         </button>
 
-        <p className="yousium-auth-switch">
-          Уже есть аккаунт? <Link to="/yousium/login">Войти</Link>
+        <p className="yousium-register-switch">
+          Уже есть аккаунт? <Link to="/yousium/login" className='yousium-register-switch-link'>Войти</Link>
         </p>
       </form>
-    </section>
+    </div>
   )
 }

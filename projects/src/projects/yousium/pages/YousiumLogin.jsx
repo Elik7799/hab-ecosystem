@@ -39,22 +39,23 @@ export default function YousiumLogin() {
     } catch (err) {
       const message = err.message || 'Не удалось подключиться к серверу'
       setError(message)
-      showError(message)
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <section className="yousium-auth-page">
-      <form className="yousium-auth-card" onSubmit={handleSubmit}>
-        <div className="yousium-auth-mark">Y</div>
-        <h1>Вход в YouSium</h1>
-        <p className="yousium-auth-subtitle">Войдите, используя аккаунт HAB</p>
+    <div className='yousium-login-main'>
+      <form className="yousium-login-form" onSubmit={handleSubmit} noValidate>
+        <div className='yousium-login-title-block'>
+          <p className="yousium-login-title">Вход в YouSium</p>
+          <p className="yousium-login-subtitle">Войдите, используя аккаунт HAB</p>
+        </div>
 
-        <label className="yousium-field">
-          <span>Электронная почта</span>
+        <label className="yousium-login-row">
+          <span className="yousium-login-row-txt">Электронная почта</span>
           <input
+            className="yousium-login-row-inp"
             name="email"
             type="email"
             autoComplete="email"
@@ -65,9 +66,10 @@ export default function YousiumLogin() {
           />
         </label>
 
-        <label className="yousium-field">
-          <span>Пароль</span>
+        <label className="yousium-login-row">
+          <span className="yousium-login-row-txt">Пароль</span>
           <input
+            className="yousium-login-row-inp"
             name="password"
             type="password"
             autoComplete="current-password"
@@ -78,16 +80,16 @@ export default function YousiumLogin() {
           />
         </label>
 
-        {error && <p className="yousium-form-error">{error}</p>}
+        {error && <p className="yousium-login-error">{error}</p>}
 
-        <button className="yousium-primary-button" type="submit" disabled={submitting}>
+        <button className="yousium-login-btn" type="submit" disabled={submitting}>
           {submitting ? 'Входим…' : 'Войти'}
         </button>
 
-        <p className="yousium-auth-switch">
-          Нет аккаунта? <Link to="/yousium/register">Зарегистрироваться</Link>
+        <p className="yousium-login-switch">
+          Нет аккаунта? <Link to="/yousium/register" className='yousium-login-switch-link'>Зарегистрироваться</Link>
         </p>
       </form>
-    </section>
+    </div>
   )
 }

@@ -1,0 +1,65 @@
+@media (max-width: 768px) {
+    .cluedo-player-static {
+        font-size: 16px;
+        padding: 2px;
+    }
+
+    .cluedo-slider {
+        width: 220px;
+    }
+
+    .cluedo-panel {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .cluedo-panel-block {
+        justify-content: space-between;
+    }
+
+    .cluedo-slider {
+        width: 100%;
+    }
+
+    .cluedo-header-row,
+    .cluedo-row {
+        grid-template-columns: minmax(70px, 1fr) repeat(auto-fit, minmax(30px, 1fr));
+    }
+
+    .cluedo-cell {
+        font-size: 16px;
+        padding: 6px 2px;
+        min-height: 38px;
+    }
+
+    .cluedo-cell-first {
+        padding-left: 4px;
+        padding-right: 4px;
+        font-size: 11px;
+        line-height: 1.1;
+    }
+
+    .cluedo-cell-value {
+        font-size: 16px;
+    }
+
+    .cluedo-name-input {
+        font-size: 16px;
+        padding: 2px;
+    }
+}
+
+@media (max-width: 480px) {
+    .cluedo-newgame {
+        padding: 10px 5px;
+    }
+
+    .cluedo-slider {
+        width: 100px;
+    }
+}
+
+/* @media (max-width: 768px) {
+
+} */

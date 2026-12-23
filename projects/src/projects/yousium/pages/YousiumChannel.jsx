@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -423,8 +422,8 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
   if (loading) {
     return (
       <div className="yousium-channel-page">
-        <div className="yousium-empty-state">
-          <div className="yousium-spinner" />
+        <div className="yousium-channel-empty-state">
+          <div className="yousium-channel-spinner" />
           Загружаем канал…
         </div>
       </div>
@@ -435,12 +434,12 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
     return (
       <div className="yousium-channel-page">
         <Link
-          className="yousium-back-link"
+          className="yousium-channel-back-link"
           to={location.state?.from || '/yousium'}
         >
           <ArrowLeft size={17} /> Назад
         </Link>
-        <div className="yousium-error-banner">{error}</div>
+        <div className="yousium-channel-error-banner">{error}</div>
       </div>
     )
   }
@@ -455,7 +454,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
     <div className="yousium-channel-page">
       <button
         type="button"
-        className="yousium-back-link"
+        className="yousium-channel-back-link"
         onClick={() => navigate(location.state?.from || '/yousium')}
       >
         <ArrowLeft size={17} /> Назад
@@ -476,21 +475,21 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
         />
 
         <div className="yousium-channel-hero-info">
-          <p className="yousium-eyebrow">YOUTUBE CHANNEL</p>
-          <h1>{channel.title}</h1>
+          <p className="yousium-channel-eyebrow">YOUTUBE CHANNEL</p>
+          <h1 className="yousium-channel-hero-title">{channel.title}</h1>
 
           {channel.customUrl && (
             <p className="yousium-channel-handle">{channel.customUrl}</p>
           )}
 
           <div className="yousium-channel-metrics">
-            <span>
+            <span className="yousium-channel-metric">
               <Users size={15} /> {compact(channel.subscriberCount)} подписчиков
             </span>
-            <span>
+            <span className="yousium-channel-metric">
               <Play size={15} /> {compact(channel.videoCount)} видео
             </span>
-            <span>
+            <span className="yousium-channel-metric">
               <Eye size={15} /> {compact(channel.viewCount)} просмотров
             </span>
           </div>
@@ -513,7 +512,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
             {!status ? (
               <button
                 type="button"
-                className="yousium-primary-button yousium-action-button"
+                className="yousium-channel-primary-button yousium-channel-action-button"
                 onClick={subscribe}
                 disabled={busy}
               >
@@ -524,7 +523,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                 {status === 'watching' ? (
                   <button
                     type="button"
-                    className={`yousium-secondary-button ${markedCount === 0 ? 'is-muted-action' : ''
+                    className={`yousium-channel-secondary-button ${markedCount === 0 ? 'yousium-channel-muted-action' : ''
                       }`}
                     onClick={() => changeStatus('stopped')}
                     disabled={busy}
@@ -535,7 +534,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                 ) : (
                   <button
                     type="button"
-                    className="yousium-primary-button"
+                    className="yousium-channel-primary-button"
                     onClick={() => changeStatus('watching')}
                     disabled={busy}
                   >
@@ -545,7 +544,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
                 <button
                   type="button"
-                  className={`yousium-secondary-button ${markedCount > 0 ? 'is-muted-action' : ''
+                  className={`yousium-channel-secondary-button ${markedCount > 0 ? 'yousium-channel-muted-action' : ''
                     }`}
                   onClick={unsubscribe}
                   disabled={busy}
@@ -557,7 +556,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
             <button
               type="button"
-              className={`yousium-secondary-button ${allVideosMarked ? 'is-muted-action' : ''
+              className={`yousium-channel-secondary-button ${allVideosMarked ? 'yousium-channel-muted-action' : ''
                 }`}
               onClick={markAllChannel}
               disabled={busy}
@@ -568,16 +567,16 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
             {markedCount > 0 && (
               <button
                 type="button"
-                className="yousium-secondary-button"
+                className="yousium-channel-secondary-button"
                 onClick={unmarkAllChannel}
                 disabled={busy}
               >
-                <Trash2 size={16} /> Снять все отметки
+                <Trash2 size={16} /> Снять все
               </button>
             )}
 
             <a
-              className="yousium-youtube-button"
+              className="yousium-channel-youtube-button"
               href={`https://www.youtube.com/channel/${encodeURIComponent(channel.channelId)}`}
               target="_blank"
               rel="noreferrer"
@@ -597,18 +596,18 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
       {channel.description && (
         <section className="yousium-channel-description-panel">
-          <h2>О канале</h2>
-          <p>{channel.description}</p>
+          <h2 className="yousium-channel-description-title">О канале</h2>
+          <p className="yousium-channel-description-text">{channel.description}</p>
         </section>
       )}
 
-      <section className="yousium-videos-section">
-        <div className="yousium-section-heading">
-          <h2>Видео канала</h2>
+      <section className="yousium-channel-videos-section">
+        <div className="yousium-channel-section-heading">
+          <h2 className="yousium-channel-section-title">Видео канала</h2>
         </div>
 
         {months.length ? (
-          <div className="yousium-month-list">
+          <div className="yousium-channel-month-list">
             {visibleMonths.map(([month, items]) => {
               const monthMarkedCount = items.filter((video) =>
                 markedIds.has(video.videoId)
@@ -618,18 +617,18 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                 items.length > 0 && monthMarkedCount === items.length
 
               return (
-                <div className="yousium-month-item" key={month}>
-                  <details className="yousium-month-group">
-                    <summary>
-                      <span className="yousium-month-title">
-                        <CalendarDays size={18} />
+                <div className="yousium-channel-month-item" key={month}>
+                  <details className="yousium-channel-month-group">
+                    <summary className="yousium-channel-month-summary">
+                      <span className="yousium-channel-month-title">
+                        <CalendarDays size={18} className="yousium-channel-month-icon" />
                         {month}
                       </span>
 
-                      <div>
+                      <div className="yousium-channel-month-summary-actions">
                         <button
                           type="button"
-                          className={`yousium-month-mark ${allMonthMarked ? 'is-complete' : ''
+                          className={`yousium-channel-month-mark ${allMonthMarked ? 'yousium-channel-month-mark-complete' : ''
                             }`}
                           onClick={(event) => {
                             event.preventDefault()
@@ -646,51 +645,54 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                             ? 'Снять'
                             : 'Отметить'}
                         </button>
-                        <span className="yousium-month-count">
+                        <span className="yousium-channel-month-count">
                           {monthMarkedCount}/{items.length}
                         </span>
                         <ChevronDown
-                          className="yousium-month-chevron"
+                          className="yousium-channel-month-chevron"
                           size={18}
                         />
                       </div>
                     </summary>
 
-                    <div className="yousium-video-list">
+                    <div className="yousium-channel-video-list">
                       {items.map((video) => (
                         <article
-                          className={`yousium-video-row${markedIds.has(video.videoId) ? ' is-marked' : ''
+                          className={`yousium-channel-video-row${markedIds.has(video.videoId) ? ' yousium-channel-video-marked' : ''
                             }`}
                           key={video.videoId}
                         >
                           <a
-                            className="yousium-video-thumb-wrap"
+                            className="yousium-channel-video-thumb-wrap"
                             href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId)}`}
                             target="_blank"
                             rel="noreferrer"
                           >
                             <img
+                              className="yousium-channel-video-thumb-img"
                               src={video.thumbnailUrl || '/icons/yousium-icon.png'}
                               alt=""
                               loading="lazy"
                             />
 
                             {video.durationSeconds > 0 && (
-                              <span>{durationLabel(video.durationSeconds)}</span>
+                              <span className="yousium-channel-video-thumb-duration">
+                                {durationLabel(video.durationSeconds)}
+                              </span>
                             )}
                           </a>
 
-                          <div className="yousium-video-info">
+                          <div className="yousium-channel-video-info">
                             <a
                               href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId)}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="yousium-video-title"
+                              className="yousium-channel-video-title"
                             >
                               {video.title}
                             </a>
 
-                            <p>
+                            <p className="yousium-channel-video-meta">
                               {video.publishedAt
                                 ? new Date(video.publishedAt).toLocaleDateString(
                                   'ru-RU',
@@ -710,7 +712,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
                           <button
                             type="button"
-                            className={`yousium-video-mark${markedIds.has(video.videoId) ? ' active' : ''
+                            className={`yousium-channel-video-mark${markedIds.has(video.videoId) ? ' yousium-channel-video-mark-active' : ''
                               }`}
                             onClick={() =>
                               markVideos(
@@ -741,7 +743,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
             })}
           </div>
         ) : (
-          <div className="yousium-empty-state">
+          <div className="yousium-channel-empty-state">
             У канала пока нет доступных видео.
           </div>
         )}
@@ -750,7 +752,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
         {(hasMoreMonths || nextPageToken) && (
           <button
             type="button"
-            className="yousium-load-more"
+            className="yousium-channel-load-more"
             onClick={async () => {
               if (hasMoreMonths) {
                 setVisibleMonthCount(

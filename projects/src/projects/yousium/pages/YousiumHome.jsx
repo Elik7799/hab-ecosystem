@@ -77,34 +77,28 @@ function ChannelCard({
   }
 
   return (
-    <article className="yousium-channel-card">
+    <article className="yousium-home-channel">
       <Link
         to={`/yousium/channel/${encodeURIComponent(channel.channelId)}`}
         state={{ from: location.pathname }}
         onClick={handleOpen}
-        className="yousium-channel-card-main"
+        className="yousium-home-channel-card"
       >
         <img
-          className="yousium-channel-avatar"
+          className="yousium-home-channel-avatar"
           src={channel.thumbnailUrl || '/icons/yousium-icon.png'}
           alt=""
           loading="lazy"
         />
 
-        <div className="yousium-channel-info">
-          <h3>{channel.title}</h3>
-
-          {channel.customUrl && (
-            <p className="yousium-channel-handle">
-              {channel.customUrl}
-            </p>
-          )}
+        <div className="yousium-home-channel-info">
+          <h3 className='yousium-home-channel-h3'>{channel.title}</h3>
 
           {showStatus && (
             <p
-              className={`yousium-channel-status ${channel.status === 'stopped'
-                  ? 'is-stopped'
-                  : 'is-watching'
+              className={`yousium-home-channel-status ${channel.status === 'stopped'
+                ? 'is-stopped'
+                : 'is-watching'
                 }`}
             >
               {channel.status === 'stopped' ? (
@@ -120,47 +114,29 @@ function ChannelCard({
           )}
 
           {showStatus && (
-            <div className="yousium-channel-stats">
+            <div className="yousium-home-channel-stats">
               <Users size={14} />
 
               <div>
                 <p>
                   {formatCount(channel.subscriberCount) || '—'} подписчиков
                 </p>
-
-                <p>
-                  {channel.markedVideoCount || 0} отмечено
-                </p>
               </div>
             </div>
           )}
 
           {!showStatus && (
-            <p className="yousium-channel-description">
+            <p className="yousium-home-channel-description">
               {channel.description ||
                 'Описание канала отсутствует.'}
             </p>
           )}
 
-          <span className="yousium-channel-open">
-            Открыть канал <ArrowUpRight size={15} />
+          <span className="yousium-home-channel-open">
+            Открыть канал
           </span>
         </div>
       </Link>
-
-      <a
-        href={`https://www.youtube.com/channel/${encodeURIComponent(
-          channel.channelId
-        )}`}
-        target="_blank"
-        rel="noreferrer"
-        className="yousium-channel-external"
-        aria-label="Открыть на YouTube"
-        title="Открыть на YouTube"
-        onClick={saveHomeScroll}
-      >
-        <ExternalLink size={16} />
-      </a>
     </article>
   )
 }
@@ -395,23 +371,11 @@ export default function YousiumHome({ hidden = false }) {
 
   return (
     <div className="yousium-home">
-      <section className="yousium-welcome">
-        <div className="yousium-welcome-icon">
-          <Play size={28} fill="currentColor" />
-        </div>
-
-        <div>
-          <p className="yousium-eyebrow">HAB PROJECT</p>
-          <h1>YouSium</h1>
-          <p>Твои YouTube-каналы в одном месте</p>
-        </div>
-      </section>
-
-      <section
-        className="yousium-search-section"
+      <div
+        className="yousium-home-search-section"
         aria-label="Поиск каналов YouTube"
       >
-        <div className="yousium-search-box">
+        <div className="yousium-home-search-box">
           <Search size={21} />
 
           <input
@@ -420,10 +384,12 @@ export default function YousiumHome({ hidden = false }) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Найти YouTube-канал…"
             aria-label="Название YouTube-канала"
+            className='yousium-home-search-inp'
           />
 
           {query && (
             <button
+              className='yousium-home-search-del'
               type="button"
               onClick={() => setQuery('')}
               aria-label="Очистить поиск"
@@ -432,37 +398,31 @@ export default function YousiumHome({ hidden = false }) {
             </button>
           )}
         </div>
-
-        <p className="yousium-search-hint">
-          Поиск по названию или адресу канала
-        </p>
-      </section>
+      </div>
 
       {error && (
-        <div className="yousium-error-banner">
+        <div className="yousium-home-error-banner">
           {error}
         </div>
       )}
 
       {isSearching ? (
-        <section className="yousium-content-section">
-          <div className="yousium-section-heading">
+        <div className='yousium-home-content'>
+          <div className='yousium-home-content-head'>
             <h2>Результаты поиска</h2>
-
             <span>
               {searching
                 ? 'Ищем…'
                 : `${results.length} найдено`}
             </span>
           </div>
-
           {searching ? (
-            <div className="yousium-empty-state">
-              <div className="yousium-spinner" />
+            <div className="yousium-home-empty-state">
+              <div className="yousium-home-spinner" />
               Ищем каналы…
             </div>
           ) : results.length ? (
-            <div className="yousium-channel-grid">
+            <div className="yousium-home-channels">
               {results.map((channel) => (
                 <ChannelCard
                   key={channel.channelId}
@@ -472,28 +432,28 @@ export default function YousiumHome({ hidden = false }) {
               ))}
             </div>
           ) : (
-            <div className="yousium-empty-panel">
-              <h3>Ничего не найдено</h3>
-              <p>
+            <div className="yousium-home-empty-panel">
+              <h3 className='yousium-home-empty-panel-h3'>Ничего не найдено</h3>
+              <p className='yousium-home-empty-panel-p'>
                 Попробуй изменить поисковый запрос.
               </p>
             </div>
           )}
-        </section>
+        </div>
       ) : (
-        <section className="yousium-content-section">
-          <div className="yousium-section-heading">
+        <div className="yousium-home-content">
+          <div className="yousium-home-content-head">
             <h2>Мои каналы</h2>
             <span>{channels.length}</span>
           </div>
 
           {loadingChannels ? (
-            <div className="yousium-empty-state">
-              <div className="yousium-spinner" />
+            <div className="yousium-home-empty-state">
+              <div className="yousium-home-spinner" />
               Загружаем каналы…
             </div>
           ) : channels.length ? (
-            <div className="yousium-channel-grid">
+            <div className="yousium-home-channels">
               {visibleChannels.map((channel) => (
                 <ChannelCard
                   key={channel.channelId}
@@ -504,8 +464,8 @@ export default function YousiumHome({ hidden = false }) {
               ))}
             </div>
           ) : (
-            <div className="yousium-empty-panel">
-              <div className="yousium-empty-icon">
+            <div className="yousium-home-empty-panel">
+              <div className="yousium-home-empty-icon">
                 <Play size={30} fill="currentColor" />
               </div>
 
@@ -528,7 +488,7 @@ export default function YousiumHome({ hidden = false }) {
               </button>
             </div>
           )}
-        </section>
+        </div>
       )}
     </div>
   )
