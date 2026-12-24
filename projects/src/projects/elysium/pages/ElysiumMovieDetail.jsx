@@ -38,7 +38,7 @@ const useDragScroll = (ref) => {
       // Считаем перетаскиванием только движение больше 5px
       if (Math.abs(walk) > 5) {
         hasMoved = true
-        el.classList.add('dragging')
+        el.classList.add('elysium-moviedetail-dragging')
         e.preventDefault()
       }
 
@@ -63,13 +63,13 @@ const useDragScroll = (ref) => {
         el.addEventListener('click', preventClick, true)
       }
 
-      el.classList.remove('dragging')
+      el.classList.remove('elysium-moviedetail-dragging')
     }
 
     const onMouseLeave = () => {
       if (isDown) {
         isDown = false
-        el.classList.remove('dragging')
+        el.classList.remove('elysium-moviedetail-dragging')
       }
     }
 
@@ -517,11 +517,11 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
 
   if (error || !movie) {
     return (
-      <div className="moviedetail-error">
+      <div className="elysium-moviedetail-error">
         <p>{error || 'Не найдено'}</p>
         <button
           onClick={() => navigate(-1)}
-          className="loginbutton"
+          className="elysium-moviedetail-error-back"
           style={{ background: 'none', border: 'none', cursor: 'pointer' }}
         >
           Вернуться
@@ -542,28 +542,28 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       <Link
         key={key}
         to={`/elysium/${path}/${item.kinopoiskId}`}
-        className={`moviedetail-moviecard moviedetail-moviecardhorizontal status-${st}`}
+        className={`elysium-moviedetail-moviecard elysium-moviedetail-moviecardhorizontal status-${st}`}
       >
         <img
           src={item.posterUrlPreview || item.posterUrl || 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png'}
           alt={getMovieName(item)}
-          className="moviedetail-movieposter"
+          className="elysium-moviedetail-movieposter"
           loading="lazy"
           onError={e => { e.target.src = 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png' }}
         />
-        <div className="moviedetail-movieinfo">
-          <p className="moviedetail-moviename">{getMovieName(item)}</p>
+        <div className="elysium-moviedetail-movieinfo">
+          <p className="elysium-moviedetail-moviename">{getMovieName(item)}</p>
         </div>
       </Link>
     )
   }
 
   return (
-    <div className="moviedetail">
+    <div className="elysium-moviedetail">
       <button
         type="button"
         onClick={() => navigate(-1)}
-        className="moviedetail-back"
+        className="elysium-moviedetail-back"
         style={{
           background: 'none',
           border: 'none',
@@ -576,8 +576,8 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
         ← Назад
       </button>
 
-      <div className="moviedetail-top">
-        <div className="moviedetail-poster">
+      <div className="elysium-moviedetail-top">
+        <div className="elysium-moviedetail-poster">
           <img
             src={movie.posterUrl || movie.posterUrlPreview || 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png'}
             alt={getMovieName(movie)}
@@ -585,21 +585,21 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
           />
         </div>
 
-        <div className="moviedetail-info">
-          <h1 className="moviedetail-title">{getMovieName(movie)}</h1>
+        <div className="elysium-moviedetail-info">
+          <h1 className="elysium-moviedetail-title">{getMovieName(movie)}</h1>
           {movie.nameOriginal && movie.nameOriginal !== movie.nameRu && (
-            <p className="moviedetail-subtitle">{movie.nameOriginal}</p>
+            <p className="elysium-moviedetail-subtitle">{movie.nameOriginal}</p>
           )}
 
-          <div className="moviedetail-meta">
+          <div className="elysium-moviedetail-meta">
             {movie.year ? <span>{movie.year}</span> : null}
             {movie.filmLength ? <span>{movie.filmLength} мин</span> : null}
             {movie.ratingKinopoisk ? (
-              <span className="moviedetail-rating">★ {movie.ratingKinopoisk}</span>
+              <span className="elysium-moviedetail-rating">★ {movie.ratingKinopoisk}</span>
             ) : null}
           </div>
 
-          <div className="moviedetail-statuses">
+          <div className="elysium-moviedetail-statuses">
             {(() => {
               const watchedCount = Object.keys(watchedEpisodes)
                 .filter(k => watchedEpisodes[k]).length
@@ -621,7 +621,7 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
                     return (
                       <button
                         key={s.value}
-                        className="moviedetail-statusbtn moviedetail-statusbtnactive"
+                        className="elysium-moviedetail-statusbtn elysium-moviedetail-statusbtnactive"
                         disabled
                       >
                         {s.label}
@@ -641,8 +641,8 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
                   <button
                     key={s.value}
                     className={status === s.value
-                      ? 'moviedetail-statusbtn moviedetail-statusbtnactive'
-                      : 'moviedetail-statusbtn'}
+                      ? 'elysium-moviedetail-statusbtn elysium-moviedetail-statusbtnactive'
+                      : 'elysium-moviedetail-statusbtn'}
                     onClick={() => { if (dis) { showError(hint); return } handleStatusChange(s.value) }}
                     style={dis ? { opacity: 0.4, cursor: 'not-allowed' } : {}}
                     title={dis ? hint : ''}
@@ -663,8 +663,8 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
                       <button
                         key="watching"
                         className={status === 'watching'
-                          ? 'moviedetail-statusbtn moviedetail-statusbtnactive'
-                          : 'moviedetail-statusbtn'}
+                          ? 'elysium-moviedetail-statusbtn elysium-moviedetail-statusbtnactive'
+                          : 'elysium-moviedetail-statusbtn'}
                         onClick={() => {
                           if (disWatching) { showError(hintWatching); return }
                           handleStatusChange('watching')
@@ -680,8 +680,8 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
                     <button
                       key="dropped"
                       className={status === 'dropped'
-                        ? 'moviedetail-statusbtn moviedetail-statusbtnactive status-dropped-btn'
-                        : 'moviedetail-statusbtn status-dropped-btn'}
+                        ? 'elysium-moviedetail-statusbtn elysium-moviedetail-statusbtnactive elysium-moviedetail-status-dropped-btn'
+                        : 'elysium-moviedetail-statusbtn elysium-moviedetail-status-dropped-btn'}
                       onClick={() => handleStatusChange('dropped')}
                       title="Убрать из «Смотрю» и сохранить прогресс"
                     >
@@ -693,40 +693,40 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
             })()}
           </div>
 
-          <p className="moviedetail-description">{movie.description || 'Описание отсутствует.'}</p>
+          <p className="elysium-moviedetail-description">{movie.description || 'Описание отсутствует.'}</p>
         </div>
       </div>
 
-      <div className="moviedetail-details">
-        <h2 className="moviedetail-heading">Детали</h2>
-        <div className="moviedetail-grid">
-          <div className="moviedetail-item">
-            <span className="moviedetail-label">Жанры</span>
-            <span className="moviedetail-value">{genres}</span>
+      <div className="elysium-moviedetail-details">
+        <h2 className="elysium-moviedetail-heading">Детали</h2>
+        <div className="elysium-moviedetail-grid">
+          <div className="elysium-moviedetail-item">
+            <span className="elysium-moviedetail-label">Жанры</span>
+            <span className="elysium-moviedetail-value">{genres}</span>
           </div>
-          <div className="moviedetail-item">
-            <span className="moviedetail-label">Страны</span>
-            <span className="moviedetail-value">{countries}</span>
+          <div className="elysium-moviedetail-item">
+            <span className="elysium-moviedetail-label">Страны</span>
+            <span className="elysium-moviedetail-value">{countries}</span>
           </div>
-          <div className="moviedetail-item">
-            <span className="moviedetail-label">Длительность</span>
-            <span className="moviedetail-value">{movie.filmLength ? `${movie.filmLength} мин` : '—'}</span>
+          <div className="elysium-moviedetail-item">
+            <span className="elysium-moviedetail-label">Длительность</span>
+            <span className="elysium-moviedetail-value">{movie.filmLength ? `${movie.filmLength} мин` : '—'}</span>
           </div>
-          <div className="moviedetail-item">
-            <span className="moviedetail-label">Рейтинг</span>
-            <span className="moviedetail-value">{movie.ratingKinopoisk || '—'}</span>
+          <div className="elysium-moviedetail-item">
+            <span className="elysium-moviedetail-label">Рейтинг</span>
+            <span className="elysium-moviedetail-value">{movie.ratingKinopoisk || '—'}</span>
           </div>
-          <div className="moviedetail-item">
-            <span className="moviedetail-label">Слоган</span>
-            <span className="moviedetail-value">{movie.slogan || '—'}</span>
+          <div className="elysium-moviedetail-item">
+            <span className="elysium-moviedetail-label">Слоган</span>
+            <span className="elysium-moviedetail-value">{movie.slogan || '—'}</span>
           </div>
         </div>
       </div>
 
       {isSeries && episodes.length > 0 && (
-        <div className="moviedetail-seasons">
+        <div className="elysium-moviedetail-seasons">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
-            <h2 className="moviedetail-heading" style={{ marginBottom: 0 }}>Сезоны</h2>
+            <h2 className="elysium-moviedetail-heading" style={{ marginBottom: 0 }}>Сезоны</h2>
             {(() => {
               const airedEps = episodes.filter(e => e.release_date ? new Date(e.release_date) <= new Date() : false)
               const allWatched = airedEps.length > 0 && airedEps.every(e => watchedEpisodes[`${e.season_number}-${e.episode_number}`])
@@ -736,7 +736,7 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
               return (
                 <button
                   type="button"
-                  className="season-bulk-btn"
+                  className="elysium-moviedetail-season-bulk-btn"
                   onClick={handleMarkAllSeries}
                   style={{ fontSize: '14px', padding: '8px 16px' }}
                 >
@@ -750,11 +750,11 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
             const seasonEps = episodes.filter(e => e.season_number === seasonNum)
             const wc = seasonEps.filter(e => watchedEpisodes[`${e.season_number}-${e.episode_number}`]).length
             return (
-              <div key={seasonNum} className="season-block">
-                <div className="season-header" onClick={() => toggleSeason(seasonNum)}>
-                  <h3 className="season-title">
+              <div key={seasonNum} className="elysium-moviedetail-season-block">
+                <div className="elysium-moviedetail-season-header" onClick={() => toggleSeason(seasonNum)}>
+                  <h3 className="elysium-moviedetail-season-title">
                     Сезон {seasonNum}
-                    <span className="season-progress">({wc} / {seasonEps.length})</span>
+                    <span className="elysium-moviedetail-season-progress">({wc} / {seasonEps.length})</span>
                   </h3>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     {(() => {
@@ -768,7 +768,7 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
                       return (
                         <button
                           type="button"
-                          className="season-bulk-btn"
+                          className="elysium-moviedetail-season-bulk-btn"
                           onClick={(e) => {
                             e.stopPropagation()
                             handleBulkToggleSeason(seasonNum, 'watch')
@@ -778,11 +778,11 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
                         </button>
                       )
                     })()}
-                    <span className="season-toggle-icon">{isExpanded ? '▲' : '▼'}</span>
+                    <span className="elysium-moviedetail-season-toggle-icon">{isExpanded ? '▲' : '▼'}</span>
                   </div>
                 </div>
                 {isExpanded && (
-                  <div className="episodes-list">
+                  <div className="elysium-moviedetail-episodes-list">
                     {seasonEps.map(ep => {
                       const key = `${ep.season_number}-${ep.episode_number}`
                       const isW = watchedEpisodes[key]
@@ -790,19 +790,19 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
                       return (
                         <div
                           key={key}
-                          className={`episode-item ${isW ? 'watched' : ''} ${!isAired ? 'not-aired' : ''}`}
+                          className={`elysium-moviedetail-episode-item ${isW ? 'watched' : ''} ${!isAired ? 'not-aired' : ''}`}
                           onClick={() => isAired && handleToggleEpisode(ep.season_number, ep.episode_number)}
                         >
-                          <div className="episode-checkbox">{isW && <Check size={16} />}</div>
-                          <div className="episode-info">
-                            <span className="episode-name-main">
+                          <div className="elysium-moviedetail-episode-checkbox">{isW && <Check size={16} />}</div>
+                          <div className="elysium-moviedetail-episode-info">
+                            <span className="elysium-moviedetail-episode-name-main">
                               {ep.name_ru || `Серия ${ep.episode_number}`}
                             </span>
-                            <span className="episode-subtitle">
+                            <span className="elysium-moviedetail-episode-subtitle">
                               Серия {ep.episode_number}
                               {ep.release_date && ` · ${new Date(ep.release_date).toLocaleDateString('ru-RU')}`}
                             </span>
-                            {!isAired && <span className="episode-status">Еще не вышла</span>}
+                            {!isAired && <span className="elysium-moviedetail-episode-status">Еще не вышла</span>}
                           </div>
                         </div>
                       )
@@ -816,10 +816,10 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       )}
 
       {relations.length > 0 && (
-        <div className="moviedetail-similars">
-          <h2 className="moviedetail-heading">Связанные</h2>
+        <div className="elysium-moviedetail-similars">
+          <h2 className="elysium-moviedetail-heading">Связанные</h2>
           <div
-            className="moviedetail-moviesscroll"
+            className="elysium-moviedetail-moviesscroll"
             ref={relationsScrollRef}
           >
             {relations.map(renderCard)}
@@ -828,10 +828,10 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
       )}
 
       {similars.length > 0 && (
-        <div className="moviedetail-similars">
-          <h2 className="moviedetail-heading">Похожие</h2>
+        <div className="elysium-moviedetail-similars">
+          <h2 className="elysium-moviedetail-heading">Похожие</h2>
           <div
-            className="moviedetail-moviesscroll"
+            className="elysium-moviedetail-moviesscroll"
             ref={similarsScrollRef}
           >
             {similars.map(renderCard)}

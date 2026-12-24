@@ -1,4 +1,4 @@
-.footer-button {
+.elysium-footer-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -16,30 +16,30 @@
   transition: background 0.2s;
 }
 
-.footer-button:hover {
+.elysium-footer-button:hover {
   background: rgba(199, 0, 0, 0.08);
 }
 
-.footer-button.active {
+.elysium-footer-button.active {
   background-color: var(--elysium);
   color: var(--leader);
   box-shadow: 0 4px 12px rgba(199, 0, 0, 0.35);
 }
 
-.footer-label {
+.elysium-footer-label {
   font-size: 15px;
   font-weight: 600;
 }
 
-.footer-dropdown-container {
+.elysium-footer-dropdown-container {
   position: relative;
 }
 
-.footer-chevron {
+.elysium-footer-chevron {
   margin-left: 2px;
 }
 
-.footer-dropdown-menu {
+.elysium-footer-dropdown-menu {
   position: absolute;
   bottom: calc(100% + 12px);
   left: 50%;
@@ -61,7 +61,7 @@
   to   { opacity: 1; transform: translate(-50%, 0); }
 }
 
-.footer-dropdown-item {
+.elysium-footer-dropdown-item {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -79,12 +79,12 @@
   text-align: left;
 }
 
-.footer-dropdown-item.active {
+.elysium-footer-dropdown-item.active {
   background: rgba(199, 0, 0, 0.1);
   color: var(--elysium);
 }
 
-.footer-dropdown-menu-right {
+.elysium-footer-dropdown-menu-right {
   left: auto;
   right: 0;
   transform: none;
@@ -96,14 +96,14 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.footer-dropdown-divider {
+.elysium-footer-dropdown-divider {
   height: 1px;
   background: var(--dop);
   opacity: 0.2;
   margin: 6px 0;
 }
 
-.footer-dropdown-badge {
+.elysium-footer-dropdown-badge {
   margin-left: auto;
   background: var(--elysium);
   color: white;
@@ -118,27 +118,32 @@
   justify-content: center;
 }
 
-.footer-dropdown-item-logout {
+.elysium-footer-dropdown-item-logout {
   color: var(--elysium);
 }
 
 @media (max-width: 740px) {
-    .footer-label {
+    .elysium-footer-label {
         display: none;
+    }
+    .elysium-footer-button {
+      width: 100px;
     }
 }
 
 @media (max-width: 640px) {
-    .footer-dropdown-menu .notif-dropdown {
+    .elysium-footer-dropdown-menu .notif-dropdown {
         right: calc(1vh);
         top: -240px;
     }
 
-    .footer-chevron {
-        display: none;
-    }
-
-    .footer-button {
+    .elysium-footer-button {
         padding: 6px;
+    }
+}
+
+@media (max-width: 480px) {
+    .elysium-footer-button {
+        width: 60px;
     }
 }

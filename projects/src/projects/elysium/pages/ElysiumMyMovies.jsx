@@ -202,25 +202,22 @@ export default function ElysiumMyMovies() {
   }, [location.key, refreshMovies])
 
   if (loading) return (
-    <div className="my-series-body">
-      <h1 className="my-series-title">Мои фильмы</h1>
-      <p className="my-series-empty">Загрузка...</p>
+    <div className="elysium-myMovies-body">
+      <h1 className="elysium-myMovies-title">Мои фильмы</h1>
+      <p className="elysium-myMovies-empty">Загрузка...</p>
     </div>
   )
 
   return (
-    <div className="my-series-body">
-      <div className="my-series-header-row">
-        <div>
-          <h1 className="my-series-title">Мои фильмы</h1>
-          <p className="my-series-subtitle">Фильмы, которые вы хотите посмотреть</p>
-        </div>
-        <div className="my-series-sort">
+    <div className="elysium-myMovies-body">
+      <div className="elysium-myMovies-header-row">
+        <h1 className="elysium-myMovies-title">Мои фильмы</h1>
+        <div className="elysium-myMovies-sort">
           <ArrowDownUp size={16} />
           <select
             value={sortBy}
             onChange={e => handleSortChange(e.target.value)}
-            className="my-series-sort-select"
+            className="elysium-myMovies-sort-select"
           >
             {SORT_OPTIONS.map(o => (
               <option key={o.value} value={o.value}>{o.label}</option>
@@ -230,33 +227,33 @@ export default function ElysiumMyMovies() {
       </div>
 
       {movies.length === 0 ? (
-        <p className="my-series-empty">
+        <p className="elysium-myMovies-empty">
           У вас пока нет фильмов в статусе «Буду смотреть».{' '}
-          <Link to="/elysium" className="my-series-link">Найти фильм</Link>
+          <Link to="/elysium" className="elysium-myMovies-link">Найти фильм</Link>
         </p>
       ) : (
         <>
-          <div className="my-movies-list">
+          <div className="elysium-myMovies-list">
             {pageItems.map(movie => (
-              <div key={movie.kinopoiskId} className="my-movies-card">
+              <div key={movie.kinopoiskId} className="elysium-myMovies-card">
                 <Link
                   to={getMoviePath(movie)}
-                  className="elysium-card-image-link my-movies-poster"
+                  className="elysium-myMovies-card-image-link elysium-myMovies-poster"
                 >
                   <ElysiumCardImage movie={movie} />
                 </Link>
-                <div className="my-movies-info">
-                  <Link to={getMoviePath(movie)} className="my-movies-name">
+                <div className="elysium-myMovies-info">
+                  <Link to={getMoviePath(movie)} className="elysium-myMovies-name">
                     {getMovieName(movie)}
                   </Link>
-                  <div className="my-movies-meta">
-                    <span className="my-movies-year">
+                  <div className="elysium-myMovies-meta">
+                    <span className="elysium-myMovies-year">
                       {movie.year && movie.year !== 0 ? movie.year : '—'}
                     </span>
-                    <span className="my-movies-meta-item">
+                    <span className="elysium-myMovies-meta-item">
                       {movie.filmLength ? `${movie.filmLength} мин` : '—'}
                     </span>
-                    <span className="my-movies-meta-item my-movies-rating">
+                    <span className="elysium-myMovies-meta-item elysium-myMovies-rating">
                       <Star size={12} />
                       {movie.ratingKinopoisk || '—'}
                     </span>
@@ -265,9 +262,9 @@ export default function ElysiumMyMovies() {
                 {(() => {
                   const isBusy = updatingId === movie.kinopoiskId || removingId === movie.kinopoiskId
                   return (
-                    <div className="my-movies-btn-group">
+                    <div className="elysium-myMovies-btn-group">
                       <button
-                        className="my-movies-remove-btn"
+                        className="elysium-myMovies-remove-btn"
                         onClick={() => handleRemove(movie)}
                         disabled={isBusy}
                         title="Убрать из списка"
@@ -275,7 +272,7 @@ export default function ElysiumMyMovies() {
                         <X size={20} />
                       </button>
                       <button
-                        className="my-movies-watched-btn"
+                        className="elysium-myMovies-watched-btn"
                         onClick={() => handleMarkWatched(movie)}
                         disabled={isBusy}
                         title="Отметить просмотренным"
@@ -290,21 +287,21 @@ export default function ElysiumMyMovies() {
           </div>
 
           {totalPages > 1 && (
-            <div className="my-series-pagination">
+            <div className="elysium-myMovies-pagination">
               <button
                 type="button"
-                className="my-series-page-btn"
+                className="elysium-myMovies-page-btn"
                 onClick={() => handlePageChange(Math.max(1, pageClamped - 1))}
                 disabled={pageClamped === 1}
               >
                 <ChevronLeft size={16} /> Назад
               </button>
-              <span className="my-series-page-info">
+              <span className="elysium-myMovies-page-info">
                 {pageClamped} из {totalPages}
               </span>
               <button
                 type="button"
-                className="my-series-page-btn"
+                className="elysium-myMovies-page-btn"
                 onClick={() => handlePageChange(Math.min(totalPages, pageClamped + 1))}
                 disabled={pageClamped === totalPages}
               >

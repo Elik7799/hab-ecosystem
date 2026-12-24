@@ -177,18 +177,15 @@ export default function ElysiumMySeries() {
   }
 
   return (
-    <div className="my-series-body">
-      <div className="my-series-header-row">
-        <div>
-          <h1 className="my-series-title">Смотрю сейчас</h1>
-          <p className="my-series-subtitle">Сериалы, которые вы смотрите</p>
-        </div>
-        <div className="my-series-sort">
+    <div className="elysium-mySeries-body">
+      <div className="elysium-mySeries-header-row">
+        <h1 className="elysium-mySeries-title">Смотрю сейчас</h1>
+        <div className="elysium-mySeries-sort">
           <ArrowDownUp size={16} />
           <select
             value={sortBy}
             onChange={e => handleSortChange(e.target.value)}
-            className="my-series-sort-select"
+            className="elysium-mySeries-sort-select"
           >
             {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
@@ -196,52 +193,59 @@ export default function ElysiumMySeries() {
       </div>
 
       {loading && series.length === 0 ? (
-        <p className="my-series-empty">Загрузка...</p>
+        <p className="elysium-mySeries-empty">Загрузка...</p>
       ) : series.length === 0 ? (
-        <div className="my-series-empty-block">
-          <p className="my-series-empty">Нет сериалов в статусе «Смотрю».</p>
+        <div className="elysium-mySeries-empty-block">
+          <p className="elysium-mySeries-empty">Нет сериалов в статусе «Смотрю».</p>
           <Link
             to="/elysium/planned-series"
-            className="my-series-btn"
-            style={{ textDecoration: 'none', display: 'inline-flex' }}
+            className="elysium-mySeries-btn"
           >
             Буду смотреть →
           </Link>
         </div>
       ) : (
         <>
-          <div className="my-series-list">
+          <div className="elysium-mySeries-list">
             {pageItems.map(show => (
-              <div className="my-series-card">
-                <Link
-                  to={getMoviePath(show)}
-                  className="elysium-card-image-link"
-                >
-                  <ElysiumCardImage movie={show} />
-                </Link>
+              <div key={show.kinopoiskId} className="elysium-mySeries-card">
+                <div className="elysium-mySeries-poster-wrap">
+                  <Link
+                    to={getMoviePath(show)}
+                    className="elysium-mySeries-card-image-link"
+                  >
+                    <ElysiumCardImage movie={show} />
+                  </Link>
 
-                <div className="my-series-info-all">
-                  <div className="my-series-info">
-                    <Link to={getMoviePath(show)} className="my-series-name">{getMovieName(show)}</Link>
+                  <span className="elysium-mySeries-poster-progress">
+                    {show.watchedCount} / {show.totalAired}
+                  </span>
+                </div>
+
+                <div className="elysium-mySeries-info-all">
+                  <div className="elysium-mySeries-info">
+                    <Link to={getMoviePath(show)} className="elysium-mySeries-name">{getMovieName(show)}</Link>
                     {show.totalAired === 0 ? (
-                      <p className="my-series-done" style={{ color: '#888' }}>Серии ещё не вышли</p>
+                      <p className="elysium-mySeries-done" style={{ color: '#888' }}>Серии ещё не вышли</p>
                     ) : show.nextEpisode ? (
-                      <div className="my-series-next">
-                        <p className="my-series-next-meta">Серия {show.nextEpisode} · Сезон {show.nextSeason}</p>
-                        <p className="my-series-next-title">
+                      <div className="elysium-mySeries-next">
+                        <p className="elysium-mySeries-next-meta">Серия {show.nextEpisode} · Сезон {show.nextSeason}</p>
+                        <p className="elysium-mySeries-next-title">
                           {show.nextEpisodeName || `Серия ${show.nextEpisode}, Сезон ${show.nextSeason}`}
                         </p>
                       </div>
                     ) : (
-                      <p className="my-series-done">Все вышедшие просмотрены!</p>
+                      <p className="elysium-mySeries-done">Все вышедшие просмотрены!</p>
                     )}
                   </div>
                   {(() => {
                     const isBusy = updatingId === show.kinopoiskId || droppingId === show.kinopoiskId
                     return (
-                      <div className="my-series-btn-group">
+                      <div className="elysium-mySeries-btn-group">
                         <button
-                          className="my-series-btn-dropped"
+                          className="elysium-mySeries-btn-dropped"
+                          title="Переместить в «Брошено»"
+                          aria-label="Переместить в «Брошено»"
                           onClick={() => handleDrop(show)}
                           disabled={isBusy}
                         >
@@ -249,9 +253,11 @@ export default function ElysiumMySeries() {
                           {droppingId === show.kinopoiskId ? '...' : ''}
                         </button>
                         <button
-                          className="my-series-btn-mark"
+                          className="elysium-mySeries-btn-mark"
+                          title="Отметить следующую серию просмотренной"
+                          aria-label="Отметить следующую серию просмотренной"
                           onClick={() => handleMarkWatched(show, show.nextSeason, show.nextEpisode)}
-                          disabled={isBusy}
+                          disabled={isBusy || !show.nextEpisode || !show.nextSeason}
                         >
                           <Check size={16} />
                           {updatingId === show.kinopoiskId ? '...' : ''}
@@ -260,36 +266,45 @@ export default function ElysiumMySeries() {
                     )
                   })()}
                 </div>
-                <div className="my-series-stats">
-                  <div className="my-series-stat">
-                    <span className="my-series-stat-value">{show.remaining}</span>
-                    <span className="my-series-stat-label">осталось</span>
+                <div className="elysium-mySeries-stats">
+                  <div className="elysium-mySeries-stat">
+                    <span className="elysium-mySeries-stat-value">{show.remaining}</span>
+                    <span className="elysium-mySeries-stat-label">осталось</span>
                   </div>
-                  <div className="my-series-progress-bar">
-                    <div className="my-series-progress-fill" style={{ width: `${(show.watchedCount / (show.totalAired || 1)) * 100}%` }} />
+
+                  <div className="elysium-mySeries-progress-bar">
+                    <div
+                      className="elysium-mySeries-progress-fill"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, (show.watchedCount / (show.totalAired || 1)) * 100))}%`
+                      }}
+                    />
                   </div>
-                  <span className="my-series-progress-text">{show.watchedCount} из {show.totalAired}</span>
+
+                  <span className="elysium-mySeries-progress-text">
+                    {show.watchedCount} / {show.totalAired}
+                  </span>
                 </div>
               </div>
             ))}
           </div>
 
           {totalPages > 1 && (
-            <div className="my-series-pagination">
+            <div className="elysium-mySeries-pagination">
               <button
                 type="button"
-                className="my-series-page-btn"
+                className="elysium-mySeries-page-btn"
                 onClick={() => handlePageChange(Math.max(1, pageClamped - 1))}
                 disabled={pageClamped === 1}
               >
                 <ChevronLeft size={16} /> Назад
               </button>
-              <span className="my-series-page-info">
+              <span className="elysium-mySeries-page-info">
                 {pageClamped} из {totalPages}
               </span>
               <button
                 type="button"
-                className="my-series-page-btn"
+                className="elysium-mySeries-page-btn"
                 onClick={() => handlePageChange(Math.min(totalPages, pageClamped + 1))}
                 disabled={pageClamped === totalPages}
               >

@@ -1,66 +1,58 @@
-.main-body {
-  padding: 80px 10px 80px;
-  width: 100%;
-  margin: 0;
-  max-width: 1520px;
+.elysium-main {
+width: 100%;
+max-width: 1520px;
+padding-bottom: 60px;
 }
-
-.main-title {
-  font-size: 25px;
+.elysium-main-title {
+font-size: 27px;
   font-weight: bold;
   color: var(--dop);
   margin-bottom: 20px;
   text-align: center;
 }
-
-.main-searchbox {
-  position: relative;
+.elysium-main-searchbox {
   margin-bottom: 10px;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 10px;
 }
-
-.main-searchinput {
+.elysium-main-search-inp {
   width: 80%;
   max-width: 600px;
   padding: 10px 15px;
-  font-size: 14px;
+  font-size: 16px;
   border: 1px solid var(--dop);
   background-color: var(--middle);
   color: var(--dop);
   border-radius: 12px;
   outline: none;
 }
-
-.main-searchinput:focus {
+.elysium-main-search-inp:focus {
   border-color: var(--elysium);
   box-shadow: 0 0 0 3px rgba(199, 0, 0, 0.15);
 }
-
-.main-searchclear {
-  width: 26px;
-  height: 26px;
+.elysium-main-search-clear {
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: var(--middle);
   color: var(--elysium);
-  border: none;
+  border: 2px dashed var(--elysium);
   border-radius: 50%;
   font-size: 14px;
   font-weight: bold;
   cursor: pointer;
 }
-
-.main-category-row {
+.elysium-main-categorys {
   display: flex;
   justify-content: center;
+  align-items: center;
   margin-bottom: 15px;
 }
-
-.main-select {
+.elysium-main-category-select {
   padding: 10px 15px;
   font-size: 15px;
   font-weight: 600;
@@ -68,34 +60,29 @@
   background: var(--middle);
   border: 2px solid var(--elysium);
   border-radius: 10px;
-  outline: none;
   cursor: pointer;
-  min-width: 300px;
+  min-width: 250px;
   max-width: 500px;
 }
-
-.main-select option {
+.elysium-main-category-select option {
   background: var(--middle);
   color: var(--dop);
 }
-
-.main-state {
+.elysium-main-error {
   text-align: center;
   font-size: 14px;
-  color: var(--dop);
+  color: var(--error);
   margin-top: 30px;
 }
-
-.main-moviesgrid {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
+.elysium-main-content {
+display: flex;
+justify-content: center;
+align-items: center;
+flex-wrap: wrap;
+gap: 15px;
 }
-
-.main-moviecard {
-  background-color: rgba(199, 0, 0, 0.24);
+.elysium-main-moviecard {
+  background-color: var(--not);
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -104,36 +91,31 @@
   height: 370px;
   text-decoration: none;
 }
-
-.main-moviecard.status-want_to_watch {
-  background-color: rgba(199, 152, 0, 0.24);
+.elysium-main-moviecard.status-want_to_watch {
+  background-color: var(--want);
 }
 
-.main-moviecard.status-watched {
-  background-color: rgba(7, 199, 0, 0.24);
+.elysium-main-moviecard.status-watched {
+  background-color: var(--watched);
 }
 
-.main-moviecard.status-watching {
-  background-color: rgba(51, 153, 255, 0.15);
+.elysium-main-moviecard.status-watching {
+  background-color: var(--watch);
 }
 
-.main-moviecard.status-dropped {
-  background-color: var(--dropped);
+.elysium-main-moviecard.status-dropped {
+  background-color: var(--drop);
 }
-
-.main-movieposter {
+.elysium-main-movieposter {
   width: 200px;
   display: block;
   aspect-ratio: 2 / 3;
   object-fit: cover;
 }
-
-.main-movieinfo {
+.elysium-main-movieinfo {
   padding: 8px;
-  text-decoration: none;
 }
-
-.main-moviename {
+.elysium-main-moviename {
   font-size: 14px;
   font-weight: 600;
   color: var(--dop);
@@ -145,25 +127,21 @@
   text-overflow: ellipsis;
   text-decoration: none;
 }
-
-.main-movieyear {
+.elysium-main-movieyear {
   font-size: 12px;
-  color: #888;
-  text-decoration: none;
+  color: var(--dop);
 }
-
-.main-loadmore {
+.elysium-main-pagin {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  margin-top: clamp(20px, 3vw, 35px);
-  padding-bottom: clamp(20px, 3vw, 35px);
+  margin-top: 20px;
 }
-
-.main-loadmore-btn {
-  padding: clamp(10px, 1.2vw, 14px) clamp(24px, 3vw, 36px);
-  font-size: clamp(14px, 1.2vw, 16px);
+.elysium-main-pagin-btn {
+  padding: 12px 20px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--elysium);
   background-color: var(--middle);
@@ -171,63 +149,67 @@
   border-radius: 12px;
   cursor: pointer;
 }
-
-.main-loadmore-btn:active:not(:disabled) {
+.elysium-main-pagin-btn:active:not(:disabled) {
   transform: scale(0.98);
 }
-
-.main-loadmore-btn:disabled {
+.elysium-main-pagin-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
-
-.main-loadmore-info {
-  font-size: clamp(12px, 1vw, 13px);
-  color: #888;
+.elysium-main-pagin-info {
+  font-size: 13px;
+  color: var(--dop);
+}
+.elysium-main-state {
+  text-align: center;
+  font-size: 14px;
+  color: var(--dop);
+  margin-top: 30px;
 }
 
+/* ___________________________________________________________________________ */
 @media (max-width: 768px) {
-    .main-body {
+    .elysium-main {
         max-width: 634px;
     }
 
-    .main-moviecard {
+    .elysium-main-moviecard {
         width: 140px;
         height: 285px;
     }
 
-    .main-movieposter {
+    .elysium-main-movieposter {
         width: 140px;
     }
 
-    .main-moviename {
+    .elysium-main-moviename {
         font-size: 13px;
     }
 
-    .main-movieyear {
+    .elysium-main-movieyear {
         font-size: 11px;
     }
 }
 
 @media (max-width: 480px) {
-    .main-body {
+    .elysium-main {
         max-width: 360px;
     }
 
-    .main-moviecard {
+    .elysium-main-moviecard {
         width: 99px;
         height: 225px;
     }
 
-    .main-movieposter {
+    .elysium-main-movieposter {
         width: 99px;
     }
 
-    .main-moviename {
+    .elysium-main-moviename {
         font-size: 12px;
     }
 
-    .main-movieyear {
+    .elysium-main-movieyear {
         font-size: 10px;
     }
 }

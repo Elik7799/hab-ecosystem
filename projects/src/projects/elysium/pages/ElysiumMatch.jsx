@@ -267,18 +267,18 @@ export default function ElysiumMatch() {
   const canVote = !myVoted && !waitingForOthers
 
   return (
-    <div className="match-body">
+    <div className="elysium-match-body">
       {invitations.length > 0 && phase === PHASE.SETUP && (
-        <div className="match-invitations">
-          <h2 className="match-heading">Вас приглашают</h2>
+        <div className="elysium-match-invitations">
+          <h2 className="elysium-match-heading">Вас приглашают</h2>
           {invitations.map(inv => (
-            <div key={inv.room_id} className="match-invitation-card">
-              <p className="match-invitation-text">
+            <div key={inv.room_id} className="elysium-match-invitation-card">
+              <p className="elysium-match-invitation-text">
                 <strong>@{inv.organizer_name}</strong> приглашает подобрать фильм
               </p>
-              <div className="match-invitation-actions">
-                <button type="button" className="match-submit" onClick={() => handleRespond(inv.room_id, true)}>Принять</button>
-                <button type="button" className="match-cancel" onClick={() => handleRespond(inv.room_id, false)}>Отклонить</button>
+              <div className="elysium-match-invitation-actions">
+                <button type="button" className="elysium-match-submit" onClick={() => handleRespond(inv.room_id, true)}>Принять</button>
+                <button type="button" className="elysium-match-cancel" onClick={() => handleRespond(inv.room_id, false)}>Отклонить</button>
               </div>
             </div>
           ))}
@@ -287,40 +287,40 @@ export default function ElysiumMatch() {
 
       {phase === PHASE.SETUP && (
         <>
-          <h1 className="match-title">Создать подбор</h1>
-          <p className="match-subtitle">Выберите друзей и критерий</p>
-          <form className="match-form" onSubmit={handleSend}>
-            <div className="match-section">
-              <h2 className="match-heading">
+          <h1 className="elysium-match-title">Создать подбор</h1>
+          <p className="elysium-match-subtitle">Выберите друзей и критерий</p>
+          <form className="elysium-match-form" onSubmit={handleSend}>
+            <div className="elysium-match-section">
+              <h2 className="elysium-match-heading">
                 Кого пригласить
-                {invitedFriends.length > 0 && <span className="match-count">{invitedFriends.length}</span>}
+                {invitedFriends.length > 0 && <span className="elysium-match-count">{invitedFriends.length}</span>}
               </h2>
-              <div className="match-friends">
+              <div className="elysium-match-friends">
                 {friends.length === 0 ? (
-                  <p className="match-empty">У вас пока нет друзей.</p>
+                  <p className="elysium-match-empty">У вас пока нет друзей.</p>
                 ) : friends.map(f => (
                   <button
                     type="button"
                     key={f.id}
-                    className={invitedFriends.includes(f.id) ? 'match-friend match-friend-active' : 'match-friend'}
+                    className={invitedFriends.includes(f.id) ? 'elysium-match-friend elysium-match-friend-active' : 'elysium-match-friend'}
                     onClick={() => toggleFriend(f.id)}
                   >@{f.name}</button>
                 ))}
               </div>
             </div>
-            <div className="match-section">
-              <h2 className="match-heading">Критерий</h2>
-              <div className="match-criteria">
+            <div className="elysium-match-section">
+              <h2 className="elysium-match-heading">Критерий</h2>
+              <div className="elysium-match-criteria">
                 {CRITERIA.map(c => (
-                  <label key={c.value} className={criterion === c.value ? 'match-criterion match-criterion-active' : 'match-criterion'}>
+                  <label key={c.value} className={criterion === c.value ? 'elysium-match-criterion elysium-match-criterion-active' : 'elysium-match-criterion'}>
                     <input type="radio" name="criterion" value={c.value} checked={criterion === c.value} onChange={e => setCriterion(e.target.value)} />
                     <span>{c.label}</span>
                   </label>
                 ))}
               </div>
             </div>
-            {error && <p className="match-error">{error}</p>}
-            <button type="submit" className="match-submit" disabled={loading || friends.length === 0}>
+            {error && <p className="elysium-match-error">{error}</p>}
+            <button type="submit" className="elysium-match-submit" disabled={loading || friends.length === 0}>
               {loading ? 'Создание...' : 'Отправить'}
             </button>
           </form>
@@ -328,127 +328,127 @@ export default function ElysiumMatch() {
       )}
 
       {phase === PHASE.WAITING && activeRoom && (
-        <div className="match-waiting">
-          <h1 className="match-title">Ждём ответов</h1>
-          <div className="match-join-list">
+        <div className="elysium-match-waiting">
+          <h1 className="elysium-match-title">Ждём ответов</h1>
+          <div className="elysium-match-join-list">
             {participants.map(p => {
-              let st = '... Ждём', cls = 'match-join-item'
-              if (p.declined) { st = '✕ Отклонил'; cls = 'match-join-item match-join-item-declined' }
-              else if (p.responded) { st = '✓ Готов'; cls = 'match-join-item match-join-item-joined' }
+              let st = '... Ждём', cls = 'elysium-match-join-item'
+              if (p.declined) { st = '✕ Отклонил'; cls = 'elysium-match-join-item elysium-match-join-item-declined' }
+              else if (p.responded) { st = '✓ Готов'; cls = 'elysium-match-join-item elysium-match-join-item-joined' }
               return (
                 <div key={p.id} className={cls}>
-                  <span className="match-join-name">@{p.name}
-                    {p.is_organizer && <span className="match-join-badge">организатор</span>}
+                  <span className="elysium-match-join-name">@{p.name}
+                    {p.is_organizer && <span className="elysium-match-join-badge">организатор</span>}
                   </span>
-                  <span className="match-join-status">{st}</span>
+                  <span className="elysium-match-join-status">{st}</span>
                 </div>
               )
             })}
           </div>
-          {error && <p className="match-error">{error}</p>}
+          {error && <p className="elysium-match-error">{error}</p>}
           {someoneDeclined ? (
-            <div className="match-declined-notice">
+            <div className="elysium-match-declined-notice">
               <p>@{someoneDeclined.name} отклонил. Комната закрыта.</p>
-              <button type="button" className="match-submit" onClick={handleCancel}>Вернуться</button>
+              <button type="button" className="elysium-match-submit" onClick={handleCancel}>Вернуться</button>
             </div>
           ) : (
             <>
               {isOrganizer && (
-                <button type="button" className="match-submit" disabled={!allAccepted || loading} onClick={handleStartRound}>
+                <button type="button" className="elysium-match-submit" disabled={!allAccepted || loading} onClick={handleStartRound}>
                   {loading ? 'Загрузка...' : allAccepted ? 'Начать голосование' : 'Ждём всех'}
                 </button>
               )}
-              {!isOrganizer && <p className="match-subtitle">Организатор запустит голосование</p>}
-              <button type="button" className="match-cancel" onClick={handleCancel}>Отменить</button>
+              {!isOrganizer && <p className="elysium-match-subtitle">Организатор запустит голосование</p>}
+              <button type="button" className="elysium-match-cancel" onClick={handleCancel}>Отменить</button>
             </>
           )}
         </div>
       )}
 
       {phase === PHASE.VOTING && movies.length > 0 && movies[currentIndex] && (
-        <div className="match-voting">
-          <div className="match-progress"><div className="match-progress-bar" style={{ width: `${progress}%` }} /></div>
-          <p className="match-voting-info">Раунд {currentRound} · Фильм {currentIndex + 1} из {movies.length}</p>
-          <p className="match-voter">Голосует: <strong>@{currentUser?.name}</strong></p>
-          {waitingForOthers && <p className="match-voting-info">Ждём остальных...</p>}
-          <div className="match-voting-card">
-            <img src={movies[currentIndex].posterUrlPreview} alt={getMovieName(movies[currentIndex])} className="match-poster" />
-            <p className="match-name">{getMovieName(movies[currentIndex])}</p>
-            <p className="match-year">{movies[currentIndex].year}</p>
+        <div className="elysium-match-voting">
+          <div className="elysium-match-progress"><div className="elysium-match-progress-bar" style={{ width: `${progress}%` }} /></div>
+          <p className="elysium-match-voting-info">Раунд {currentRound} · Фильм {currentIndex + 1} из {movies.length}</p>
+          <p className="elysium-match-voter">Голосует: <strong>@{currentUser?.name}</strong></p>
+          {waitingForOthers && <p className="elysium-match-voting-info">Ждём остальных...</p>}
+          <div className="elysium-match-voting-card">
+            <img src={movies[currentIndex].posterUrlPreview} alt={getMovieName(movies[currentIndex])} className="elysium-match-poster" />
+            <p className="elysium-match-name">{getMovieName(movies[currentIndex])}</p>
+            <p className="elysium-match-year">{movies[currentIndex].year}</p>
           </div>
-          <div className="match-vote-buttons">
+          <div className="elysium-match-vote-buttons">
             <button
               type="button"
-              className={canVote ? 'match-vote match-vote-no' : 'match-vote match-vote-no match-vote-disabled'}
+              className={canVote ? 'elysium-match-vote elysium-match-vote-no' : 'elysium-match-vote elysium-match-vote-no elysium-match-vote-disabled'}
               onClick={() => canVote && handleVote('no')}
               disabled={!canVote}
             >✕</button>
             <button
               type="button"
-              className={canVote ? 'match-vote match-vote-yes' : 'match-vote match-vote-yes match-vote-disabled'}
+              className={canVote ? 'elysium-match-vote elysium-match-vote-yes' : 'elysium-match-vote elysium-match-vote-yes elysium-match-vote-disabled'}
               onClick={() => canVote && handleVote('yes')}
               disabled={!canVote}
             >✓</button>
           </div>
-          {myVoted === 'yes' && <p className="match-voting-info">Ты проголосовал: ✓</p>}
-          {myVoted === 'no' && <p className="match-voting-info">Ты проголосовал: ✕</p>}
-          <button type="button" className="match-cancel" onClick={handleCancel}>Отменить</button>
+          {myVoted === 'yes' && <p className="elysium-match-voting-info">Ты проголосовал: ✓</p>}
+          {myVoted === 'no' && <p className="elysium-match-voting-info">Ты проголосовал: ✕</p>}
+          <button type="button" className="elysium-match-cancel" onClick={handleCancel}>Отменить</button>
         </div>
       )}
 
       {phase === PHASE.RESULT && approved.length > 0 && (
-        <div className="match-result">
+        <div className="elysium-match-result">
           {approved.length === 1 ? (
             <>
-              <h2 className="match-heading">🎉 Ваш фильм!</h2>
-              <p className="match-subtitle">Все согласны</p>
+              <h2 className="elysium-match-heading">🎉 Ваш фильм!</h2>
+              <p className="elysium-match-subtitle">Все согласны</p>
             </>
           ) : (
             <>
-              <h2 className="match-heading">Одобрено: {approved.length}</h2>
-              <p className="match-subtitle">Раунд {currentRound}. Можно запустить ещё.</p>
+              <h2 className="elysium-match-heading">Одобрено: {approved.length}</h2>
+              <p className="elysium-match-subtitle">Раунд {currentRound}. Можно запустить ещё.</p>
             </>
           )}
-          <div className="match-approved">
+          <div className="elysium-match-approved">
             {approved.map(m => {
               const path = getMoviePath(m)
               if (!path) return null
               return (
-                <Link key={`${m.kinopoiskId}:${m.type}`} to={path} className="match-approved-item">
-                  <img src={m.posterUrlPreview} alt={getMovieName(m)} className="match-poster" />
-                  <p className="match-name">{getMovieName(m)}</p>
-                  <p className="match-year">{m.year && m.year !== 0 ? m.year : '—'}</p>
+                <Link key={`${m.kinopoiskId}:${m.type}`} to={path} className="elysium-match-approved-item">
+                  <img src={m.posterUrlPreview} alt={getMovieName(m)} className="elysium-match-poster" />
+                  <p className="elysium-match-name">{getMovieName(m)}</p>
+                  <p className="elysium-match-year">{m.year && m.year !== 0 ? m.year : '—'}</p>
                 </Link>
               )
             })}
           </div>
           {approved.length > 1 && isOrganizer && (
-            <button type="button" className="match-submit" onClick={handleNextRound} disabled={loading}>
+            <button type="button" className="elysium-match-submit" onClick={handleNextRound} disabled={loading}>
               {loading ? 'Загрузка...' : 'Голосовать ещё'}
             </button>
           )}
           {approved.length > 1 && !isOrganizer && (
-            <p className="match-subtitle">Организатор может запустить ещё раунд</p>
+            <p className="elysium-match-subtitle">Организатор может запустить ещё раунд</p>
           )}
-          <button type="button" className="match-cancel" onClick={handleCancel}>
+          <button type="button" className="elysium-match-cancel" onClick={handleCancel}>
             {approved.length === 1 ? 'Начать заново' : 'Отменить'}
           </button>
         </div>
       )}
 
       {phase === PHASE.EMPTY && (
-        <div className="match-result">
-          <h2 className="match-heading">Ничего не подошло</h2>
-          <button type="button" className="match-submit" onClick={handleCancel}>Начать заново</button>
+        <div className="elysium-match-result">
+          <h2 className="elysium-match-heading">Ничего не подошло</h2>
+          <button type="button" className="elysium-match-submit" onClick={handleCancel}>Начать заново</button>
         </div>
       )}
 
       {phase !== PHASE.SETUP && !activeRoom && (
-        <div className="match-result">
-          <h2 className="match-heading">Загрузка...</h2>
+        <div className="elysium-match-result">
+          <h2 className="elysium-match-heading">Загрузка...</h2>
           <button
             type="button"
-            className="match-submit"
+            className="elysium-match-submit"
             onClick={() => {
               localStorage.removeItem('activeRoomId')
               setPhase(PHASE.SETUP); setActiveRoom(null); setActiveRoomId(null)

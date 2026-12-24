@@ -371,10 +371,6 @@ export default function YousiumHome({ hidden = false }) {
 
   return (
     <div className="yousium-home">
-      <div
-        className="yousium-home-search-section"
-        aria-label="Поиск каналов YouTube"
-      >
         <div className="yousium-home-search-box">
           <Search size={21} />
 
@@ -398,7 +394,6 @@ export default function YousiumHome({ hidden = false }) {
             </button>
           )}
         </div>
-      </div>
 
       {error && (
         <div className="yousium-home-error-banner">

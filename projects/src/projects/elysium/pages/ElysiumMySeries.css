@@ -1,0 +1,505 @@
+.elysium-mySeries-body {
+  padding-bottom: 60px;
+  flex: 1;
+  width: 100%;
+  max-width: 600px;
+  min-width: 0;
+}
+
+.elysium-mySeries-header-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.elysium-mySeries-title {
+  font-size: 27px;
+  font-weight: bold;
+  color: var(--dop);
+  margin: 0 0 8px;
+  text-align: center;
+}
+
+.elysium-mySeries-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  background: var(--middle);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--dop);
+  color: var(--dop);
+}
+
+.elysium-mySeries-sort-select {
+  min-width: 0;
+  max-width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--dop);
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.elysium-mySeries-sort-select option {
+  background: var(--middle);
+  color: var(--dop);
+}
+
+.elysium-mySeries-empty {
+  text-align: center;
+  padding: 40px;
+  color: #888;
+  font-size: 16px;
+  background: var(--middle);
+  border-radius: 12px;
+  margin: 0;
+}
+
+.elysium-mySeries-empty-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.elysium-mySeries-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--elysium);
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 35px;
+  text-decoration: none;
+}
+
+.elysium-mySeries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.elysium-mySeries-card {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--middle);
+  border-radius: 12px;
+  padding: 10px;
+  border: 1px solid var(--dop);
+  align-items: center;
+  box-shadow: 0 1px 3px var(--dop);
+}
+
+.elysium-mySeries-card-image-link {
+  display: block;
+  width: 130px;
+  height: 80px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--leader);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.elysium-mySeries-poster-wrap {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.elysium-mySeries-poster-progress {
+  display: none;
+}
+
+.elysium-mySeries-card-image-link img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.elysium-mySeries-info-all {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+
+.elysium-mySeries-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.elysium-mySeries-name {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--dop);
+  text-decoration: none;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.elysium-mySeries-done {
+  color: #22c55e;
+  font-weight: 600;
+  font-size: 15px;
+  margin: 6px 0 0;
+}
+
+.elysium-mySeries-next {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.elysium-mySeries-next-meta {
+  font-size: 14px;
+  color: #888;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.elysium-mySeries-next-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dop);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.elysium-mySeries-btn-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.elysium-mySeries-btn-dropped,
+.elysium-mySeries-btn-mark {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.elysium-mySeries-btn-dropped {
+  border: 2px solid var(--elysium);
+  color: var(--elysium);
+}
+
+.elysium-mySeries-btn-mark {
+  border: 2px solid #22c55e;
+  color: #22c55e;
+}
+
+.elysium-mySeries-btn-dropped:disabled,
+.elysium-mySeries-btn-mark:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.elysium-mySeries-stats {
+  width: 110px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-left: 1px solid var(--dop);
+  padding-left: 12px;
+  min-width: 0;
+}
+
+.elysium-mySeries-stat {
+  text-align: center;
+}
+
+.elysium-mySeries-stat-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--elysium);
+  line-height: 1;
+}
+
+.elysium-mySeries-stat-label {
+  font-size: 12px;
+  color: #888;
+  padding-left: 10px;
+}
+
+.elysium-mySeries-progress-bar {
+  width: 100%;
+  height: 5px;
+  background: var(--leader);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.elysium-mySeries-progress-fill {
+  height: 100%;
+  background: var(--elysium);
+  border-radius: 3px;
+  transition: width 0.2s ease;
+}
+
+.elysium-mySeries-progress-text {
+  font-size: 12px;
+  color: #888;
+  white-space: nowrap;
+}
+
+.elysium-mySeries-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  padding: 12px;
+}
+
+.elysium-mySeries-page-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--elysium);
+  background: var(--middle);
+  border: 2px solid var(--elysium);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.elysium-mySeries-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.elysium-mySeries-page-info {
+  font-size: 14px;
+  color: var(--dop);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .elysium-mySeries-card {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .elysium-mySeries-card-image-link {
+    width: 90px;
+    height: 50px;
+  }
+
+  .elysium-mySeries-info-all {
+    flex: 1;
+    min-width: 0;
+    gap: 5px;
+    align-items: center;
+    margin-right: 0;
+  }
+
+  .elysium-mySeries-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .elysium-mySeries-name {
+    font-size: 16px;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .elysium-mySeries-next-meta {
+    font-size: 12px;
+  }
+
+  .elysium-mySeries-next-title {
+    font-size: 13px;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .elysium-mySeries-done {
+    font-size: 13px;
+  }
+
+  .elysium-mySeries-btn-group {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .elysium-mySeries-btn-dropped {
+    width: 25px;
+    height: 25px;
+  }
+
+  .elysium-mySeries-btn-mark {
+    width: 35px;
+    height: 35px;
+  }
+
+  .elysium-mySeries-poster-progress {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--elysium);
+  }
+
+  .elysium-mySeries-stats {
+    display: none;
+  }
+
+  .elysium-mySeries-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .elysium-mySeries-stat-value {
+    font-size: 20px;
+  }
+
+  .elysium-mySeries-stat-label {
+    padding-left: 0;
+    font-size: 11px;
+  }
+
+  .elysium-mySeries-progress-bar {
+    display: none;
+  }
+
+  .elysium-mySeries-progress-text {
+    font-size: 13px;
+    color: var(--dop);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .elysium-mySeries-pagination {
+    padding: 12px 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .elysium-mySeries-title {
+    font-size: 24px;
+  }
+
+  .elysium-mySeries-sort {
+    max-width: calc(100vw - 32px);
+  }
+
+  .elysium-mySeries-sort-select {
+    font-size: 12px;
+  }
+
+  .elysium-mySeries-card {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .elysium-mySeries-card-image-link {
+    width: 72px;
+    height: 40px;
+  }
+
+  .elysium-mySeries-name {
+    font-size: 14px;
+  }
+
+  .elysium-mySeries-next-meta {
+    font-size: 10px;
+  }
+
+  .elysium-mySeries-next-title {
+    font-size: 12px;
+  }
+
+  .elysium-mySeries-btn-dropped {
+    width: 22px;
+    height: 22px;
+  }
+
+  .elysium-mySeries-btn-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .elysium-mySeries-btn-dropped svg,
+  .elysium-mySeries-btn-mark svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .elysium-mySeries-stats {
+    gap: 7px;
+  }
+
+  .elysium-mySeries-stat-value {
+    font-size: 18px;
+  }
+
+  .elysium-mySeries-stat-label,
+  .elysium-mySeries-progress-text {
+    font-size: 10px;
+  }
+
+  .elysium-mySeries-page-btn,
+  .elysium-mySeries-page-info {
+    font-size: 11px;
+  }
+}

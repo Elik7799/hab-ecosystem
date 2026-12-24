@@ -246,36 +246,31 @@ export default function ElysiumMain() {
   const categoryName = CATEGORIES.find(c => c.value === category)?.label || 'Популярное (все)'
 
   return (
-    <div className="main-body">
-      <h1 className="main-title">{isSearching ? 'Результаты поиска' : categoryName}</h1>
+    <div className='elysium-main'>
 
-      <div className="main-searchbox">
-        <input
-          type="text"
-          className="main-searchinput"
-          placeholder="Введите название..."
-          value={query}
-          onChange={handleSearchChange}
-        />
+      <h1 className='elysium-main-title'>{isSearching ? 'Результаты поиска' : categoryName}</h1>
+
+      <div className='elysium-main-searchbox'>
+        <input type="text" className="elysium-main-search-inp" placeholder="Введите название..." value={query} onChange={handleSearchChange} />
         {query && (
-          <button type="button" className="main-searchclear" onClick={handleClearSearch}>✕</button>
+          <button type="button" className="elysium-main-search-clear" onClick={handleClearSearch}>✕</button>
         )}
       </div>
 
       {!isSearching && (
-        <div className="main-category-row">
-          <select value={category} onChange={e => setCategory(e.target.value)} className="main-select">
+        <div className="elysium-main-categorys">
+          <select value={category} onChange={e => setCategory(e.target.value)} className="elysium-main-category-select">
             {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
           </select>
         </div>
       )}
 
       {loading && <MovieGridSkeleton count={20} />}
-      {error && <p className="main-state">{error}</p>}
+      {error && <p className="elysium-main-error">{error}</p>}
 
       {!loading && !error && movies.length > 0 && (
         <>
-          <div className="main-moviesgrid">
+          <div className="elysium-main-content">
             {movies.map(movie => {
               const path = getMoviePath(movie)
               if (!path) return null
@@ -283,45 +278,49 @@ export default function ElysiumMain() {
                 <Link
                   key={`${movie.kinopoiskId}:${movie.type}`}
                   to={path}
-                  className={`main-moviecard status-${movie.status || 'not_watched'}`}
+                  className={`elysium-main-moviecard status-${movie.status || 'not_watched'}`}
                 >
                   <img
                     src={movie.posterUrlPreview || 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png'}
                     alt={getMovieName(movie)}
-                    className="main-movieposter"
+                    className="elysium-main-movieposter"
                     loading="lazy"
                     onError={e => { e.target.src = 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png' }}
                   />
-                  <div className="main-movieinfo">
-                    <p className="main-moviename">{getMovieName(movie)}</p>
-                    <p className="main-movieyear">{movie.year && movie.year !== 0 ? movie.year : '—'}</p>
+                  <div className="elysium-main-movieinfo">
+                    <p className="elysium-main-moviename">{getMovieName(movie)}</p>
+                    <p className="elysium-main-movieyear">{movie.year && movie.year !== 0 ? movie.year : '—'}</p>
                   </div>
                 </Link>
               )
             })}
           </div>
 
-          {!isSearching && hasMore && (
-            <div className="main-loadmore">
-              <button
-                type="button"
-                className="main-loadmore-btn"
-                onClick={handleLoadMore}
-                disabled={loadingMore}
-              >
-                {loadingMore ? 'Загрузка...' : 'Показать ещё'}
-              </button>
-              <p className="main-loadmore-info">Страница {page} из {totalPages}</p>
-            </div>
+          {!loading && !error && movies.length > 0 && (
+            <>
+              {!isSearching && hasMore && (
+                <div className="elysium-main-pagin">
+                  <button
+                    type="button"
+                    className="elysium-main-pagin-btn"
+                    onClick={handleLoadMore}
+                    disabled={loadingMore}
+                  >
+                    {loadingMore ? 'Загрузка...' : 'Показать ещё'}
+                  </button>
+                  <p className="elysium-main-pagin-info">Страница {page} из {totalPages}</p>
+                </div>
+              )}
+            </>
           )}
         </>
       )}
 
       {!loading && !error && movies.length === 0 && isSearching && query.trim() && (
-        <p className="main-state">Ничего не найдено</p>
+        <p className="elysium-main-state">Ничего не найдено</p>
       )}
       {!loading && !error && movies.length === 0 && !isSearching && (
-        <p className="main-state">В этой категории ничего нет</p>
+        <p className="elysium-main-state">В этой категории ничего нет</p>
       )}
     </div>
   )

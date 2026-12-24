@@ -1,0 +1,59 @@
+.global-header {
+  top: 0;
+  position: fixed;
+  padding: 10px 20px;
+  background-color: var(--middle);
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 60px;
+  border-bottom: 1px solid var(--dop);
+  z-index: 1000;
+  transition: transform 0.25s ease;
+  will-change: transform;
+}
+
+.global-header-hidden {
+  transform: translateY(-100%);
+}
+
+.global-logo-block {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
+.global-logo-H {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--leader);
+  border: 1px solid var(--dop);
+  border-radius: 16px;
+  font-weight: 800;
+  font-size: 24px;
+  color: var(--dop);
+}
+
+.global-logo-txt {
+  font-weight: 800;
+  font-size: 24px;
+}
+
+.global-theme {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 16px;
+  background: var(--leader);
+  border: 1px solid var(--dop);
+  color: var(--dop);
+  cursor: pointer;
+  transition: 0.2s;
+}

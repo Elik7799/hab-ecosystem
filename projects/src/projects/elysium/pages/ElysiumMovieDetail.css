@@ -1,23 +1,23 @@
-.moviedetail-error {
+.elysium-moviedetail-error {
   text-align: center;
   padding: 60px 20px;
   font-size: 16px;
   color: var(--dop);
 }
 
-.loginbutton {
+.elysium-moviedetail-error-back {
   background: none;
   border: none;
   cursor: pointer;
 }
 
-.moviedetail {
-  padding: 80px 10px 80px;
+.elysium-moviedetail {
+  padding-bottom: 60px;
   flex: 1;
   width: 100%;
 }
 
-.moviedetail-back {
+.elysium-moviedetail-back {
   display: inline-block;
   color: var(--elysium);
   text-decoration: none;
@@ -25,43 +25,43 @@
   font-size: 14px;
 }
 
-.moviedetail-top {
+.elysium-moviedetail-top {
   display: flex;
   gap: 20px;
   margin-bottom: 30px;
   flex-wrap: wrap;
 }
 
-.moviedetail-poster {
+.elysium-moviedetail-poster {
   flex-shrink: 0;
   width: 200px;
 }
 
-.moviedetail-poster > img {
+.elysium-moviedetail-poster > img {
   width: 100%;
   border-radius: 16px;
-  box-shadow: 0 8px 10px var(--dop);
+  box-shadow: 0 2px 6px var(--dop);
   display: block;
 }
 
-.moviedetail-info {
+.elysium-moviedetail-info {
   flex: 1;
 }
 
-.moviedetail-title {
-  font-size: 25px;
+.elysium-moviedetail-title {
+  font-size: 27px;
   font-weight: bold;
   color: var(--dop);
   margin-bottom: 8px;
 }
 
-.moviedetail-subtitle {
+.elysium-moviedetail-subtitle {
   font-size: 16px;
   color: #888;
   margin-bottom: 8px;
 }
 
-.moviedetail-meta {
+.elysium-moviedetail-meta {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
@@ -70,19 +70,19 @@
   color: #555;
 }
 
-.moviedetail-rating {
+.elysium-moviedetail-rating {
   color: var(--elysium);
   font-weight: bold;
 }
 
-.moviedetail-statuses {
+.elysium-moviedetail-statuses {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 15px;
 }
 
-.moviedetail-statusbtn {
+.elysium-moviedetail-statusbtn {
   padding: 10px 15px;
   font-size: 14px;
   font-weight: 600;
@@ -93,62 +93,58 @@
   cursor: pointer;
 }
 
-.moviedetail-statusbtnactive {
-  background: var(--elysium);
-  color: white;
-}
-
-.moviedetail-description {
+.elysium-moviedetail-description {
   font-size: 14px;
   line-height: 1.5;
   color: #444;
 }
 
-.moviedetail-details {
+.elysium-moviedetail-details {
   margin-bottom: 30px;
 }
 
-.moviedetail-heading {
+.elysium-moviedetail-heading {
   font-size: 20px;
   font-weight: bold;
   color: var(--dop);
   margin-bottom: 20px;
   padding-bottom: 10px;
-  border-bottom: 2px solid rgba(199, 0, 0, 0.2);
+  border-bottom: 2px solid var(--elysium);
 }
 
-.moviedetail-grid {
+.elysium-moviedetail-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 20px;
 }
 
-.moviedetail-item {
+.elysium-moviedetail-item {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.moviedetail-label {
+.elysium-moviedetail-label {
   font-size: 12px;
   color: #888;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
-.moviedetail-value {
+.elysium-moviedetail-value {
   font-size: 14px;
   color: var(--dop);
   font-weight: 500;
 }
 
-.moviedetail-seasons {
+.elysium-moviedetail-seasons {
   margin-bottom: 30px;
 }
 
-.season-bulk-btn {
+.elysium-moviedetail-season-bulk-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   background: rgba(46, 204, 113, 0.1);
   color: rgb(46, 204, 113);
@@ -160,24 +156,25 @@
   cursor: pointer;
 }
 
-.season-block {
+.elysium-moviedetail-season-block {
   margin-bottom: 15px;
-  background: var(--card-bg);
+  background: var(--leader);
   border-radius: 12px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--dop);
   overflow: hidden;
 }
 
-.season-header {
+.elysium-moviedetail-season-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 15px;
   cursor: pointer;
-  background: rgba(0, 0, 0, 0.02);
+  background: var(--middle);
+  margin-bottom: 8px;
 }
 
-.season-title {
+.elysium-moviedetail-season-title {
   font-size: 18px;
   font-weight: bold;
   margin: 0;
@@ -186,45 +183,45 @@
   gap: 10px;
 }
 
-.season-progress {
+.elysium-moviedetail-season-progress {
   font-size: 14px;
   color: #888;
   font-weight: normal;
 }
 
-.season-toggle-icon {
+.elysium-moviedetail-season-toggle-icon {
   font-size: 12px;
   color: #888;
 }
 
-.episodes-list {
+.elysium-moviedetail-episodes-list {
   display: flex;
   flex-direction: column;
   padding: 0 15px 15px 15px;
   gap: 8px;
 }
 
-.episode-item {
+.elysium-moviedetail-episode-item {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 10px 12px;
-  background: rgba(0, 0, 0, 0.01);
+  background: var(--middle);
   border-radius: 8px;
   cursor: pointer;
   border: 1px solid transparent;
 }
 
-.episode-item.watched {
+.elysium-moviedetail-episode-item.watched {
   opacity: 0.6;
 }
 
-.episode-item.not-aired {
+.elysium-moviedetail-episode-item.not-aired {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-.episode-checkbox {
+.elysium-moviedetail-episode-checkbox {
   width: 22px;
   height: 22px;
   border-radius: 6px;
@@ -237,41 +234,49 @@
   margin-top: 2px;
 }
 
-.episode-item.watched .episode-checkbox {
+.elysium-moviedetail-episode-item.watched .elysium-moviedetail-episode-checkbox {
   background: rgb(46, 204, 113);
   border-color: rgb(46, 204, 113);
 }
 
-.episode-info {
+.elysium-moviedetail-episode-info {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+  flex: 1;
 }
 
-.episode-name-main {
+.elysium-moviedetail-episode-name-main {
+  display: block;
   font-weight: 600;
   font-size: 15px;
-  color: var(--text-color);
+  color: var(--dop);
   line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  max-width: 100%;
 }
 
-.episode-subtitle {
+.elysium-moviedetail-episode-subtitle {
   font-size: 13px;
   color: #888;
 }
 
-.episode-status {
+.elysium-moviedetail-episode-status {
   font-size: 12px;
   color: var(--elysium);
   font-weight: 600;
   margin-top: 2px;
 }
 
-.moviedetail-similars {
+.elysium-moviedetail-similars {
   margin-bottom: 30px;
 }
 
-.moviedetail-moviesscroll {
+.elysium-moviedetail-moviesscroll {
   display: flex;
   flex-direction: row;
   gap: 15px;
@@ -282,34 +287,33 @@
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: rgba(199, 0, 0, 0.4) transparent;
+  scrollbar-color: var(--elysium) transparent;
   cursor: auto;
   user-select: auto;
   -webkit-user-select: auto;
 }
 
-.moviedetail-moviesscroll::-webkit-scrollbar {
+.elysium-moviedetail-moviesscroll::-webkit-scrollbar {
   height: 7px;
 }
 
-.moviedetail-moviesscroll::-webkit-scrollbar-track {
+.elysium-moviedetail-moviesscroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.moviedetail-moviesscroll::-webkit-scrollbar-thumb {
-  background: rgba(199, 0, 0, 0.4);
+.elysium-moviedetail-moviesscroll::-webkit-scrollbar-thumb {
+  background: var(--elysium);
   border-radius: 10px;
 }
 
-.moviedetail-moviesscroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(199, 0, 0, 0.7);
+.elysium-moviedetail-moviesscroll::-webkit-scrollbar-thumb:hover {
+  background: var(--elysium);
 }
 
-.moviedetail-moviecard {
-  background-color: rgba(199, 0, 0, 0.24);
+.elysium-moviedetail-moviecard {
+  background-color: var(--not);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 2px 8px var(--dop);
   cursor: pointer;
   width: 200px;
   height: 360px;
@@ -317,23 +321,23 @@
   flex-shrink: 0;
 }
 
-.moviedetail-moviecardhorizontal {
+.elysium-moviedetail-moviecardhorizontal {
   flex-shrink: 0;
 }
 
-.moviedetail-movieposter {
+.elysium-moviedetail-movieposter {
   width: 200px;
   display: block;
   aspect-ratio: 2 / 3;
   object-fit: cover;
 }
 
-.moviedetail-movieinfo {
+.elysium-moviedetail-movieinfo {
   padding: 8px;
   text-decoration: none;
 }
 
-.moviedetail-moviename {
+.elysium-moviedetail-moviename {
   font-size: 14px;
   font-weight: 600;
   color: var(--dop);
@@ -346,78 +350,83 @@
   text-decoration: none;
 }
 
-.moviedetail-moviecard.status-want_to_watch {
-  background-color: rgba(199, 152, 0, 0.24);
+.elysium-moviedetail-moviecard.status-want_to_watch {
+  background-color: var(--want);
 }
 
-.moviedetail-moviecard.status-watched {
-  background-color: rgba(7, 199, 0, 0.24);
+.elysium-moviedetail-moviecard.status-watched {
+  background-color: var(--watched);
 }
 
-.moviedetail-moviecard.status-watching {
-  background-color: rgba(51, 153, 255, 0.15);
+.elysium-moviedetail-moviecard.status-watching {
+  background-color: var(--watch);
 }
 
-.moviedetail-moviecard.status-dropped {
-  background-color: var(--dropped);
+.elysium-moviedetail-moviecard.status-dropped {
+  background-color: var(--drop);
 }
 
-.dragging {
+.elysium-moviedetail-dragging {
   cursor: grabbing;
   user-select: none;
 }
 
-.status-dropped-btn {
+.elysium-moviedetail-status-dropped-btn {
   color: var(--elysium);
   border-color: var(--elysium);
 }
 
+.elysium-moviedetail-statusbtnactive {
+  background: var(--elysium);
+  color: white;
+}
+
 @media (max-width: 768px) {
-    .moviedetail-moviecard {
+    .elysium-moviedetail-moviecard {
         width: 140px;
         height: 285px;
     }
 
-    .moviedetail-movieposter {
+    .elysium-moviedetail-movieposter {
         width: 140px;
     }
 
-    .moviedetail-top {
+    .elysium-moviedetail-top {
         flex-direction: column;
         align-items: center;
         gap: 16px;
     }
 
-    .moviedetail-poster {
+    .elysium-moviedetail-poster {
         width: 200px;
         max-width: 60vw;
         align-self: center;
     }
 
-    .moviedetail-info {
+    .elysium-moviedetail-info {
         width: 100%;
         flex: 1 1 auto;
     }
 
-    .moviedetail-title {
+    .elysium-moviedetail-title {
         font-size: 22px;
         text-align: center;
     }
 
-    .moviedetail-subtitle {
+    .elysium-moviedetail-subtitle {
         text-align: center;
         margin-bottom: 12px;
     }
 
-    .moviedetail-meta {
+    .elysium-moviedetail-meta {
         justify-content: center;
     }
 
-    .moviedetail-statuses {
+    .elysium-moviedetail-statuses {
         justify-content: center;
     }
 
-    .moviedetail-description {
+    .elysium-moviedetail-description {
         margin-top: 12px;
         font-size: 14px;
         line-height: 1.55;
@@ -426,25 +435,43 @@
 }
 
 @media (max-width: 480px) {
-    .moviedetail-moviecard {
+    .elysium-moviedetail-moviecard {
         width: 130px;
         height: 270px;
     }
 
-    .moviedetail-movieposter {
+    .elysium-moviedetail-movieposter {
         width: 130px;
     }
 
-    .moviedetail-poster {
+    .elysium-moviedetail-poster {
         width: 160px;
     }
 
-    .moviedetail-title {
+    .elysium-moviedetail-title {
         font-size: 20px;
     }
 
-    .moviedetail-statusbtn {
+    .elysium-moviedetail-episode-name-main {
+      font-size: 14px;
+    }
+    .elysium-moviedetail-episode-subtitle {
+      font-size: 12px;
+    }
+
+    .elysium-moviedetail-statusbtn {
         padding: 8px 12px;
         font-size: 13px;
+    }
+
+    .elysium-moviedetail-season-title,
+    .elysium-moviedetail-season-progress  {
+      font-size: 11px;
+    }
+
+    .elysium-moviedetail-season-bulk-btn {
+      font-size: 11px;
+      gap: 3px;
+      padding: 4px;
     }
 }

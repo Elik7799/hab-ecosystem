@@ -10,38 +10,38 @@ import './components/ElysiumFooter.css'
 import ElysiumProtectedRoute from './components/ElysiumProtectedRoute'
 import './components/ElysiumProtectedRoute.css'
 
-import ElysiumDroppedSeries from './pages/DroppedSeries'
-import './pages/DroppedSeries.css'
+import ElysiumDroppedSeries from './pages/ElysiumDroppedSeries'
+import './pages/ElysiumDroppedSeries.css'
 
-import ElysiumFriends from './pages/Friends'
-import './pages/Friends.css'
+import ElysiumFriends from './pages/ElysiumFriends'
+import './pages/ElysiumFriends.css'
 
-import ElysiumImport from './pages/Import'
-import './pages/Import.css'
+import ElysiumImport from './pages/ElysiumImport'
+import './pages/ElysiumImport.css'
 
 import ElysiumLogin from './pages/ElysiumLogin'
 import './pages/ElysiumLogin.css'
 
-import ElysiumMain from './pages/Main'
-import './pages/Main.css'
+import ElysiumMain from './pages/ElysiumMain'
+import './pages/ElysiumMain.css'
 
-import ElysiumMatch from './pages/Match'
-import './pages/Match.css'
+import ElysiumMatch from './pages/ElysiumMatch'
+import './pages/ElysiumMatch.css'
 
-import ElysiumMovieDetail from './pages/MovieDetail'
-import './pages/MovieDetail.css'
+import ElysiumMovieDetail from './pages/ElysiumMovieDetail'
+import './pages/ElysiumMovieDetail.css'
 
-import ElysiumMyMovies from './pages/MyMovies'
-import './pages/MyMovies.css'
+import ElysiumMyMovies from './pages/ElysiumMyMovies'
+import './pages/ElysiumMyMovies.css'
 
-import ElysiumMySeries from './pages/MySeries'
-import './pages/MySeries.css'
+import ElysiumMySeries from './pages/ElysiumMySeries'
+import './pages/ElysiumMySeries.css'
 
-import ElysiumMySeriesPlanned from './pages/MySeriesPlanned'
-import './pages/MySeriesPlanned.css'
+import ElysiumMySeriesPlanned from './pages/ElysiumMySeriesPlanned'
+import './pages/ElysiumMySeriesPlanned.css'
 
-import ElysiumProfile from './pages/Profile'
-import './pages/Profile.css'
+import ElysiumProfile from './pages/ElysiumProfile'
+import './pages/ElysiumProfile.css'
 
 import ElysiumRegister from './pages/ElysiumRegister'
 import './pages/ElysiumRegister.css'

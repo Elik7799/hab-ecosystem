@@ -1,11 +1,11 @@
-.friends-body {
-  padding: 80px 10px 80px;
+.elysium-friends-body {
+  padding-bottom: 60px;
   width: 100%;
   max-width: 800px;
   margin: 0 auto;
 }
 
-.friends-empty {
+.elysium-friends-empty {
   text-align: center;
   color: var(--dop);
   font-size: 14px;
@@ -14,28 +14,28 @@
   border-radius: 12px;
 }
 
-.friends-title {
-  font-size: 25px;
+.elysium-friends-title {
+  font-size: 27px;
   font-weight: bold;
   color: var(--dop);
   margin-bottom: 25px;
   text-align: center;
 }
 
-.friends-error {
+.elysium-friends-error {
   color: var(--elysium);
   font-size: 13px;
   margin-top: 10px;
 }
 
-.friends-search {
+.elysium-friends-search {
   margin-bottom: 25px;
   padding: 20px;
   background: var(--middle);
   border-radius: 16px;
 }
 
-.friends-heading {
+.elysium-friends-heading {
   font-size: 20px;
   font-weight: bold;
   color: var(--dop);
@@ -43,9 +43,10 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  justify-content: center;
 }
 
-.friends-searchform {
+.elysium-friends-searchform {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
@@ -54,7 +55,7 @@
   margin: 0;
 }
 
-.friends-searchinput {
+.elysium-friends-searchinput {
   width: 80%;
   padding: 10px 15px;
   font-size: 14px;
@@ -67,12 +68,12 @@
   color: var(--dop);
 }
 
-.friends-searchinput:focus {
+.elysium-friends-searchinput:focus {
   border-color: var(--elysium);
   box-shadow: 0 0 0 3px rgba(199, 0, 0, 0.15);
 }
 
-.friends-searchbtn {
+.elysium-friends-searchbtn {
   padding: 12px 16px;
   background-color: var(--elysium);
   color: white;
@@ -85,11 +86,11 @@
   white-space: nowrap;
 }
 
-.friends-searchbtn:active {
+.elysium-friends-searchbtn:active {
   transform: scale(0.98);
 }
 
-.friends-card {
+.elysium-friends-card {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -97,28 +98,30 @@
   padding: 15px 20px;
   background: var(--middle);
   border-radius: 12px;
-  box-shadow: 0 2px 8px var(--dop);
-  flex-wrap: wrap;
+  box-shadow: 0 1px 3px var(--dop);
   margin-top: 12px;
 }
 
-.friends-info {
+.elysium-friends-info {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
   flex: 1;
-  min-width: 150px;
 }
 
-.friends-name-link {
+.elysium-friends-name-link {
   font-size: 20px;
   font-weight: 600;
   color: var(--dop);
   text-decoration: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.online-dot {
+.elysium-friends-online-dot {
   display: inline-block;
   width: 10px;
   height: 10px;
@@ -137,7 +140,7 @@
   }
 }
 
-.friends-actionprimary {
+.elysium-friends-actionprimary {
   padding: 6px 10px;
   font-size: 14px;
   font-weight: 600;
@@ -150,11 +153,11 @@
   border-color: var(--elysium);
 }
 
-.friends-section {
+.elysium-friends-section {
   margin-bottom: 25px;
 }
 
-.friends-count {
+.elysium-friends-count {
   background: var(--elysium);
   color: white;
   font-size: 14px;
@@ -163,19 +166,19 @@
   font-weight: 600;
 }
 
-.friends-list {
+.elysium-friends-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.friends-actions {
+.elysium-friends-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.friends-actionsecondary {
+.elysium-friends-actionsecondary {
   padding: 6px 10px;
   font-size: 14px;
   font-weight: 600;
@@ -188,7 +191,7 @@
   border-color: #ccc;
 }
 
-.friends-actiondanger {
+.elysium-friends-actiondanger {
   padding: 6px 10px;
   font-size: 14px;
   font-weight: 600;

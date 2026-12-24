@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { getMovieName } from '../../../utils/ElysiumMovieName'
 

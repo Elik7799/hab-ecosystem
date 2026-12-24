@@ -264,7 +264,7 @@ export default function CluedoApp() {
         {renderBlock('Где?', 'room', ROOMS)}
       </div>
 
-      <div className='cluedo-footer'>
+      <div className='global-footer'>
         <button type="button" className="cluedo-newgame" onClick={handleNewGame}>
           <RotateCcw size={18} />
           <span>Новая игра</span>

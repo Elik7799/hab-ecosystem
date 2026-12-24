@@ -1,8 +1,8 @@
 .elysium-register-main {
-    padding: 0 20px;
     display: flex;
     justify-content: center;
     align-items: center;
+    width: 100%;
 }
 
 .elysium-register-form {
@@ -30,7 +30,7 @@
 .elysium-register-title {
     color: var(--dop);
     letter-spacing: 0;
-    font-size: 32px;
+    font-size: 27px;
     line-height: 1.2;
     font-weight: 700;
 }
@@ -61,7 +61,7 @@
     width: 100%;
     border: 1px solid var(--dop);
     color: var(--leader);
-
+    font-size: 16px;
 }
 
 .elysium-register-row-inp:focus {
@@ -70,7 +70,7 @@
 }
 
 .elysium-register-error {
-    color: #ff7777;
+    color: var(--error);
     font-size: 15px;
 }
 

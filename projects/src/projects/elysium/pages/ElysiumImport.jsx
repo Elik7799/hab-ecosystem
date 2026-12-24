@@ -60,30 +60,28 @@ export default function ElysiumImport() {
   }
 
   return (
-    <div className="import-body">
-      <h1 className="import-title">Импорт фильмов</h1>
+    <div className="elysium-import-body">
+      <h1 className="elysium-import-title">Импорт фильмов</h1>
 
-      <div className="import-instruction">
-        <h2>Инструкция</h2>
-        <p>Для импорта ваших фильмов подготовьте файл в формате <strong>.xlsx</strong></p>
+      <div className="elysium-import-instruction">
+        <h4>Для импорта ваших фильмов подготовьте файл в формате <strong>.xlsx</strong></h4>
+        <h4>В таблице должно быть:</h4>
         <ul>
-          <li>В таблице должно быть:</li>
-          <li> — <strong>название (original_name / ru_name);</strong></li>
-          <li> — <strong>год (year)</strong> выхода;</li>
-          <li> — <strong>статус</strong>: <strong>"Посмотрел"</strong> или <strong>"Буду смотреть"</strong>;</li>
+          <li> — название;</li>
+          <li> — год выхода;</li>
+          <li> — статус: "Посмотрел" или "Буду смотреть";</li>
         </ul>
-        <p>Файлы других форматов не принимаются.</p>
       </div>
 
       {isSuccess ? (
-        <div className="import-success">
+        <div className="elysium-import-success">
           <CheckCircle size={48} color="#22c55e" />
           <h2>Файл отправлен!</h2>
           <p>Изменения будут проведены в ближайшее время.</p>
-          <Link to="/elysium" className="import-btn">Вернуться на главную</Link>
+          <Link to="/elysium" className="elysium-import-btn">Вернуться на главную</Link>
         </div>
       ) : (
-        <div className="import-upload-area">
+        <div className="elysium-import-upload-area">
           <input
             type="file"
             accept=".xlsx"
@@ -93,7 +91,7 @@ export default function ElysiumImport() {
           />
           
           <div 
-            className="import-dropzone" 
+            className="elysium-import-dropzone" 
             onClick={() => fileInputRef.current?.click()}
           >
             <FileSpreadsheet size={48} color="#c70000" />
@@ -102,13 +100,13 @@ export default function ElysiumImport() {
           </div>
 
           {file && (
-            <div className="import-file-info">
+            <div className="elysium-import-file-info">
               <span>Выбран файл: <strong>{file.name}</strong></span>
             </div>
           )}
 
           <button 
-            className="import-submit-btn"
+            className="elysium-import-submit-btn"
             onClick={handleSubmit}
             disabled={!file || isLoading}
           >

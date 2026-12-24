@@ -1,11 +1,19 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Link } from 'react-router-dom' // <-- Link уже был, он нужен
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/ElysiumAuthContext'
 import { useSocket } from '../context/ElysiumSocketContext'
 import { showSuccess, showError } from '../../../utils/ElysiumToast'
-import { useScrollRestore } from '../../../utils/ElysiumScroll' // <-- Добавлен импорт для скролла
+import { useScrollRestore } from '../../../utils/ElysiumScroll'
 
 const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
+
+// Модульный кэш: живёт, пока SPA не перезагружена.
+// Переходы между страницами — сохраняется.
+// Полная перезагрузка страницы — сбрасывается.
+let cachedSearch = {
+  searchName: '',
+  searchResult: null,
+}
 
 export default function ElysiumFriends() {
   const { token, user: currentUser } = useAuth()
@@ -13,38 +21,25 @@ export default function ElysiumFriends() {
 
   const [friends, setFriends] = useState([])
   const [requests, setRequests] = useState([])
-  
-  // Инициализируем состояния из sessionStorage, чтобы они не слетали при возврате
-  const [searchName, setSearchName] = useState(() => 
-    sessionStorage.getItem('friends-search-name') || ''
-  )
-  const [searchResult, setSearchResult] = useState(() => {
-    try {
-      const saved = sessionStorage.getItem('friends-search-result')
-      return saved ? JSON.parse(saved) : null
-    } catch { return null }
-  })
+
+  // Инициализируем из модульного кэша (переживает route-переходы)
+  const [searchName, setSearchName] = useState(cachedSearch.searchName)
+  const [searchResult, setSearchResult] = useState(cachedSearch.searchResult)
 
   const [searchError, setSearchError] = useState('')
   const [searching, setSearching] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Восстанавливаем скролл после загрузки друзей
   useScrollRestore('friends-scroll-y', !loading)
 
-  // Сохраняем введенный ник в sessionStorage
+  // Синхронизируем локальный стейт с модульным кэшем
   useEffect(() => {
-    sessionStorage.setItem('friends-search-name', searchName)
+    cachedSearch.searchName = searchName
   }, [searchName])
 
-  // Сохраняем найденный результат в sessionStorage
   useEffect(() => {
-    if (searchResult) {
-      sessionStorage.setItem('friends-search-result', JSON.stringify(searchResult))
-    } else {
-      sessionStorage.removeItem('friends-search-result')
-    }
+    cachedSearch.searchResult = searchResult
   }, [searchResult])
 
   const loadFriends = useCallback(async () => {
@@ -70,9 +65,7 @@ export default function ElysiumFriends() {
 
   useEffect(() => {
     if (!socket) return
-    const handleUpdate = () => {
-      loadFriends()
-    }
+    const handleUpdate = () => loadFriends()
     socket.on('friends:updated', handleUpdate)
     return () => socket.off('friends:updated', handleUpdate)
   }, [socket, loadFriends])
@@ -88,20 +81,17 @@ export default function ElysiumFriends() {
     }
 
     setSearching(true)
-
     try {
       const res = await fetch(
         `${API_URL_BACKEND}/users/search?name=${encodeURIComponent(searchName)}`,
         { headers: { Authorization: `Bearer ${token}` } }
       )
-
       const data = await res.json()
 
       if (!res.ok) {
         setSearchError(data.error || 'Пользователь не найден')
         return
       }
-
       setSearchResult(data)
     } catch (err) {
       setSearchError('Ошибка поиска')
@@ -123,17 +113,18 @@ export default function ElysiumFriends() {
       })
 
       const data = await res.json()
-
       if (!res.ok) {
         showError(data.error || 'Ошибка отправки')
         return
       }
 
+      // Сбрасываем поиск (и локальный стейт, и модульный кэш)
       setSearchResult(null)
       setSearchName('')
       setSearchError('')
-      sessionStorage.removeItem('friends-search-name')
-      sessionStorage.removeItem('friends-search-result')
+      cachedSearch.searchName = ''
+      cachedSearch.searchResult = null
+
       showSuccess('Заявка отправлена!')
     } catch (err) {
       console.error(err)
@@ -145,14 +136,9 @@ export default function ElysiumFriends() {
     try {
       const res = await fetch(
         `${API_URL_BACKEND}/friends/${request.friendship_id}`,
-        {
-          method: 'PATCH',
-          headers: { Authorization: `Bearer ${token}` },
-        }
+        { method: 'PATCH', headers: { Authorization: `Bearer ${token}` } }
       )
-
       if (!res.ok) throw new Error('Ошибка')
-
       showSuccess('Заявка принята')
       loadFriends()
     } catch (err) {
@@ -165,14 +151,9 @@ export default function ElysiumFriends() {
     try {
       const res = await fetch(
         `${API_URL_BACKEND}/friends/${request.friendship_id}`,
-        {
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` },
-        }
+        { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }
       )
-
       if (!res.ok) throw new Error('Ошибка')
-
       showSuccess('Заявка отклонена')
       loadFriends()
     } catch (err) {
@@ -183,18 +164,12 @@ export default function ElysiumFriends() {
 
   const handleRemove = async (friend) => {
     if (!confirm('Удалить из друзей?')) return
-
     try {
       const res = await fetch(
         `${API_URL_BACKEND}/friends/${friend.friendship_id}`,
-        {
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` },
-        }
+        { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }
       )
-
       if (!res.ok) throw new Error('Ошибка')
-
       showSuccess('Удалено из друзей')
       loadFriends()
     } catch (err) {
@@ -207,55 +182,49 @@ export default function ElysiumFriends() {
 
   if (loading) {
     return (
-      <div className="friends-body">
-        <p className="friends-empty">Загрузка...</p>
+      <div className="elysium-friends-body">
+        <p className="elysium-friends-empty">Загрузка...</p>
       </div>
     )
   }
 
   return (
-    <div className="friends-body">
-      <h1 className="friends-title">Друзья</h1>
+    <div className="elysium-friends-body">
+      <h1 className="elysium-friends-title">Друзья</h1>
+      {error && <p className="elysium-friends-error">{error}</p>}
 
-      {error && <p className="friends-error">{error}</p>}
-
-      <div className="friends-search">
-        <h2 className="friends-heading">Найти друзей</h2>
-        <form className="friends-searchform" onSubmit={handleSearch}>
+      <div className="elysium-friends-search">
+        <h2 className="elysium-friends-heading">Найти друзей</h2>
+        <form className="elysium-friends-searchform" onSubmit={handleSearch}>
           <input
             type="text"
-            className="friends-searchinput"
+            className="elysium-friends-searchinput"
             placeholder="Введите ник пользователя..."
             value={searchName}
             onChange={(e) => setSearchName(e.target.value)}
           />
-          <button
-            type="submit"
-            className="friends-searchbtn"
-            disabled={searching}
-          >
+          <button type="submit" className="elysium-friends-searchbtn" disabled={searching}>
             {searching ? 'Поиск...' : 'Найти'}
           </button>
         </form>
 
-        {searchError && <p className="friends-error">{searchError}</p>}
+        {searchError && <p className="elysium-friends-error">{searchError}</p>}
 
         {searchResult && (
-          <div className="friends-card">
-            <div className="friends-info">
-              {/* ИСПРАВЛЕНИЕ: Обернули имя в Link, чтобы можно было перейти в профиль */}
+          <div className="elysium-friends-card">
+            <div className="elysium-friends-info">
               <Link
                 to={`/elysium/profile/${searchResult.id}`}
-                className="friends-name-link"
+                className="elysium-friends-name-link"
               >
                 @{searchResult.name}
               </Link>
               {isOnline(searchResult.id) && (
-                <span className="online-dot" title="Онлайн" />
+                <span className="elysium-friends-online-dot" title="Онлайн" />
               )}
             </div>
             <button
-              className="friends-action friends-actionprimary"
+              className="elysium-friends-action elysium-friends-actionprimary"
               onClick={() => handleAddFriend(searchResult)}
             >
               Добавить
@@ -265,33 +234,33 @@ export default function ElysiumFriends() {
       </div>
 
       {requests.length > 0 && (
-        <div className="friends-section">
-          <h2 className="friends-heading">
-            Заявки <span className="friends-count">{requests.length}</span>
+        <div className="elysium-friends-section">
+          <h2 className="elysium-friends-heading">
+            Заявки <span className="elysium-friends-count">{requests.length}</span>
           </h2>
-          <div className="friends-list">
+          <div className="elysium-friends-list">
             {requests.map((request) => (
-              <div key={request.friendship_id} className="friends-card">
-                <div className="friends-info">
+              <div key={request.friendship_id} className="elysium-friends-card">
+                <div className="elysium-friends-info">
                   <Link
                     to={`/elysium/profile/${request.id}`}
-                    className="friends-name-link"
+                    className="elysium-friends-name-link"
                   >
                     @{request.name}
                   </Link>
                   {isOnline(request.id) && (
-                    <span className="online-dot" title="Онлайн" />
+                    <span className="elysium-friends-online-dot" title="Онлайн" />
                   )}
                 </div>
-                <div className="friends-actions">
+                <div className="elysium-friends-actions">
                   <button
-                    className="friends-actionprimary"
+                    className="elysium-friends-actionprimary"
                     onClick={() => handleAccept(request)}
                   >
                     Принять
                   </button>
                   <button
-                    className="friends-actionsecondary"
+                    className="elysium-friends-actionsecondary"
                     onClick={() => handleDecline(request)}
                   >
                     Отклонить
@@ -303,32 +272,32 @@ export default function ElysiumFriends() {
         </div>
       )}
 
-      <div className="friends-section">
-        <h2 className="friends-heading">
-          Мои друзья <span className="friends-count">{friends.length}</span>
+      <div className="elysium-friends-section">
+        <h2 className="elysium-friends-heading">
+          Мои друзья <span className="elysium-friends-count">{friends.length}</span>
         </h2>
 
         {friends.length === 0 ? (
-          <p className="friends-empty">
+          <p className="elysium-friends-empty">
             У вас пока нет друзей. Найдите их по нику выше.
           </p>
         ) : (
-          <div className="friends-list">
+          <div className="elysium-friends-list">
             {friends.map((friend) => (
-              <div key={friend.friendship_id} className="friends-card">
-                <div className="friends-info">
+              <div key={friend.friendship_id} className="elysium-friends-card">
+                <div className="elysium-friends-info">
                   <Link
                     to={`/elysium/profile/${friend.id}`}
-                    className="friends-name-link"
+                    className="elysium-friends-name-link"
                   >
                     @{friend.name}
                   </Link>
                   {isOnline(friend.id) && (
-                    <span className="online-dot" title="Онлайн" />
+                    <span className="elysium-friends-online-dot" title="Онлайн" />
                   )}
                 </div>
                 <button
-                  className="friends-actiondanger"
+                  className="elysium-friends-actiondanger"
                   onClick={() => handleRemove(friend)}
                 >
                   Удалить

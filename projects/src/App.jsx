@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import GlobalHeader from './components/GlobalHeader'
+import './components/GlobalHeader.css'
 import Hab from './pages/Hab'
 import ElysiumApp from './projects/elysium/ElysiumApp'
 import CluedoApp from './projects/cluedo/CluedoApp'

@@ -48,7 +48,7 @@ function YousiumContent() {
 
 export default function YousiumApp() {
   return (
-    <div className="global-app">
+    <div className="global-app-yousium">
       <Routes>
         <Route path="login" element={<YousiumLogin />} />
         <Route path="register" element={<YousiumRegister />} />

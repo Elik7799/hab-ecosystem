@@ -8,4 +8,16 @@
     .buckshot-probs {
         width: 80vw;
     }
+    .buckshot-title {
+        font-size: 17px;
+    }
+        .buckshot-subtitle {
+        font-size: 15px;
+    }
+    .buckshot-button {
+        font-size: 20px;
+    }
+    .buckshot-stats {
+        gap: 10px;
+    }
 }

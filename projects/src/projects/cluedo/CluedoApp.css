@@ -150,21 +150,8 @@
     color: var(--cluedo);
 }
 
-.cluedo-footer {
-    bottom: 0;
-    position: fixed;
-    padding: 10px 20px;
-    background-color: var(--middle);
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 60px;
-    border-top: 1px solid var(--dop);
-}
-
 .cluedo-main {
-    padding: 0 20px 80px 20px;
+    padding-bottom: 60px;
     display: flex;
     justify-content: center;
     align-items: center;

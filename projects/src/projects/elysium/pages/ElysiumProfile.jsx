@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useParams, Link, useLocation } from 'react-router-dom' // <-- Добавлен useLocation
+import { useParams, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/ElysiumAuthContext'
 import { getMovieName, getMoviePath } from '../../../utils/ElysiumMovieName'
 import { ProfileSkeleton } from '../components/ElysiumSkeleton'
@@ -247,9 +247,9 @@ export default function ElysiumProfile() {
 
   if (error || !profile) {
     return (
-      <div className="profile-body">
-        <p className="profile-error">{error || 'Не найден'}</p>
-        <Link to="/elysium" className="profile-back">← На главную</Link>
+      <div className="elysium-profile-body">
+        <p className="elysium-profile-error">{error || 'Не найден'}</p>
+        <Link to="/elysium" className="elysium-profile-back">← На главную</Link>
       </div>
     )
   }
@@ -259,34 +259,34 @@ export default function ElysiumProfile() {
   })
 
   return (
-    <div className="profile-body">
-      <div className="profile-header">
-        <div className="profile-avatar">{profile.name.charAt(0).toUpperCase()}</div>
-        <div className="profile-info">
-          <h1 className="profile-name">@{profile.name}</h1>
-          {isOwn && <p className="profile-email">{profile.email}</p>}
-          <p className="profile-date">С нами с {joinDate}</p>
-          {isFriend && <span className="profile-badge">У вас в друзьях</span>}
+    <div className="elysium-profile-body">
+      <div className="elysium-profile-header">
+        <div className="elysium-profile-avatar">{profile.name.charAt(0).toUpperCase()}</div>
+        <div className="elysium-profile-info">
+          <h1 className="elysium-profile-name">@{profile.name}</h1>
+          {isOwn && <p className="elysium-profile-email">{profile.email}</p>}
+          <p className="elysium-profile-date">С нами с {joinDate}</p>
+          {isFriend && <span className="elysium-profile-badge">У вас в друзьях</span>}
         </div>
         {!isOwn && (
-          <div className="profile-actions">
+          <div className="elysium-profile-actions">
             {friendshipStatus === 'none' && (
-              <button type="button" className="profile-action profile-action-primary" onClick={handleAddFriend} disabled={actionLoading}>
+              <button type="button" className="elysium-profile-action elysium-profile-action-primary" onClick={handleAddFriend} disabled={actionLoading}>
                 {actionLoading ? '...' : 'Добавить в друзья'}
               </button>
             )}
             {friendshipStatus === 'pending_outgoing' && (
-              <button type="button" className="profile-action profile-action-secondary" onClick={handleRemoveFriend} disabled={actionLoading}>
+              <button type="button" className="elysium-profile-action elysium-profile-action-secondary" onClick={handleRemoveFriend} disabled={actionLoading}>
                 {actionLoading ? '...' : 'Отменить заявку'}
               </button>
             )}
             {friendshipStatus === 'pending_incoming' && (
-              <button type="button" className="profile-action profile-action-primary" onClick={handleAcceptFriend} disabled={actionLoading}>
+              <button type="button" className="elysium-profile-action elysium-profile-action-primary" onClick={handleAcceptFriend} disabled={actionLoading}>
                 {actionLoading ? '...' : 'Принять заявку'}
               </button>
             )}
             {friendshipStatus === 'accepted' && (
-              <button type="button" className="profile-action profile-action-danger" onClick={handleRemoveFriend} disabled={actionLoading}>
+              <button type="button" className="elysium-profile-action elysium-profile-action-danger" onClick={handleRemoveFriend} disabled={actionLoading}>
                 {actionLoading ? '...' : 'Удалить из друзей'}
               </button>
             )}
@@ -294,65 +294,64 @@ export default function ElysiumProfile() {
         )}
       </div>
 
-      <div className="profile-stats">
-        <div className="profile-stat">
-          <span className="profile-stat-value">{stats?.watched || 0}</span>
-          <span className="profile-stat-label">Посмотрел</span>
+      <div className="elysium-profile-stats">
+        <div className="elysium-profile-stat">
+          <span className="elysium-profile-stat-value">{stats?.watched || 0}</span>
+          <span className="elysium-profile-stat-label">Посмотрел</span>
         </div>
-        <div className="profile-stat">
-          <span className="profile-stat-value">{stats?.want_to_watch || 0}</span>
-          <span className="profile-stat-label">Будет смотреть</span>
+        <div className="elysium-profile-stat">
+          <span className="elysium-profile-stat-value">{stats?.want_to_watch || 0}</span>
+          <span className="elysium-profile-stat-label">Будет смотреть</span>
         </div>
-        <div className="profile-stat">
-          <span className="profile-stat-value">{stats?.friends || 0}</span>
-          <span className="profile-stat-label">Друзей</span>
+        <div className="elysium-profile-stat">
+          <span className="elysium-profile-stat-value">{stats?.friends || 0}</span>
+          <span className="elysium-profile-stat-label">Друзей</span>
         </div>
       </div>
 
       {!isOwn && isFriend && (
-        <div className="profile-common-btn">
-          <button type="button" className="profile-btn" onClick={handleShowCommon}>
+        <div className="elysium-profile-common-btn">
+          <button type="button" className="elysium-profile-btn" onClick={handleShowCommon}>
             Показать общие фильмы и сериалы
           </button>
         </div>
       )}
 
       {showCommon && (
-        <div className="profile-common">
-          <h2 className="profile-heading">
-            Общие фильмы и сериалы <span className="profile-count">{commonMovies.length}</span>
+        <div className="elysium-profile-common">
+          <h2 className="elysium-profile-heading">
+            Общие фильмы и сериалы <span className="elysium-profile-count">{commonMovies.length}</span>
           </h2>
-          <button type="button" className="profile-btn profile-btn-secondary" onClick={() => setShowCommon(false)}>Скрыть</button>
+          <button type="button" className="elysium-profile-btn elysium-profile-btn-secondary" onClick={() => setShowCommon(false)}>Скрыть</button>
           {commonMovies.length === 0 ? (
-            <p className="profile-empty">Нет общих фильмов и сериалов</p>
+            <p className="elysium-profile-empty">Нет общих фильмов и сериалов</p>
           ) : (
-            /* ДОБАВЛЕН КЛАСС profile-common-moviesgrid ДЛЯ ПРОКРУТКИ */
-            <div className="profile-moviesgrid profile-common-moviesgrid">
+            <div className="elysium-profile-moviesgrid elysium-profile-common-moviesgrid">
               {commonMovies.map(m => (
-                <Link key={`${m.kinopoiskId}:${m.type}`} to={getMoviePath(m)} className="profile-moviecard">
-                  <img src={m.posterUrlPreview} alt={getMovieName(m)} className="profile-movieposter" />
-                  <div className="profile-movieinfo">
-                    <p className="profile-moviename">{getMovieName(m)}</p>
-                    <p className="profile-movieyear">{m.year && m.year !== 0 ? m.year : '—'}</p>
+                <Link key={`${m.kinopoiskId}:${m.type}`} to={getMoviePath(m)} className="elysium-profile-moviecard">
+                  <img src={m.posterUrlPreview} alt={getMovieName(m)} className="elysium-profile-movieposter" />
+                  <div className="elysium-profile-movieinfo">
+                    <p className="elysium-profile-moviename">{getMovieName(m)}</p>
+                    <p className="elysium-profile-movieyear">{m.year && m.year !== 0 ? m.year : '—'}</p>
                   </div>
                 </Link>
               ))}
             </div>
           )}
-          <button type="button" className="profile-btn profile-btn-secondary" onClick={() => setShowCommon(false)}>Скрыть</button>
+          <button type="button" className="elysium-profile-btn elysium-profile-btn-secondary" onClick={() => setShowCommon(false)}>Скрыть</button>
         </div>
       )}
 
-      <div className="profile-movies">
-        <h2 className="profile-heading">
+      <div>
+        <h2 className="elysium-profile-heading">
           {isOwn ? 'Мои фильмы и сериалы' : `Фильмы и сериалы @${profile.name}`}
-          <span className="profile-count">{movies.length}</span>
+          <span className="elysium-profile-count">{movies.length}</span>
         </h2>
-        <div className="profile-filters">
+        <div className="elysium-profile-filters">
           {STATUS_FILTERS.map(f => (
             <button
               key={f.value}
-              className={filter === f.value ? 'profile-filterbtn active' : 'profile-filterbtn'}
+              className={filter === f.value ? 'elysium-profile-filterbtn active' : 'elysium-profile-filterbtn'}
               onClick={() => handleFilterChange(f.value)}
             >
               {f.label}
@@ -360,46 +359,46 @@ export default function ElysiumProfile() {
           ))}
         </div>
         {moviesLoading ? (
-          <p className="profile-empty">Загрузка...</p>
+          <p className="elysium-profile-empty">Загрузка...</p>
         ) : movies.length === 0 ? (
-          <p className="profile-empty">
+          <p className="elysium-profile-empty">
             {isOwn ? 'Нет фильмов и сериалов' : 'У пользователя нет фильмов и сериалов'}
           </p>
         ) : (
           <>
-            <div className="profile-moviesgrid">
+            <div className="elysium-profile-moviesgrid">
               {pageItems.map(m => (
                 <Link
                   key={`${m.kinopoiskId}:${m.type}`}
                   to={getMoviePath(m)}
-                  className={`profile-moviecard status-${m.my_status || 'not_watched'}`}
+                  className={`elysium-profile-moviecard status-${m.my_status || 'not_watched'}`}
                 >
-                  <img src={m.posterUrlPreview} alt={getMovieName(m)} className="profile-movieposter" />
-                  <div className="profile-movieinfo">
-                    <p className="profile-moviename">{getMovieName(m)}</p>
-                    <p className="profile-movieyear">{m.year && m.year !== 0 ? m.year : '—'}</p>
-                    {m.status && (<span className="profile-moviestatus">{STATUS_LABELS[m.status] || m.status}</span>)}
+                  <img src={m.posterUrlPreview} alt={getMovieName(m)} className="elysium-profile-movieposter" />
+                  <div className="elysium-profile-movieinfo">
+                    <p className="elysium-profile-moviename">{getMovieName(m)}</p>
+                    <p className="elysium-profile-movieyear">{m.year && m.year !== 0 ? m.year : '—'}</p>
+                    {m.status && (<span className="elysium-profile-moviestatus">{STATUS_LABELS[m.status] || m.status}</span>)}
                   </div>
                 </Link>
               ))}
             </div>
 
             {totalPages > 1 && (
-              <div className="my-series-pagination">
+              <div className="elysium-profile-pagination">
                 <button
                   type="button"
-                  className="my-series-page-btn"
+                  className="elysium-profile-page-btn"
                   onClick={() => handlePageChange(Math.max(1, pageClamped - 1))}
                   disabled={pageClamped === 1}
                 >
                   <ChevronLeft size={16} /> Назад
                 </button>
-                <span className="my-series-page-info">
+                <span className="elysium-profile-page-info">
                   {pageClamped} из {totalPages}
                 </span>
                 <button
                   type="button"
-                  className="my-series-page-btn"
+                  className="elysium-profile-page-btn"
                   onClick={() => handlePageChange(Math.min(totalPages, pageClamped + 1))}
                   disabled={pageClamped === totalPages}
                 >

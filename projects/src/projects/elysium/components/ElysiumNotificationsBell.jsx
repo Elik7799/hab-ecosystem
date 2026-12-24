@@ -92,13 +92,13 @@ export default function ElysiumNotificationsBell({ open, onClose, onUnreadChange
   if (!open) return null
 
   return (
-    <div className="notif-dropdown notif-dropdown-footer">
-      <div className="notif-header">
-        <span className="notif-title">Уведомления</span>
+    <div className="elysium-notif-dropdown elysium-notif-dropdown-footer">
+      <div className="elysium-notif-header">
+        <span className="elysium-notif-title">Уведомления</span>
         {unreadCount > 0 && (
           <button
             type="button"
-            className="notif-read-all"
+            className="elysium-notif-read-all"
             onClick={handleReadAll}
           >
             Прочитать все
@@ -106,21 +106,21 @@ export default function ElysiumNotificationsBell({ open, onClose, onUnreadChange
         )}
       </div>
 
-      <div className="notif-list">
+      <div className="elysium-notif-list">
         {notifications.length === 0 ? (
-          <div className="notif-empty">Уведомлений нет</div>
+          <div className="elysium-notif-empty">Уведомлений нет</div>
         ) : (
           notifications.map((n) => (
             <button
               type="button"
               key={n.id}
               className={
-                n.read ? 'notif-item' : 'notif-item notif-item-unread'
+                n.read ? 'elysium-notif-item' : 'elysium-notif-item elysium-notif-item-unread'
               }
               onClick={() => handleClick(n)}
             >
-              <p className="notif-message">{n.message}</p>
-              <span className="notif-time">{formatTime(n.created_at)}</span>
+              <p className="elysium-notif-message">{n.message}</p>
+              <span className="elysium-notif-time">{formatTime(n.created_at)}</span>
             </button>
           ))
         )}

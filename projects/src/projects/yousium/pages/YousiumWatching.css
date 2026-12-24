@@ -5,7 +5,7 @@
   max-width: 1800px;
   min-width: 0;
   margin: 0 auto;
-  padding: 0 20px 80px 20px;
+  padding: 0 20px 60px 20px;
   box-sizing: border-box;
 }
 
@@ -73,7 +73,7 @@
   padding: 12px 14px;
   border: 2px solid rgba(230, 70, 70, 0.35);
   border-radius: 10px;
-  color: #ff7777;
+  color: var(--error);
   background: rgba(220, 40, 40, 0.08);
   font-size: 15px;
 }

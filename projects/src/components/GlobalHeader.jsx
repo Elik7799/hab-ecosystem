@@ -4,8 +4,8 @@ import { Sun, Moon } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { getPageInfo } from '../projects'
 
-const HIDE_AFTER = 50        // показывать всегда, если скролл меньше этого значения
-const SCROLL_THRESHOLD = 5    // порог в пикселях, чтобы не дёргалось
+const HIDE_AFTER = 50
+const SCROLL_THRESHOLD = 5
 
 function getScrollTop(event) {
   const target = event?.target
@@ -34,7 +34,17 @@ export default function GlobalHeader() {
 
   useEffect(() => {
     const handleScroll = (event) => {
-      const top = getScrollTop(event)
+      const target = event?.target
+
+      const isPageScroll =
+        !target ||
+        target === document ||
+        target === window ||
+        target === document.scrollingElement
+
+      if (!isPageScroll) return
+
+      const top = window.scrollY || document.documentElement.scrollTop || 0
       const last = lastScrollRef.current
 
       if (top <= HIDE_AFTER) {
@@ -51,7 +61,6 @@ export default function GlobalHeader() {
       lastScrollRef.current = top
     }
 
-    // capture=true — ловим scroll от ЛЮБОГО элемента
     window.addEventListener('scroll', handleScroll, true)
 
     return () => {

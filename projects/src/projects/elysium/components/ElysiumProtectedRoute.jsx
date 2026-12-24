@@ -4,7 +4,7 @@ import { useAuth } from '../context/ElysiumAuthContext'
 export default function ElysiumProtectedRoute({ children }) {
   const { user, loading } = useAuth()
 
-  if (loading) return <div className="main-state">Загрузка...</div>
+  if (loading) return <div className="elysium-protectedRoute-main-state">Загрузка...</div>
 
   if (!user) return <Navigate to="/elysium/login" replace />
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
-import { Users, Sparkles, User, LogOut, Tv, Film, PauseCircle, Bookmark, ChevronDown, House, Bell, Sun, Moon } from 'lucide-react'
+import { Users, Cinema, User, LogOut, Tv, Film, PauseCircle, Bookmark, ChevronDown, House, Bell, Import } from 'lucide-react'
 import { useTheme } from '../../../context/ThemeContext'
 import { useAuth } from '../context/ElysiumAuthContext'
 import ElysiumNotificationsBell from './ElysiumNotificationsBell'
@@ -24,7 +24,8 @@ export default function ElysiumFooter() {
     const isSocialActive =
         location.pathname.includes('/elysium/friends') ||
         location.pathname.includes('/elysium/match') ||
-        location.pathname.includes('/elysium/profile')
+        location.pathname.includes('/elysium/profile') ||
+        location.pathname.includes('/elysium/import')
 
     useEffect(() => {
         setOpenDropdown(null)
@@ -64,110 +65,113 @@ export default function ElysiumFooter() {
     return (
         <div>
             {user ? (<>
-            <div className="global-footer" ref={menuRef} aria-label="Навигация Elysium">
-                         <NavLink
-                            to="/elysium"
-                            end
-                            className={({ isActive }) => isActive ? 'footer-button active' : 'footer-button'}
-                            title="Главная"
+                <div className="global-footer" ref={menuRef} aria-label="Навигация Elysium">
+                    <NavLink
+                        to="/elysium"
+                        end
+                        className={({ isActive }) => isActive ? 'elysium-footer-button active' : 'elysium-footer-button'}
+                        title="Главная"
+                    >
+                        <House />
+                        <span className="elysium-footer-label">Главная</span>
+                    </NavLink>
+
+                    <div className="elysium-footer-dropdown-container">
+                        <button
+                            className={`elysium-footer-button ${openDropdown === 'series' || isSeriesActive ? 'active' : ''}`}
+                            onClick={() => toggleDropdown('series')}
+                            title="Сериалы"
                         >
-                            <House />
-                            <span className="footer-label">Главная</span>
-                        </NavLink>
+                            <Tv />
+                            <span className="elysium-footer-label">Сериалы</span>
+                            <ChevronDown size={14} className="elysium-footer-chevron" />
+                        </button>
+                        {openDropdown === 'series' && (
+                            <div className="elysium-footer-dropdown-menu">
+                                <NavLink to="/elysium/my-series" className="elysium-footer-dropdown-item">
+                                    <Tv size={16} /> Смотрю
+                                </NavLink>
+                                <NavLink to="/elysium/planned-series" className="elysium-footer-dropdown-item">
+                                    <Bookmark size={16} /> Буду смотреть
+                                </NavLink>
+                                <NavLink to="/elysium/dropped-series" className="elysium-footer-dropdown-item">
+                                    <PauseCircle size={16} /> Перестал
+                                </NavLink>
+                            </div>
+                        )}
+                    </div>
+                    <NavLink
+                        to="/elysium/my-movies"
+                        className={({ isActive }) => isActive ? 'elysium-footer-button active' : 'elysium-footer-button'}
+                        title="Мои фильмы"
+                    >
+                        <Film />
+                        <span className="elysium-footer-label">Фильмы</span>
+                    </NavLink>
 
-                        <div className="footer-dropdown-container">
-                            <button
-                                className={`footer-button ${openDropdown === 'series' || isSeriesActive ? 'active' : ''}`}
-                                onClick={() => toggleDropdown('series')}
-                                title="Сериалы"
-                            >
-                                <Tv />
-                                <span className="footer-label">Сериалы</span>
-                                <ChevronDown size={14} className="footer-chevron" />
-                            </button>
-                            {openDropdown === 'series' && (
-                                <div className="footer-dropdown-menu">
-                                    <NavLink to="/elysium/my-series" className="footer-dropdown-item">
-                                        <Tv size={16} /> Смотрю
-                                    </NavLink>
-                                    <NavLink to="/elysium/planned-series" className="footer-dropdown-item">
-                                        <Bookmark size={16} /> Буду смотреть
-                                    </NavLink>
-                                    <NavLink to="/elysium/dropped-series" className="footer-dropdown-item">
-                                        <PauseCircle size={16} /> Перестал
-                                    </NavLink>
-                                </div>
-                            )}
-                        </div>
-                        <NavLink
-                            to="/elysium/my-movies"
-                            className={({ isActive }) => isActive ? 'footer-button active' : 'footer-button'}
-                            title="Мои фильмы"
+                    <div className="elysium-footer-dropdown-container">
+                        <button
+                            className={`elysium-footer-button ${openDropdown === 'social' || isSocialActive ? 'active' : ''}`}
+                            onClick={() => toggleDropdown('social')}
+                            title="Социальное"
                         >
-                            <Film />
-                            <span className="footer-label">Фильмы</span>
-                        </NavLink>
+                            <Users />
+                            <span className="elysium-footer-label">Социальное</span>
+                            <ChevronDown size={14} className="elysium-footer-chevron" />
+                        </button>
+                        {openDropdown === 'social' && (
+                            <div className="elysium-footer-dropdown-menu elysium-footer-dropdown-menu-right">
+                                <ElysiumNotificationsBell
+                                    open={isNotifOpen}
+                                    onClose={() => setIsNotifOpen(false)}
+                                    onUnreadChange={setUnreadCount}
+                                />
 
-                        <div className="footer-dropdown-container">
-                            <button
-                                className={`footer-button ${openDropdown === 'social' || isSocialActive ? 'active' : ''}`}
-                                onClick={() => toggleDropdown('social')}
-                                title="Социальное"
-                            >
-                                <Users />
-                                <span className="footer-label">Социальное</span>
-                                <ChevronDown size={14} className="footer-chevron" />
-                            </button>
-                            {openDropdown === 'social' && (
-                                <div className="footer-dropdown-menu footer-dropdown-menu-right">
-                                    <ElysiumNotificationsBell
-                                        open={isNotifOpen}
-                                        onClose={() => setIsNotifOpen(false)}
-                                        onUnreadChange={setUnreadCount}
-                                    />
+                                <NavLink to="/elysium/friends" className="elysium-footer-dropdown-item">
+                                    <Users size={16} /> Друзья
+                                </NavLink>
+                                <NavLink to="/elysium/match" className="elysium-footer-dropdown-item">
+                                    <Cinema size={16} /> Кино-Подбор
+                                </NavLink>
 
-                                    <NavLink to="/elysium/friends" className="footer-dropdown-item">
-                                        <Users size={16} /> Друзья
-                                    </NavLink>
-                                    <NavLink to="/elysium/match" className="footer-dropdown-item">
-                                        <Sparkles size={16} /> Кино-Подбор
-                                    </NavLink>
+                                <div className="elysium-footer-dropdown-divider" />
 
-                                    <div className="footer-dropdown-divider" />
+                                <button
+                                    type="button"
+                                    className={`elysium-footer-dropdown-item ${isNotifOpen ? 'active' : ''}`}
+                                    onClick={() => setIsNotifOpen(prev => !prev)}
+                                >
+                                    <Bell size={16} /> Уведомления
+                                    {unreadCount > 0 && (
+                                        <span className="elysium-footer-dropdown-badge">
+                                            {unreadCount > 99 ? '99+' : unreadCount}
+                                        </span>
+                                    )}
+                                </button>
+                                <NavLink to="/elysium/import" className="elysium-footer-dropdown-item">
+                                    <Import size={16} /> Импорт
+                                </NavLink>
 
-                                    <button
-                                        type="button"
-                                        className={`footer-dropdown-item ${isNotifOpen ? 'active' : ''}`}
-                                        onClick={() => setIsNotifOpen(prev => !prev)}
-                                    >
-                                        <Bell size={16} /> Уведомления
-                                        {unreadCount > 0 && (
-                                            <span className="footer-dropdown-badge">
-                                                {unreadCount > 99 ? '99+' : unreadCount}
-                                            </span>
-                                        )}
-                                    </button>
+                                <div className="elysium-footer-dropdown-divider" />
 
-                                    <div className="footer-dropdown-divider" />
-
-                                    <NavLink to="/elysium/profile" className="footer-dropdown-item">
-                                        <User size={16} /> @{displayName}
-                                    </NavLink>
-                                    <button
-                                        type="button"
-                                        className="footer-dropdown-item footer-dropdown-item-logout"
-                                        onClick={handleLogout}
-                                    >
-                                        <LogOut size={16} /> Выйти
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-            </div>
-        </>
-      ) : (
-        null
-      )}
-    </div>
+                                <NavLink to="/elysium/profile" className="elysium-footer-dropdown-item">
+                                    <User size={16} /> @{displayName}
+                                </NavLink>
+                                <button
+                                    type="button"
+                                    className="elysium-footer-dropdown-item elysium-footer-dropdown-item-logout"
+                                    onClick={handleLogout}
+                                >
+                                    <LogOut size={16} /> Выйти
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </>
+            ) : (
+                null
+            )}
+        </div>
     )
 }

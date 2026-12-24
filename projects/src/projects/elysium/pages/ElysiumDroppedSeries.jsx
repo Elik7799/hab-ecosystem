@@ -4,26 +4,27 @@ import { useAuth } from '../context/ElysiumAuthContext'
 import { getMovieName, getMoviePath } from '../../../utils/ElysiumMovieName'
 import { showSuccess, showError } from '../../../utils/ElysiumToast'
 import { useScrollRestore, scrollToTop } from '../../../utils/ElysiumScroll'
-import { ArrowDownUp, Play, Star } from 'lucide-react'
+import { ArrowDownUp, Play, Star, ChevronLeft, ChevronRight } from 'lucide-react'
 import ElysiumCardImage from '../components/ElysiumCardImage'
 
 const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
 const PAGE_SIZE = 10
 
 const SORT_OPTIONS = [
+  { value: 'last_watched_desc', label: 'Последнее отмеченное' },
   { value: 'name_asc', label: 'По названию (А-Я)' },
   { value: 'name_desc', label: 'По названию (Я-А)' },
   { value: 'year_desc', label: 'По году (новые-старые)' },
   { value: 'year_asc', label: 'По году (старые-новые)' },
-  { value: 'episodes_desc', label: 'По кол-ву серий (больше-меньше)' },
-  { value: 'episodes_asc', label: 'По кол-ву серий (меньше-больше)' },
+  { value: 'remaining_asc', label: 'По остатку (меньше-больше)' },
+  { value: 'remaining_desc', label: 'По остатку (больше-меньше)' },
 ]
 
 const SS = {
-  SCROLL: 'planned-series-scroll-y',
-  CACHE: 'planned-series-cache',
-  PAGE: 'planned-series-page',
-  SORT: 'planned-series-sort',
+  SCROLL: 'dropped-series-scroll-y',
+  CACHE: 'dropped-series-cache',
+  SORT: 'dropped-series-sort',
+  PAGE: 'dropped-series-page',
 }
 
 function readCache() {
@@ -40,28 +41,31 @@ function writeCache(data) {
   } catch { }
 }
 
-export default function ElysiumMySeriesPlanned() {
-  const { token } = useAuth()
+function readSavedPage() {
+  const p = Number(localStorage.getItem(SS.PAGE))
+  return Number.isFinite(p) && p >= 1 ? p : 1
+}
 
+export default function ElysiumDroppedSeries() {
+  const { token } = useAuth()
   const [series, setSeries] = useState(() => readCache() ?? [])
   const [loading, setLoading] = useState(() => readCache() == null)
   const [updatingId, setUpdatingId] = useState(null)
-  const [sortBy, setSortBy] = useState(() => localStorage.getItem(SS.SORT) || 'name_asc')
-  const [page, setPage] = useState(() => {
-    const p = parseInt(sessionStorage.getItem(SS.PAGE) || '1')
-    return Number.isFinite(p) && p >= 1 ? p : 1
-  })
+  const [sortBy, setSortBy] = useState(
+    () => localStorage.getItem(SS.SORT) || 'last_watched_desc'
+  )
+  const [page, setPage] = useState(readSavedPage)
 
   useScrollRestore(SS.SCROLL, !loading)
 
   useEffect(() => { localStorage.setItem(SS.SORT, sortBy) }, [sortBy])
-  useEffect(() => { sessionStorage.setItem(SS.PAGE, String(page)) }, [page])
+  useEffect(() => { localStorage.setItem(SS.PAGE, String(page)) }, [page])
 
   const fetchSeries = async () => {
     if (!token) return
     if (series.length === 0) setLoading(true)
     try {
-      const r = await fetch(`${API_URL_BACKEND}/users/me/watchlist-series`, {
+      const r = await fetch(`${API_URL_BACKEND}/users/me/dropped`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (r.ok) {
@@ -84,7 +88,7 @@ export default function ElysiumMySeriesPlanned() {
     fetchSeries()
   }, [token])
 
-  const handleStartWatching = async (show) => {
+  const handleResume = async (show) => {
     setUpdatingId(show.kinopoiskId)
     try {
       const r = await fetch(
@@ -96,37 +100,54 @@ export default function ElysiumMySeriesPlanned() {
         }
       )
       if (r.ok) {
-        showSuccess(`«${getMovieName(show)}» добавлен в «Смотрю»`)
+        showSuccess(`«${getMovieName(show)}» снова в «Смотрю»`)
         setSeries(prev => {
           const next = prev.filter(s => s.kinopoiskId !== show.kinopoiskId)
           writeCache(next)
           return next
         })
-      } else showError('Ошибка')
-    } catch { showError('Ошибка') }
-    finally { setUpdatingId(null) }
+      } else {
+        showError('Не удалось')
+      }
+    } catch {
+      showError('Ошибка')
+    } finally {
+      setUpdatingId(null)
+    }
   }
 
   const sorted = [...series].sort((a, b) => {
     switch (sortBy) {
+      case 'last_watched_desc': {
+        const aT = a.lastWatchedAt ? new Date(a.lastWatchedAt).getTime() : 0
+        const bT = b.lastWatchedAt ? new Date(b.lastWatchedAt).getTime() : 0
+        return bT - aT
+      }
       case 'name_asc': return getMovieName(a).localeCompare(getMovieName(b), 'ru')
       case 'name_desc': return getMovieName(b).localeCompare(getMovieName(a), 'ru')
       case 'year_desc': return (b.year || 0) - (a.year || 0) || getMovieName(a).localeCompare(getMovieName(b), 'ru')
       case 'year_asc': return (a.year || 0) - (b.year || 0) || getMovieName(a).localeCompare(getMovieName(b), 'ru')
-      case 'episodes_desc': return (b.remaining || 0) - (a.remaining || 0)
-      case 'episodes_asc': return (a.remaining || 0) - (b.remaining || 0)
+      case 'remaining_asc': return (a.remaining || 0) - (b.remaining || 0)
+      case 'remaining_desc': return (b.remaining || 0) - (a.remaining || 0)
       default: return 0
     }
   })
 
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE))
-  const pageClamped = Math.min(page, totalPages)
+  const pageClamped = Math.min(Math.max(1, page), totalPages)
   const pageItems = sorted.slice((pageClamped - 1) * PAGE_SIZE, pageClamped * PAGE_SIZE)
 
   useEffect(() => {
     if (loading) return
     if (page !== pageClamped) setPage(pageClamped)
   }, [page, pageClamped, loading])
+
+  const handleSortChange = (value) => {
+    setSortBy(value)
+    setPage(1)
+    scrollToTop()
+    sessionStorage.setItem(SS.SCROLL, '0')
+  }
 
   const handlePageChange = (next) => {
     setPage(next)
@@ -135,75 +156,75 @@ export default function ElysiumMySeriesPlanned() {
   }
 
   return (
-    <div className="my-series-body">
-      <div className="my-series-header-row">
-        <div>
-          <h1 className="my-series-title">Буду смотреть</h1>
-          <p className="my-series-subtitle">Отложенные сериалы</p>
-        </div>
-        <div className="my-series-sort">
+    <div className="elysium-dropppedSeries">
+      <div className='elysium-dropppedSeries-header-row'>
+        <h1 className="elysium-dropppedSeries-title">Перестал смотреть</h1>
+        <div className="elysium-dropppedSeries-sort">
           <ArrowDownUp size={16} />
-          <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="my-series-sort-select">
+          <select
+            value={sortBy}
+            onChange={e => handleSortChange(e.target.value)}
+            className="elysium-dropppedSeries-sort-select"
+          >
             {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
       </div>
-
       {loading && series.length === 0 ? (
-        <p className="my-series-empty">Загрузка...</p>
+        <p className="elysium-dropppedSeries-empty">Загрузка...</p>
       ) : series.length === 0 ? (
-        <p className="my-series-empty">Нет сериалов в статусе «Буду смотреть».</p>
+        <p className="elysium-dropppedSeries-empty">Здесь пусто — вы ещё не бросили ни одного сериала.</p>
       ) : (
         <>
-          <div className="my-series-list">
+          <div className="elysium-dropppedSeries-list">
             {pageItems.map(show => (
-              <div key={show.kinopoiskId} className="my-series-card-planned">
+              <div key={show.kinopoiskId} className="elysium-dropppedSeries-card">
                 <Link
                   to={getMoviePath(show)}
-                  className="elysium-card-image-link"
+                  className="elysium-dropppedSeries-card-image-link"
                 >
                   <ElysiumCardImage movie={show} />
                 </Link>
-                <div className="my-series-info">
-                  <Link to={getMoviePath(show)} className="my-series-name">{getMovieName(show)}</Link>
-                  <div className="my-series-meta-row">
+                <div className="elysium-dropppedSeries-info">
+                  <Link to={getMoviePath(show)} className="elysium-dropppedSeries-name">{getMovieName(show)}</Link>
+                  <div className="elysium-dropppedSeries-meta-row">
                     {show.year ? <span>{show.year}</span> : null}
-                    {show.ratingKinopoisk ? <span className="my-series-rating"><Star size={12} /> {show.ratingKinopoisk}</span> : null}
-                    {show.remaining > 0 && <span>{show.remaining} эпиз.</span>}
+                    {show.watchedCount > 0 && (
+                      <span className='elysium-dropppedSeries-meta-series'>({Math.round((show.watchedCount / show.episodesCount) * 100)}%)</span>
+                    )}
                   </div>
                 </div>
                 <button
-                  className="my-series-start-btn"
-                  onClick={() => handleStartWatching(show)}
+                  className="elysium-dropppedSeries-start-btn"
+                  onClick={() => handleResume(show)}
                   disabled={updatingId === show.kinopoiskId}
-                  title="Начать смотреть"
+                  title="Снова смотреть"
                 >
-                  <Play size={18} />
+                  <Play size={25} />
                 </button>
               </div>
             ))}
           </div>
-
           {totalPages > 1 && (
-            <div className="my-series-pagination">
+            <div className="elysium-dropppedSeries-pagination">
               <button
                 type="button"
-                className="my-series-page-btn"
+                className="elysium-dropppedSeries-page-btn"
                 onClick={() => handlePageChange(Math.max(1, pageClamped - 1))}
                 disabled={pageClamped === 1}
               >
-                ← Назад
+                <ChevronLeft size={16} /> Назад
               </button>
-              <span className="my-series-page-info">
+              <span className="elysium-dropppedSeries-page-info">
                 {pageClamped} из {totalPages}
               </span>
               <button
                 type="button"
-                className="my-series-page-btn"
+                className="elysium-dropppedSeries-page-btn"
                 onClick={() => handlePageChange(Math.min(totalPages, pageClamped + 1))}
                 disabled={pageClamped === totalPages}
               >
-                Вперёд →
+                Вперёд <ChevronRight size={16} />
               </button>
             </div>
           )}

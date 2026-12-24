@@ -213,24 +213,28 @@ async function checkAndUpdateOnStartup() {
 
     //========================================================================
 
-    // Вариант 1: логика как сейчас (пропуск <1ч, динамический batch)
-    // const FORCE_ALWAYS_500 = false
+    // Вариант 1: пропуск <1ч, динамический batch
+    // const FORCE_ALWAYS = false
 
-    // Вариант 2: всегда запускать, batch=500
-    const FORCE_ALWAYS_500 = true
+    // Вариант 2: всегда запускать
+    const FORCE_ALWAYS = true
+
+    let stavka = 15
+    let stavkamax = stavka * 24
     //========================================================================
 
     const r = await pool.query('SELECT MAX(last_checked_at_all) AS lu FROM movies')
     const last = r.rows[0]?.lu
     const now = Date.now()
-    let batch = 20
 
-    if (FORCE_ALWAYS_500) {
-      console.log('🕒 Фон. обновление: режим "всегда", batch=500')
-      batch = 500
+    
+    let batch = stavka
+    if (FORCE_ALWAYS) {
+      console.log('🕒 Фон. обновление: режим "всегда", batch = ' + stavkamax)
+      batch = stavkamax
     } else if (!last) {
-      console.log('🕒 Фон. обновление: никогда не запускалось → batch=500')
-      batch = 500
+      console.log('🕒 Фон. обновление: никогда не запускалось → batch = ' + stavkamax)
+      batch = stavkamax
     } else {
       const dh = (now - new Date(last).getTime()) / (1000 * 60 * 60)
       console.log(`🕒 Фон. обновление: последнее было ${dh.toFixed(2)}ч назад`)
@@ -239,11 +243,11 @@ async function checkAndUpdateOnStartup() {
         return
       }
       if (dh >= 24) {
-        batch = 500
-        console.log(`🕒 Прошло ≥ 24ч → batch=500`)
+        batch = stavkamax
+        console.log(`🕒 Прошло ≥ 24ч → batch = ` + stavkamax)
       } else {
-        batch = Math.min(500, Math.floor(dh * 20))
-        console.log(`🕒 batch=${batch} (${dh.toFixed(2)}ч × 20)`)
+        batch = Math.min(stavkamax, Math.floor(dh * stavka))
+        console.log(`🕒 batch=${batch} (${dh.toFixed(2)}ч × ${stavka})`)
       }
     }
     await updateOldMovies(batch)

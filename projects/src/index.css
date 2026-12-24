@@ -1,22 +1,34 @@
 :root {
+  /* Main */
   --leader: #0e0f12;
   --dop: #e8eaee;
   --middle: #17181d;
   --middleSK: #24262e;
-  --dropped: #1c1d22;
+  --error: #ff7777;
 
-  --elysium: rgb(100, 0, 0);
+  /* Elysium */
+  --not: rgba(199, 0, 0, 0.24);
+  --want: rgba(199, 152, 0, 0.24);
+  --watch: rgba(51, 153, 255, 0.15);
+  --watched: rgba(7, 199, 0, 0.24);
+  --drop: #1c1d22;
+
+  /* Projects */
+  --elysium: rgb(120, 0, 0);
   --yousium: #0874d1;
   --buckshot: #938200;
   --cluedo: #8c00ff;
 }
 
 [data-theme='light'] {
+  /* Main */
   --leader: #f7f8fa;
   --dop: #16171b;
   --middle: #eef0f3;
   --middleSK: #d7dae0;
-  --dropped: #dde0e5;
+
+  /* Elysium */
+  --drop: #dde0e5;
 }
 
 * {
@@ -60,6 +72,10 @@ a {
   color: inherit;
 }
 
+li, ul {
+  list-style: none;
+}
+
 button {
   font-family: inherit;
   border: none;
@@ -72,6 +88,7 @@ img {
 }
 
 @media (max-width: 768px) {
+
   input[type="text"],
   input[type="email"],
   input[type="password"],
@@ -85,70 +102,22 @@ img {
   }
 }
 
-.global-theme {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 16px;
-  background: var(--leader);
-  border: 1px solid var(--dop);
-  color: var(--dop);
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.global-logo-H {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  background: var(--leader);
-  border: 1px solid var(--dop);
-  border-radius: 16px;
-  font-weight: 800;
-  font-size: 24px;
-  color: var(--dop);
+.global-app-yousium {
+  height: 100%;
+  width: 100%;
+  padding-top: 80px;
 }
 
 .global-app {
   height: 100%;
   width: 100%;
   padding-top: 80px;
-}
-
-.global-header {
-  top: 0;
-  position: fixed;
-  padding: 10px 20px;
-  background-color: var(--middle);
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 60px;
-  border-bottom: 1px solid var(--dop);
-  z-index: 1000;
-  transition: transform 0.25s ease;
-  will-change: transform;
-}
-
-.global-header-hidden {
-  transform: translateY(-100%);
-}
-
-.global-logo-block {
+  padding-left: 20px;
+  padding-right: 20px;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 20px;
-}
-
-.global-logo-txt {
-  font-weight: 800;
-  font-size: 24px;
+  flex-direction: column;
 }
 
 .global-footer {
@@ -160,7 +129,7 @@ img {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 60px;
+  height: 50px;
   border-top: 1px solid var(--dop);
   z-index: 1000;
 }
