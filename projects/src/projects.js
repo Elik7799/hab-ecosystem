@@ -6,7 +6,7 @@ export const HOME_PAGE = {
 export const PROJECTS = [
   {
     id: 'elysium',
-    title: 'Elysium',
+    title: 'ElySium',
     description: 'Трекер кино и подбор с друзьями.',
     icon: '🎬',
     path: '/elysium',
