@@ -24,7 +24,7 @@ export const PROJECTS = [
   },
   {
     id: 'cluedo',
-    title: 'Cluedo',
+    title: 'ClueSium',
     description: 'Интерактивная таблица для Cluedo.',
     icon: '🕵️',
     path: '/cluedo',
@@ -33,7 +33,7 @@ export const PROJECTS = [
   },
   {
     id: 'buckshot',
-    title: 'Buckshot',
+    title: 'BuckSium',
     description: 'Помощник для подсчета патронов.',
     icon: '🔫',
     path: '/buckshot',
