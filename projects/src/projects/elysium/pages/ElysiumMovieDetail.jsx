@@ -587,7 +587,7 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
         </div>
 
         <div className="elysium-moviedetail-info">
-          <span className="text-elysium-title" style={{ textAlign: "start" }}>{getMovieName(movie)}</span>
+          <span className="text-elysium-title elysium-moviedetail-name" style={{ textAlign: "start" }}>{getMovieName(movie)}</span>
           {movie.nameOriginal && movie.nameOriginal !== movie.nameRu && (
             <p className="text-elysium-subsubtitle" style={{ justifyContent: "start" }}>{movie.nameOriginal}</p>
           )}
