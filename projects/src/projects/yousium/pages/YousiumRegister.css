@@ -38,7 +38,7 @@
 .yousium-register-subtitle {
   text-align: center;
   font-size: 14px;
-  color: #888;
+  color: var(--gray);
 }
 
 .yousium-register-row {

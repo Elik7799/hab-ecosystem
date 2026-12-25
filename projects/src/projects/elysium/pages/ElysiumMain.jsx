@@ -248,7 +248,7 @@ export default function ElysiumMain() {
   return (
     <div className='elysium-main'>
 
-      <h1 className='elysium-main-title'>{isSearching ? 'Результаты поиска' : categoryName}</h1>
+      <span className='text-elysium-title'>{isSearching ? 'Результаты поиска' : categoryName}</span>
 
       <div className='elysium-main-searchbox'>
         <input type="text" className="elysium-main-search-inp" placeholder="Введите название..." value={query} onChange={handleSearchChange} />
@@ -288,8 +288,8 @@ export default function ElysiumMain() {
                     onError={e => { e.target.src = 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png' }}
                   />
                   <div className="elysium-main-movieinfo">
-                    <p className="elysium-main-moviename">{getMovieName(movie)}</p>
-                    <p className="elysium-main-movieyear">{movie.year && movie.year !== 0 ? movie.year : '—'}</p>
+                    <span className="text-elysium-name-vert">{getMovieName(movie)}</span>
+                    <span className="text-elysium-year-vert">{movie.year && movie.year !== 0 ? movie.year : '—'}</span>
                   </div>
                 </Link>
               )
@@ -300,6 +300,7 @@ export default function ElysiumMain() {
             <>
               {!isSearching && hasMore && (
                 <div className="elysium-main-pagin">
+                  <span className="text-elysium-pagin-info">Страница {page} из {totalPages}</span>
                   <button
                     type="button"
                     className="elysium-main-pagin-btn"
@@ -308,7 +309,6 @@ export default function ElysiumMain() {
                   >
                     {loadingMore ? 'Загрузка...' : 'Показать ещё'}
                   </button>
-                  <p className="elysium-main-pagin-info">Страница {page} из {totalPages}</p>
                 </div>
               )}
             </>

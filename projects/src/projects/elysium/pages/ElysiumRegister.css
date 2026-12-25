@@ -27,20 +27,6 @@
     gap: 5px;
 }
 
-.elysium-register-title {
-    color: var(--dop);
-    letter-spacing: 0;
-    font-size: 27px;
-    line-height: 1.2;
-    font-weight: 700;
-}
-
-.elysium-register-subtitle {
-  text-align: center;
-  font-size: 14px;
-  color: #888;
-}
-
 .elysium-register-row {
     display: flex;
     justify-content: center;

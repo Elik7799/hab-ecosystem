@@ -4,7 +4,7 @@
   --yousium-accent-soft: rgba(22, 136, 232, 0.13);
 
   width: min(100% - 32px, 1300px);
-  padding-bottom: 60px;
+  padding-bottom: 80px;
   margin: 0 auto;
   box-sizing: border-box;
 }

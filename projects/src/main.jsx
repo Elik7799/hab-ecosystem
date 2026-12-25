@@ -7,6 +7,7 @@ import { SocketProvider } from './projects/elysium/context/ElysiumSocketContext.
 import { ThemeProvider } from './context/ThemeContext'
 
 import './index.css'
+import './typography.css'
 
 import App from './App.jsx'
 

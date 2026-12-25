@@ -7,9 +7,6 @@ import { useScrollRestore } from '../../../utils/ElysiumScroll'
 
 const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
 
-// Модульный кэш: живёт, пока SPA не перезагружена.
-// Переходы между страницами — сохраняется.
-// Полная перезагрузка страницы — сбрасывается.
 let cachedSearch = {
   searchName: '',
   searchResult: null,
@@ -190,11 +187,11 @@ export default function ElysiumFriends() {
 
   return (
     <div className="elysium-friends-body">
-      <h1 className="elysium-friends-title">Друзья</h1>
+      <span className="text-elysium-title">Друзья</span>
       {error && <p className="elysium-friends-error">{error}</p>}
 
       <div className="elysium-friends-search">
-        <h2 className="elysium-friends-heading">Найти друзей</h2>
+        <span className="text-elysium-subtitle">Найти друзей</span>
         <form className="elysium-friends-searchform" onSubmit={handleSearch}>
           <input
             type="text"
@@ -235,9 +232,9 @@ export default function ElysiumFriends() {
 
       {requests.length > 0 && (
         <div className="elysium-friends-section">
-          <h2 className="elysium-friends-heading">
+          <span className="text-elysium-subtitle">
             Заявки <span className="elysium-friends-count">{requests.length}</span>
-          </h2>
+          </span>
           <div className="elysium-friends-list">
             {requests.map((request) => (
               <div key={request.friendship_id} className="elysium-friends-card">
@@ -273,9 +270,9 @@ export default function ElysiumFriends() {
       )}
 
       <div className="elysium-friends-section">
-        <h2 className="elysium-friends-heading">
+        <span className="text-elysium-subtitle">
           Мои друзья <span className="elysium-friends-count">{friends.length}</span>
-        </h2>
+        </span>
 
         {friends.length === 0 ? (
           <p className="elysium-friends-empty">

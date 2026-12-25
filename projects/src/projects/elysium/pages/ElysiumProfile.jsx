@@ -263,7 +263,7 @@ export default function ElysiumProfile() {
       <div className="elysium-profile-header">
         <div className="elysium-profile-avatar">{profile.name.charAt(0).toUpperCase()}</div>
         <div className="elysium-profile-info">
-          <h1 className="elysium-profile-name">@{profile.name}</h1>
+          <span className="text-elysium-title" style={{justifyContent: "start"}}>@{profile.name}</span>
           {isOwn && <p className="elysium-profile-email">{profile.email}</p>}
           <p className="elysium-profile-date">С нами с {joinDate}</p>
           {isFriend && <span className="elysium-profile-badge">У вас в друзьях</span>}
@@ -319,9 +319,9 @@ export default function ElysiumProfile() {
 
       {showCommon && (
         <div className="elysium-profile-common">
-          <h2 className="elysium-profile-heading">
+          <span className="text-elysium-subtitle" style={{justifyContent: "start"}}>
             Общие фильмы и сериалы <span className="elysium-profile-count">{commonMovies.length}</span>
-          </h2>
+          </span>
           <button type="button" className="elysium-profile-btn elysium-profile-btn-secondary" onClick={() => setShowCommon(false)}>Скрыть</button>
           {commonMovies.length === 0 ? (
             <p className="elysium-profile-empty">Нет общих фильмов и сериалов</p>
@@ -331,8 +331,8 @@ export default function ElysiumProfile() {
                 <Link key={`${m.kinopoiskId}:${m.type}`} to={getMoviePath(m)} className="elysium-profile-moviecard">
                   <img src={m.posterUrlPreview} alt={getMovieName(m)} className="elysium-profile-movieposter" />
                   <div className="elysium-profile-movieinfo">
-                    <p className="elysium-profile-moviename">{getMovieName(m)}</p>
-                    <p className="elysium-profile-movieyear">{m.year && m.year !== 0 ? m.year : '—'}</p>
+                    <span className="text-elysium-name-vert">{getMovieName(m)}</span>
+                    <span className="text-elysium-year-vert">{m.year && m.year !== 0 ? m.year : '—'}</span>
                   </div>
                 </Link>
               ))}
@@ -343,10 +343,10 @@ export default function ElysiumProfile() {
       )}
 
       <div>
-        <h2 className="elysium-profile-heading">
+        <span className="text-elysium-subtitle" style={{justifyContent: "start"}}>
           {isOwn ? 'Мои фильмы и сериалы' : `Фильмы и сериалы @${profile.name}`}
           <span className="elysium-profile-count">{movies.length}</span>
-        </h2>
+        </span>
         <div className="elysium-profile-filters">
           {STATUS_FILTERS.map(f => (
             <button
@@ -375,8 +375,8 @@ export default function ElysiumProfile() {
                 >
                   <img src={m.posterUrlPreview} alt={getMovieName(m)} className="elysium-profile-movieposter" />
                   <div className="elysium-profile-movieinfo">
-                    <p className="elysium-profile-moviename">{getMovieName(m)}</p>
-                    <p className="elysium-profile-movieyear">{m.year && m.year !== 0 ? m.year : '—'}</p>
+                    <span className="text-elysium-name-vert">{getMovieName(m)}</span>
+                    <span className="text-elysium-year-vert">{m.year && m.year !== 0 ? m.year : '—'}</span>
                     {m.status && (<span className="elysium-profile-moviestatus">{STATUS_LABELS[m.status] || m.status}</span>)}
                   </div>
                 </Link>
@@ -393,7 +393,7 @@ export default function ElysiumProfile() {
                 >
                   <ChevronLeft size={16} /> Назад
                 </button>
-                <span className="elysium-profile-page-info">
+                <span className="text-elysium-pagin-info">
                   {pageClamped} из {totalPages}
                 </span>
                 <button

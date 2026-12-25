@@ -61,7 +61,7 @@ export default function ElysiumImport() {
 
   return (
     <div className="elysium-import-body">
-      <h1 className="elysium-import-title">Импорт фильмов</h1>
+      <span className="text-elysium-title">Импорт фильмов</span>
 
       <div className="elysium-import-instruction">
         <h4>Для импорта ваших фильмов подготовьте файл в формате <strong>.xlsx</strong></h4>

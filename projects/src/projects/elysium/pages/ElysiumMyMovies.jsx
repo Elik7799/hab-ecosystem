@@ -203,7 +203,7 @@ export default function ElysiumMyMovies() {
 
   if (loading) return (
     <div className="elysium-myMovies-body">
-      <h1 className="elysium-myMovies-title">Мои фильмы</h1>
+      <h1 className="text-elysium-title">Мои фильмы</h1>
       <p className="elysium-myMovies-empty">Загрузка...</p>
     </div>
   )
@@ -211,7 +211,7 @@ export default function ElysiumMyMovies() {
   return (
     <div className="elysium-myMovies-body">
       <div className="elysium-myMovies-header-row">
-        <h1 className="elysium-myMovies-title">Мои фильмы</h1>
+        <span className="text-elysium-title">Мои фильмы</span>
         <div className="elysium-myMovies-sort">
           <ArrowDownUp size={16} />
           <select
@@ -243,17 +243,17 @@ export default function ElysiumMyMovies() {
                   <ElysiumCardImage movie={movie} />
                 </Link>
                 <div className="elysium-myMovies-info">
-                  <Link to={getMoviePath(movie)} className="elysium-myMovies-name">
+                  <Link to={getMoviePath(movie)} className="text-elysium-name-horz">
                     {getMovieName(movie)}
                   </Link>
                   <div className="elysium-myMovies-meta">
-                    <span className="elysium-myMovies-year">
+                    <span className="text-elysium-year-horz">
                       {movie.year && movie.year !== 0 ? movie.year : '—'}
                     </span>
-                    <span className="elysium-myMovies-meta-item">
+                    <span className="text-elysium-dop-horz">
                       {movie.filmLength ? `${movie.filmLength} мин` : '—'}
                     </span>
-                    <span className="elysium-myMovies-meta-item elysium-myMovies-rating">
+                    <span className="text-elysium-dop-horz elysium-myMovies-rating">
                       <Star size={12} />
                       {movie.ratingKinopoisk || '—'}
                     </span>
@@ -296,7 +296,7 @@ export default function ElysiumMyMovies() {
               >
                 <ChevronLeft size={16} /> Назад
               </button>
-              <span className="elysium-myMovies-page-info">
+              <span className="text-elysium-pagin-info">
                 {pageClamped} из {totalPages}
               </span>
               <button

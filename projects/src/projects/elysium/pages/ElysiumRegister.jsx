@@ -99,8 +99,8 @@ export default function ElysiumRegister() {
         <div className='elysium-register-main'>
       <form className="elysium-register-form" onSubmit={handleSubmit} noValidate>
         <div className='elysium-register-title-block'>
-          <p className="elysium-register-title">Регистрация</p>
-          <p className="elysium-register-subtitle">Создайте общий аккаунт HAB</p>
+          <span className="text-elysium-title">Регистрация</span>
+          <span className="text-elysium-subsubtitle">Создайте общий аккаунт HAB</span>
         </div>
 
         <label className="elysium-register-row">

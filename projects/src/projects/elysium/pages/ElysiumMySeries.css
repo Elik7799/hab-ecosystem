@@ -15,14 +15,6 @@
   margin-bottom: 20px;
 }
 
-.elysium-mySeries-title {
-  font-size: 27px;
-  font-weight: bold;
-  color: var(--dop);
-  margin: 0 0 8px;
-  text-align: center;
-}
-
 .elysium-mySeries-sort {
   display: flex;
   align-items: center;
@@ -55,7 +47,7 @@
 .elysium-mySeries-empty {
   text-align: center;
   padding: 40px;
-  color: #888;
+  color: var(--gray);
   font-size: 16px;
   background: var(--middle);
   border-radius: 12px;
@@ -153,18 +145,6 @@
   min-width: 0;
 }
 
-.elysium-mySeries-name {
-  display: block;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--dop);
-  text-decoration: none;
-  margin-bottom: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .elysium-mySeries-done {
   color: #22c55e;
   font-weight: 600;
@@ -177,25 +157,6 @@
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-}
-
-.elysium-mySeries-next-meta {
-  font-size: 14px;
-  color: #888;
-  margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.elysium-mySeries-next-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--dop);
-  margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .elysium-mySeries-btn-group {
@@ -263,7 +224,7 @@
 
 .elysium-mySeries-stat-label {
   font-size: 12px;
-  color: #888;
+  color: var(--gray);
   padding-left: 10px;
 }
 
@@ -284,7 +245,7 @@
 
 .elysium-mySeries-progress-text {
   font-size: 12px;
-  color: #888;
+  color: var(--gray);
   white-space: nowrap;
 }
 
@@ -316,13 +277,6 @@
   cursor: not-allowed;
 }
 
-.elysium-mySeries-page-info {
-  font-size: 14px;
-  color: var(--dop);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
 @media (max-width: 600px) {
   .elysium-mySeries-card {
     flex-wrap: wrap;
@@ -348,28 +302,6 @@
     min-width: 0;
   }
 
-  .elysium-mySeries-name {
-    font-size: 16px;
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
-
-  .elysium-mySeries-next-meta {
-    font-size: 12px;
-  }
-
-  .elysium-mySeries-next-title {
-    font-size: 13px;
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
-
   .elysium-mySeries-done {
     font-size: 13px;
   }
@@ -386,8 +318,8 @@
   }
 
   .elysium-mySeries-btn-mark {
-    width: 35px;
-    height: 35px;
+    width: 40px;
+    height: 40px;
   }
 
   .elysium-mySeries-poster-progress {
@@ -431,75 +363,5 @@
 
   .elysium-mySeries-pagination {
     padding: 12px 4px;
-  }
-}
-
-@media (max-width: 480px) {
-  .elysium-mySeries-title {
-    font-size: 24px;
-  }
-
-  .elysium-mySeries-sort {
-    max-width: calc(100vw - 32px);
-  }
-
-  .elysium-mySeries-sort-select {
-    font-size: 12px;
-  }
-
-  .elysium-mySeries-card {
-    gap: 6px;
-    padding: 8px;
-  }
-
-  .elysium-mySeries-card-image-link {
-    width: 72px;
-    height: 40px;
-  }
-
-  .elysium-mySeries-name {
-    font-size: 14px;
-  }
-
-  .elysium-mySeries-next-meta {
-    font-size: 10px;
-  }
-
-  .elysium-mySeries-next-title {
-    font-size: 12px;
-  }
-
-  .elysium-mySeries-btn-dropped {
-    width: 22px;
-    height: 22px;
-  }
-
-  .elysium-mySeries-btn-mark {
-    width: 32px;
-    height: 32px;
-  }
-
-  .elysium-mySeries-btn-dropped svg,
-  .elysium-mySeries-btn-mark svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .elysium-mySeries-stats {
-    gap: 7px;
-  }
-
-  .elysium-mySeries-stat-value {
-    font-size: 18px;
-  }
-
-  .elysium-mySeries-stat-label,
-  .elysium-mySeries-progress-text {
-    font-size: 10px;
-  }
-
-  .elysium-mySeries-page-btn,
-  .elysium-mySeries-page-info {
-    font-size: 11px;
   }
 }

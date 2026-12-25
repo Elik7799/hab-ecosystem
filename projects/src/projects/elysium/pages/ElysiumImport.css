@@ -4,14 +4,6 @@
   margin: 0 auto;
 }
 
-.elysium-import-title {
-  font-size: 27px;
-  font-weight: bold;
-  color: var(--dop);
-  margin-bottom: 20px;
-  text-align: center;
-}
-
 .elysium-import-instruction {
   background: var(--middle);
   padding: 0 20px 10px 20px;
@@ -82,7 +74,7 @@
 
 .elysium-import-dropzone span {
   font-size: 13px;
-  color: #888;
+  color: var(--gray);
 }
 
 .elysium-import-file-info {

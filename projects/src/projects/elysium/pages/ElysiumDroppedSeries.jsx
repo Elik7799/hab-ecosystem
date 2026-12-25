@@ -158,7 +158,7 @@ export default function ElysiumDroppedSeries() {
   return (
     <div className="elysium-dropppedSeries">
       <div className='elysium-dropppedSeries-header-row'>
-        <h1 className="elysium-dropppedSeries-title">Перестал смотреть</h1>
+        <span className="text-elysium-title">Перестал смотреть</span>
         <div className="elysium-dropppedSeries-sort">
           <ArrowDownUp size={16} />
           <select
@@ -186,11 +186,11 @@ export default function ElysiumDroppedSeries() {
                   <ElysiumCardImage movie={show} />
                 </Link>
                 <div className="elysium-dropppedSeries-info">
-                  <Link to={getMoviePath(show)} className="elysium-dropppedSeries-name">{getMovieName(show)}</Link>
+                  <Link to={getMoviePath(show)} className="text-elysium-name-horz">{getMovieName(show)}</Link>
                   <div className="elysium-dropppedSeries-meta-row">
-                    {show.year ? <span>{show.year}</span> : null}
+                    {show.year ? <span className='text-elysium-year-horz'>{show.year}</span> : null}
                     {show.watchedCount > 0 && (
-                      <span className='elysium-dropppedSeries-meta-series'>({Math.round((show.watchedCount / show.episodesCount) * 100)}%)</span>
+                      <span className='text-elysium-dop-horz'>({Math.round((show.watchedCount / show.episodesCount) * 100)}%)</span>
                     )}
                   </div>
                 </div>
@@ -215,7 +215,7 @@ export default function ElysiumDroppedSeries() {
               >
                 <ChevronLeft size={16} /> Назад
               </button>
-              <span className="elysium-dropppedSeries-page-info">
+              <span className="text-elysium-pagin-info">
                 {pageClamped} из {totalPages}
               </span>
               <button

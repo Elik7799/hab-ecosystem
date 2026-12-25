@@ -137,7 +137,7 @@ export default function ElysiumMySeriesPlanned() {
   return (
     <div className="elysium-mySeriesPlanned-body">
       <div className="elysium-mySeriesPlanned-header-row">
-        <h1 className="elysium-mySeriesPlanned-title">Буду смотреть</h1>
+        <h1 className="text-elysium-title">Буду смотреть</h1>
         <div className="elysium-mySeriesPlanned-sort">
           <ArrowDownUp size={16} />
           <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="elysium-mySeriesPlanned-sort-select">
@@ -162,11 +162,11 @@ export default function ElysiumMySeriesPlanned() {
                   <ElysiumCardImage movie={show} />
                 </Link>
                 <div className="elysium-mySeriesPlanned-info">
-                  <Link to={getMoviePath(show)} className="elysium-mySeriesPlanned-name">{getMovieName(show)}</Link>
+                  <Link to={getMoviePath(show)} className="text-elysium-name-horz">{getMovieName(show)}</Link>
                   <div className="elysium-mySeriesPlanned-meta-row">
-                    {show.year ? <span>{show.year}</span> : null}
+                    {show.year ? <span className='text-elysium-year-horz'>{show.year}</span> : null}
+                    {show.remaining > 0 && <span className='text-elysium-dop-horz'>{show.remaining} эпиз.</span>}
                     {show.ratingKinopoisk ? <span className="elysium-mySeriesPlanned-rating"><Star size={12} /> {show.ratingKinopoisk}</span> : null}
-                    {show.remaining > 0 && <span className='elysium-mySeriesPlanned-meta-series'>{show.remaining} эпиз.</span>}
                   </div>
                 </div>
                 <button
@@ -191,7 +191,7 @@ export default function ElysiumMySeriesPlanned() {
               >
                 ← Назад
               </button>
-              <span className="elysium-mySeriesPlanned-page-info">
+              <span className="text-elysium-pagin-info">
                 {pageClamped} из {totalPages}
               </span>
               <button

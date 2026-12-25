@@ -14,14 +14,6 @@
   border-radius: 12px;
 }
 
-.elysium-friends-title {
-  font-size: 27px;
-  font-weight: bold;
-  color: var(--dop);
-  margin-bottom: 25px;
-  text-align: center;
-}
-
 .elysium-friends-error {
   color: var(--elysium);
   font-size: 13px;
@@ -33,17 +25,6 @@
   padding: 20px;
   background: var(--middle);
   border-radius: 16px;
-}
-
-.elysium-friends-heading {
-  font-size: 20px;
-  font-weight: bold;
-  color: var(--dop);
-  margin-bottom: 15px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-content: center;
 }
 
 .elysium-friends-searchform {

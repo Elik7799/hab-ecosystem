@@ -48,19 +48,6 @@
   flex: 1;
 }
 
-.elysium-moviedetail-title {
-  font-size: 27px;
-  font-weight: bold;
-  color: var(--dop);
-  margin-bottom: 8px;
-}
-
-.elysium-moviedetail-subtitle {
-  font-size: 16px;
-  color: #888;
-  margin-bottom: 8px;
-}
-
 .elysium-moviedetail-meta {
   display: flex;
   gap: 10px;
@@ -126,7 +113,7 @@
 
 .elysium-moviedetail-label {
   font-size: 12px;
-  color: #888;
+  color: var(--gray);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -185,13 +172,13 @@
 
 .elysium-moviedetail-season-progress {
   font-size: 14px;
-  color: #888;
+  color: var(--gray);
   font-weight: normal;
 }
 
 .elysium-moviedetail-season-toggle-icon {
   font-size: 12px;
-  color: #888;
+  color: var(--gray);
 }
 
 .elysium-moviedetail-episodes-list {
@@ -262,7 +249,7 @@
 
 .elysium-moviedetail-episode-subtitle {
   font-size: 13px;
-  color: #888;
+  color: var(--gray);
 }
 
 .elysium-moviedetail-episode-status {
@@ -334,19 +321,6 @@
 
 .elysium-moviedetail-movieinfo {
   padding: 8px;
-  text-decoration: none;
-}
-
-.elysium-moviedetail-moviename {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--dop);
-  margin-bottom: 4px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
   text-decoration: none;
 }
 
@@ -446,10 +420,6 @@
 
     .elysium-moviedetail-poster {
         width: 160px;
-    }
-
-    .elysium-moviedetail-title {
-        font-size: 20px;
     }
 
     .elysium-moviedetail-episode-name-main {

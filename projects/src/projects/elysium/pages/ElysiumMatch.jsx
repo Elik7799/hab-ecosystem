@@ -270,7 +270,7 @@ export default function ElysiumMatch() {
     <div className="elysium-match-body">
       {invitations.length > 0 && phase === PHASE.SETUP && (
         <div className="elysium-match-invitations">
-          <h2 className="elysium-match-heading">Вас приглашают</h2>
+          <span className="text-elysium-subtitle">Вас приглашают</span>
           {invitations.map(inv => (
             <div key={inv.room_id} className="elysium-match-invitation-card">
               <p className="elysium-match-invitation-text">
@@ -287,14 +287,14 @@ export default function ElysiumMatch() {
 
       {phase === PHASE.SETUP && (
         <>
-          <h1 className="elysium-match-title">Создать подбор</h1>
-          <p className="elysium-match-subtitle">Выберите друзей и критерий</p>
+          <span className="text-elysium-title">Создать подбор</span>
+          <span className="text-elysium-subsubtitle">Выберите друзей и критерий</span>
           <form className="elysium-match-form" onSubmit={handleSend}>
             <div className="elysium-match-section">
-              <h2 className="elysium-match-heading">
+              <span className="text-elysium-subtitle" style={{ justifyContent: "start" }}>
                 Кого пригласить
                 {invitedFriends.length > 0 && <span className="elysium-match-count">{invitedFriends.length}</span>}
-              </h2>
+              </span>
               <div className="elysium-match-friends">
                 {friends.length === 0 ? (
                   <p className="elysium-match-empty">У вас пока нет друзей.</p>
@@ -309,7 +309,7 @@ export default function ElysiumMatch() {
               </div>
             </div>
             <div className="elysium-match-section">
-              <h2 className="elysium-match-heading">Критерий</h2>
+              <span className="text-elysium-subtitle" style={{ justifyContent: "start" }}>Критерий</span>
               <div className="elysium-match-criteria">
                 {CRITERIA.map(c => (
                   <label key={c.value} className={criterion === c.value ? 'elysium-match-criterion elysium-match-criterion-active' : 'elysium-match-criterion'}>
@@ -373,8 +373,8 @@ export default function ElysiumMatch() {
           {waitingForOthers && <p className="elysium-match-voting-info">Ждём остальных...</p>}
           <div className="elysium-match-voting-card">
             <img src={movies[currentIndex].posterUrlPreview} alt={getMovieName(movies[currentIndex])} className="elysium-match-poster" />
-            <p className="elysium-match-name">{getMovieName(movies[currentIndex])}</p>
-            <p className="elysium-match-year">{movies[currentIndex].year}</p>
+            <span className="text-elysium-name-vert">{getMovieName(movies[currentIndex])}</span>
+            <span className="text-elysium-year-vert">{movies[currentIndex].year}</span>
           </div>
           <div className="elysium-match-vote-buttons">
             <button
@@ -400,13 +400,13 @@ export default function ElysiumMatch() {
         <div className="elysium-match-result">
           {approved.length === 1 ? (
             <>
-              <h2 className="elysium-match-heading">🎉 Ваш фильм!</h2>
-              <p className="elysium-match-subtitle">Все согласны</p>
+              <span className="text-elysium-subtitle">🎉 Ваш фильм!</span>
+              <span className="text-elysium-subsubtitle">Все согласны</span>
             </>
           ) : (
             <>
-              <h2 className="elysium-match-heading">Одобрено: {approved.length}</h2>
-              <p className="elysium-match-subtitle">Раунд {currentRound}. Можно запустить ещё.</p>
+              <span className="text-elysium-subtitle">Одобрено: {approved.length}</span>
+              <span className="text-elysium-subsubtitle">Раунд {currentRound}. Можно запустить ещё.</span>
             </>
           )}
           <div className="elysium-match-approved">
@@ -416,8 +416,8 @@ export default function ElysiumMatch() {
               return (
                 <Link key={`${m.kinopoiskId}:${m.type}`} to={path} className="elysium-match-approved-item">
                   <img src={m.posterUrlPreview} alt={getMovieName(m)} className="elysium-match-poster" />
-                  <p className="elysium-match-name">{getMovieName(m)}</p>
-                  <p className="elysium-match-year">{m.year && m.year !== 0 ? m.year : '—'}</p>
+                  <span className="text-elysium-name-vert">{getMovieName(m)}</span>
+                  <span className="text-elysium-year-vert">{m.year && m.year !== 0 ? m.year : '—'}</span>
                 </Link>
               )
             })}
@@ -438,14 +438,14 @@ export default function ElysiumMatch() {
 
       {phase === PHASE.EMPTY && (
         <div className="elysium-match-result">
-          <h2 className="elysium-match-heading">Ничего не подошло</h2>
+          <span className="text-elysium-subtitle">Ничего не подошло</span>
           <button type="button" className="elysium-match-submit" onClick={handleCancel}>Начать заново</button>
         </div>
       )}
 
       {phase !== PHASE.SETUP && !activeRoom && (
         <div className="elysium-match-result">
-          <h2 className="elysium-match-heading">Загрузка...</h2>
+          <span className="text-elysium-subtitle">Загрузка...</span>
           <button
             type="button"
             className="elysium-match-submit"

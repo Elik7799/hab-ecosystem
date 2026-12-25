@@ -179,7 +179,7 @@ export default function ElysiumMySeries() {
   return (
     <div className="elysium-mySeries-body">
       <div className="elysium-mySeries-header-row">
-        <h1 className="elysium-mySeries-title">Смотрю сейчас</h1>
+        <h1 className="text-elysium-title">Смотрю сейчас</h1>
         <div className="elysium-mySeries-sort">
           <ArrowDownUp size={16} />
           <select
@@ -224,15 +224,15 @@ export default function ElysiumMySeries() {
 
                 <div className="elysium-mySeries-info-all">
                   <div className="elysium-mySeries-info">
-                    <Link to={getMoviePath(show)} className="elysium-mySeries-name">{getMovieName(show)}</Link>
+                    <Link to={getMoviePath(show)} className="text-elysium-name-horz">{getMovieName(show)}</Link>
                     {show.totalAired === 0 ? (
                       <p className="elysium-mySeries-done" style={{ color: '#888' }}>Серии ещё не вышли</p>
                     ) : show.nextEpisode ? (
                       <div className="elysium-mySeries-next">
-                        <p className="elysium-mySeries-next-meta">Серия {show.nextEpisode} · Сезон {show.nextSeason}</p>
-                        <p className="elysium-mySeries-next-title">
+                        <span className="text-elysium-year-horz">Серия {show.nextEpisode} · Сезон {show.nextSeason}</span>
+                        <span className="text-elysium-dop-horz" style={{color: "var(--dop)"}}>
                           {show.nextEpisodeName || `Серия ${show.nextEpisode}, Сезон ${show.nextSeason}`}
-                        </p>
+                        </span>
                       </div>
                     ) : (
                       <p className="elysium-mySeries-done">Все вышедшие просмотрены!</p>
@@ -299,7 +299,7 @@ export default function ElysiumMySeries() {
               >
                 <ChevronLeft size={16} /> Назад
               </button>
-              <span className="elysium-mySeries-page-info">
+              <span className="text-elysium-pagin-info">
                 {pageClamped} из {totalPages}
               </span>
               <button

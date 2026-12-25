@@ -53,16 +53,9 @@
   min-width: 200px;
 }
 
-.elysium-profile-name {
-  font-size: 28px;
-  font-weight: bold;
-  color: var(--dop);
-  margin-bottom: 6px;
-}
-
 .elysium-profile-email {
   font-size: 14px;
-  color: #888;
+  color: var(--gray);
   margin-bottom: 4px;
 }
 
@@ -150,7 +143,7 @@
 
 .elysium-profile-stat-label {
   font-size: 12px;
-  color: #888;
+  color: var(--gray);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -185,16 +178,6 @@
   border-radius: 16px;
 }
 
-.elysium-profile-heading {
-  font-size: 20px;
-  font-weight: bold;
-  color: var(--dop);
-  margin-bottom: 15px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .elysium-profile-count {
   background: var(--elysium);
   color: white;
@@ -206,7 +189,7 @@
 .elysium-profile-empty {
   text-align: center;
   padding: 30px 20px;
-  color: #888;
+  color: var(--gray);
   font-size: 14px;
   background: var(--middle);
   border-radius: 12px;
@@ -295,28 +278,6 @@
   text-decoration: none;
 }
 
-.elysium-profile-moviename {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--dop);
-  line-height: 1.3;
-  min-height: 2.6em;
-  margin-bottom: 4px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-decoration: none;
-}
-
-.elysium-profile-movieyear {
-  font-size: 12px;
-  color: #888;
-  text-decoration: none;
-  margin-top: auto;
-}
-
 .elysium-profile-moviestatus {
   display: inline-block;
   margin-top: 6px;
@@ -377,12 +338,6 @@
 .elysium-profile-page-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-.elysium-profile-page-info {
-  font-size: 14px;
-  color: var(--dop);
-  font-weight: 500;
 }
 
 @media (max-width: 768px) {

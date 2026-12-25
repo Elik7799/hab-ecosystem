@@ -1,13 +1,13 @@
 .global-header {
   top: 0;
   position: fixed;
-  padding: 10px 20px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 10px;
   background-color: var(--middle);
   width: 100%;
+  height: calc(60px + env(safe-area-inset-top, 0px));
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 60px;
   border-bottom: 1px solid var(--dop);
   z-index: 1000;
   transition: transform 0.25s ease;

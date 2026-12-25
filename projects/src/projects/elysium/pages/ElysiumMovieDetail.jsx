@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { useParams, Link, useNavigate, useLocation, useNavigationType } from 'react-router-dom'
 import { useAuth } from '../context/ElysiumAuthContext'
-import { getMovieName } from '../../../utils/ElysiumMovieName'
+import { getMovieName, getMovieYear } from '../../../utils/ElysiumMovieName'
 import { MovieDetailSkeleton } from '../components/ElysiumSkeleton'
 import { showError } from '../../../utils/ElysiumToast'
 import { useScrollRestore } from '../../../utils/ElysiumScroll'
@@ -552,7 +552,8 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
           onError={e => { e.target.src = 'https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png' }}
         />
         <div className="elysium-moviedetail-movieinfo">
-          <p className="elysium-moviedetail-moviename">{getMovieName(item)}</p>
+          <span className="text-elysium-name-vert">{getMovieName(item)}</span>
+          <span className="text-elysium-year-vert">{getMovieYear(item)}</span>
         </div>
       </Link>
     )
@@ -586,9 +587,9 @@ export default function ElysiumMovieDetail({ dbType = 'FILM' }) {
         </div>
 
         <div className="elysium-moviedetail-info">
-          <h1 className="elysium-moviedetail-title">{getMovieName(movie)}</h1>
+          <span className="text-elysium-title" style={{ textAlign: "start" }}>{getMovieName(movie)}</span>
           {movie.nameOriginal && movie.nameOriginal !== movie.nameRu && (
-            <p className="elysium-moviedetail-subtitle">{movie.nameOriginal}</p>
+            <p className="text-elysium-subsubtitle" style={{ justifyContent: "start" }}>{movie.nameOriginal}</p>
           )}
 
           <div className="elysium-moviedetail-meta">

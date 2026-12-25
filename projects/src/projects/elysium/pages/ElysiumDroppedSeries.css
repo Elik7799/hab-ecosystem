@@ -52,7 +52,7 @@
 .elysium-dropppedSeries-empty {
   text-align: center;
   padding: 40px;
-  color: #888;
+  color: var(--gray);
   font-size: 16px;
   background: var(--middle);
   border-radius: 12px;
@@ -99,29 +99,11 @@
   margin-left: 10px;
 }
 
-.elysium-dropppedSeries-name {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--dop);
-  text-decoration: none;
-  margin-bottom: 6px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .elysium-dropppedSeries-meta-row {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
   align-items: center;
-  font-size: 14px;
-  color: var(--dop);
-  font-weight: 500;
-}
-
-.elysium-dropppedSeries-meta-series {
-  color: #888;
 }
 
 .elysium-dropppedSeries-meta-row>span {
@@ -176,19 +158,9 @@
   cursor: not-allowed;
 }
 
-.elysium-dropppedSeries-page-info {
-  font-size: 14px;
-  color: var(--dop);
-  font-weight: 500;
-}
-
 @media (max-width: 600px) {
   .elysium-dropppedSeries-card {
     gap: 5px;
-  }
-
-  .elysium-dropppedSeries-name {
-    font-size: 16px;
   }
 
   .elysium-dropppedSeries-meta-row {
@@ -203,9 +175,6 @@
 }
 
 @media (max-width: 480px) {
-  .elysium-dropppedSeries-name {
-    font-size: 10px;
-  }
 
   .elysium-dropppedSeries-card-image-link {
     height: 40px;
@@ -217,8 +186,7 @@
     height: 40px;
   }
   
-  .elysium-dropppedSeries-page-btn,
-  .elysium-dropppedSeries-page-info {
+  .elysium-dropppedSeries-page-btn{
     font-size: 11px;
   }
 }
