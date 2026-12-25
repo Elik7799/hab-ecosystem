@@ -5,7 +5,7 @@
   max-width: 1800px;
   min-width: 0;
   margin: 0 auto;
-  padding: 0 20px 80px 20px;
+  padding: 0 20px var(--paddingbottom) 20px;
   box-sizing: border-box;
 }
 
@@ -97,7 +97,7 @@
   width: 20px;
   height: 20px;
   border: 2px solid rgba(22, 136, 232, 0.2);
-  border-top-color: var(--yousium-accent);
+  border-top-color: var(--yousium);
   border-radius: 50%;
   animation: yousium-watching-spin 0.75s linear infinite;
 }

@@ -4,7 +4,7 @@
   align-items: start;
   gap: 30px;
   flex-wrap: wrap;
-  padding: 0 20px;
+  padding-bottom: 20px;
 }
 
 .hab-card {
@@ -59,4 +59,99 @@
 .hab-card-description {
   color: var(--dop);
   font-size: 15px;
+}
+
+.hab-feedback {
+  max-width: 600px;
+  width: calc(100% - 40px);
+  margin-bottom: 20px;
+  padding: 25px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background-color: var(--middle);
+  color: var(--dop);
+}
+
+.hab-feedback h2 {
+  font-size: 22px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 20px;
+  color: var(--dop);
+}
+
+.hab-feedback form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hab-feedback textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 14px;
+  box-sizing: border-box;
+  resize: vertical;
+  border-radius: 12px;
+  background-color: var(--leader);
+  color: var(--dop);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  outline: none;
+}
+
+.hab-feedback textarea:focus {
+  border: 1px solid var(--dop);
+}
+
+.hab-feedback textarea::placeholder {
+  color: var(--dop);
+  opacity: 0.5;
+}
+
+.hab-feedback-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.hab-feedback-counter {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.hab-feedback button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--leader);
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.hab-feedback button:hover {
+  opacity: 0.85;
+}
+
+.hab-feedback button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hab-feedback-success {
+  padding: 20px 0;
+  text-align: center;
+  color: #22c55e;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hab-feedback-error {
+  color: #ef4444;
+  font-size: 13px;
 }

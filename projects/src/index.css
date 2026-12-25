@@ -6,6 +6,7 @@
   --middleSK: #24262e;
   --error: #ff7777;
   --gray: #888;
+  --paddingbottom: 100px;
 
   /* Elysium */
   --not: rgba(199, 0, 0, 0.24);
@@ -130,7 +131,7 @@ img {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 60px;
+  height: 75px;
   border-top: 1px solid var(--dop);
   z-index: 1000;
 }

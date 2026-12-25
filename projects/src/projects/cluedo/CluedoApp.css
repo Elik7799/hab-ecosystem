@@ -151,7 +151,7 @@
 }
 
 .cluedo-main {
-    padding-bottom: 60px;
+    padding-bottom: var(--paddingbottom);
     display: flex;
     justify-content: center;
     align-items: center;

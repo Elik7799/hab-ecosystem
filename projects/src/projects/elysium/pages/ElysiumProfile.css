@@ -1,5 +1,5 @@
 .elysium-profile-body {
-  padding-bottom: 60px;
+  padding-bottom: var(--paddingbottom);
   flex: 1;
   width: 100%;
   max-width: 1520px;

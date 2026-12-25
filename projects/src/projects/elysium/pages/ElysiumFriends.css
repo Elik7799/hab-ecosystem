@@ -1,5 +1,5 @@
 .elysium-friends-body {
-  padding-bottom: 60px;
+  padding-bottom: var(--paddingbottom);
   width: 100%;
   max-width: 800px;
   margin: 0 auto;

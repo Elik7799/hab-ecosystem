@@ -41,6 +41,15 @@ export const PROJECTS = [
     disabled: false,
   },
   {
+    id: 'lmsium',
+    title: 'LMSium',
+    description: 'Рассписание и задачи в одном месте',
+    icon: '📌',
+    path: null,
+    color: null,
+    disabled: true,
+  },
+  {
     id: 'soon',
     title: 'Скоро',
     description: 'Новые проекты появятся здесь.',

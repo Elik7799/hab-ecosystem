@@ -1,6 +1,6 @@
 .elysium-moviedetail-error {
   text-align: center;
-  padding: 60px 20px;
+  padding: 0 20px var(--paddingbottom) 20px;
   font-size: 16px;
   color: var(--dop);
 }
@@ -12,7 +12,7 @@
 }
 
 .elysium-moviedetail {
-  padding-bottom: 60px;
+  padding-bottom: var(--paddingbottom);
   flex: 1;
   width: 100%;
 }

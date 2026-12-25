@@ -4,7 +4,7 @@
   --yousium-accent-soft: rgba(22, 136, 232, 0.13);
 
   width: min(100% - 32px, 1300px);
-  padding-bottom: 80px;
+  padding-bottom: var(--paddingbottom);
   margin: 0 auto;
   box-sizing: border-box;
 }
@@ -16,7 +16,7 @@
   margin-bottom: 18px;
   padding: 0;
   border: 0;
-  color: var(--yousium-accent);
+  color: var(--yousium);
   background: transparent;
   font-size: 15px;
   font-weight: 750;
@@ -50,7 +50,7 @@
   flex: 0 0 118px;
   border-radius: 50%;
   object-fit: cover;
-  background: var(--yousium-accent-soft);
+  background: var(--yousium);
 }
 
 .yousium-channel-hero-info {
@@ -68,7 +68,7 @@
 
 .yousium-channel-eyebrow {
   margin-bottom: 3px;
-  color: var(--yousium-accent);
+  color: var(--yousium);
   font-size: 15px;
   font-weight: 850;
   letter-spacing: 1.7px;
@@ -76,7 +76,7 @@
 
 .yousium-channel-handle {
   margin-bottom: 6px;
-  color: var(--yousium-accent);
+  color: var(--yousium);
   font-size: 15px;
 }
 
@@ -142,8 +142,8 @@
   padding: 9px 13px;
   border: 2px solid rgba(22, 136, 232, .35);
   border-radius: 10px;
-  color: var(--yousium-accent);
-  background: var(--yousium-accent-soft);
+  color: var(--yousium);
+  background: var(--yousium);
   font-size: 15px;
   font-weight: 750;
   cursor: pointer;
@@ -262,7 +262,7 @@
 }
 
 .yousium-channel-month-icon {
-  color: var(--yousium-accent);
+  color: var(--yousium);
   flex-shrink: 0;
 }
 
@@ -274,7 +274,7 @@
 }
 
 .yousium-channel-month-chevron {
-  color: var(--yousium-accent);
+  color: var(--yousium);
   flex-shrink: 0;
 }
 
@@ -285,8 +285,8 @@
   gap: 6px;
   padding: 8px 10px;
   border-radius: 8px;
-  color: var(--yousium-accent);
-  background: var(--yousium-accent-soft);
+  color: var(--yousium);
+  background: var(--yousium);
   font-size: 15px;
   font-weight: 750;
   cursor: pointer;
@@ -332,7 +332,7 @@
   overflow: hidden;
   border-radius: 9px;
   aspect-ratio: 16/9;
-  background: var(--yousium-accent-soft);
+  background: var(--yousium);
 }
 
 .yousium-channel-video-thumb-img {
@@ -384,15 +384,15 @@
   flex: 0 0 38px;
   border: 2px solid rgba(22, 136, 232, .35);
   border-radius: 10px;
-  color: var(--yousium-accent);
+  color: var(--yousium);
   background: transparent;
   cursor: pointer;
 }
 
 .yousium-channel-video-mark-active {
   color: #fff;
-  background: var(--yousium-accent);
-  border-color: var(--yousium-accent);
+  background: var(--yousium);
+  border-color: var(--yousium);
 }
 
 .yousium-channel-load-more {
@@ -402,8 +402,8 @@
   padding: 9px 18px;
   border: 2px solid rgba(22, 136, 232, .4);
   border-radius: 10px;
-  color: var(--yousium-accent);
-  background: var(--yousium-accent-soft);
+  color: var(--yousium);
+  background: var(--yousium);
   font-size: 15px;
   font-weight: 750;
   cursor: pointer;
@@ -428,7 +428,7 @@
   width: 20px;
   height: 20px;
   border: 2px solid rgba(22, 136, 232, 0.2);
-  border-top-color: var(--yousium-accent);
+  border-top-color: var(--yousium);
   border-radius: 50%;
   animation: yousium-channel-spin 0.75s linear infinite;
 }
@@ -469,7 +469,7 @@
 
 .yousium-channel-secondary-button:hover {
   border-color: rgba(22, 136, 232, .35);
-  background: var(--yousium-accent-soft);
+  background: var(--yousium);
 }
 
 .yousium-channel-youtube-button:hover {
@@ -479,7 +479,7 @@
 }
 
 .yousium-channel-month-mark:hover {
-  background: var(--yousium-accent-soft);
+  background: var(--yousium);
 }
 
 .yousium-channel-month-mark-complete:hover {
@@ -498,7 +498,7 @@
 }
 
 .yousium-channel-back-link:hover {
-  color: var(--yousium-accent);
+  color: var(--yousium);
 }
 
 .yousium-channel-page button,

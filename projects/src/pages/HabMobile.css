@@ -13,7 +13,29 @@
     .hab-card-disabled {
         width: 100%;
         flex-direction: row;
-        height: 140px;
+        height: 115px;
         justify-content: start;
     }
+
+    .hab-feedback {
+    width: calc(100% - 30px);
+    padding: 20px 15px;
+  }
+
+  .hab-feedback h2 {
+    font-size: 19px;
+  }
+
+  .hab-feedback p {
+    font-size: 13px;
+  }
+
+  .hab-feedback textarea {
+    font-size: 14px;
+  }
+
+  .hab-feedback button {
+    padding: 12px 20px;
+    font-size: 14px;
+  }
 }

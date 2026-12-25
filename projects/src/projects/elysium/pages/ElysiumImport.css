@@ -1,5 +1,5 @@
 .elysium-import-body {
-  padding-bottom: 60px;
+  padding-bottom: var(--paddingbottom);
   max-width: 700px;
   margin: 0 auto;
 }
