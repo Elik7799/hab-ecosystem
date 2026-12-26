@@ -1,0 +1,127 @@
+.lmsium-register-main {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+.lmsium-register-form {
+    background-color: var(--middle);
+    padding: 30px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    flex-direction: column;
+    max-width: 350px;
+    gap: 10px;
+    width: 100%;
+}
+.lmsium-register-title-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: 5px;
+}
+.lmsium-register-title {
+    display: flex;
+    font-size: 27px;
+    font-weight: bold;
+    color: var(--dop);
+    text-align: center;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+.lmsium-register-subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: var(--gray);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 10px;
+}
+.lmsium-register-row {
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+}
+.lmsium-register-row-txt {
+    font-size: 16px;
+    color: var(--dop);
+}
+.lmsium-register-row-inp {
+    padding: 8px;
+    border-radius: 16px;
+    width: 100%;
+    border: 1px solid var(--dop);
+    color: var(--leader);
+    font-size: 16px;
+}
+.lmsium-register-row-inp:focus {
+    background-color: var(--middle);
+    color: var(--dop);
+}
+.lmsium-register-error {
+    color: var(--error);
+    font-size: 15px;
+}
+.lmsium-register-btn {
+    width: 100%;
+    padding: 10px;
+    font-size: 18px;
+    border-radius: 12px;
+    background-color: var(--lmsium);
+    color: white;
+    margin-top: 20px;
+}
+.lmsium-register-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+.lmsium-register-switch {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--dop);
+    width: 100%;
+}
+.lmsium-register-switch-link {
+    color: var(--lmsium);
+}
+
+/* ____________________________________________________________________________________________________________ */
+
+@media (max-width: 400px) {
+  .lmsium-register-title {
+    font-size: 24px;
+  }
+
+  .lmsium-register-subtitle {
+    font-size: 12px;
+  }
+
+  .lmsium-register-btn {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 335px) {
+  .lmsium-register-title {
+    font-size: 20px;
+  }
+
+  .lmsium-register-subtitle {
+    font-size: 10px;
+  }
+
+  .lmsium-register-btn {
+    font-size: 12px;
+  }
+}

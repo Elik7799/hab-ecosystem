@@ -20,6 +20,7 @@
   --yousium: #0874d1;
   --buckshot: #938200;
   --cluedo: #8c00ff;
+  --lmsium: #206400;
 }
 
 [data-theme='light'] {
@@ -129,7 +130,7 @@ img {
   background-color: var(--middle);
   width: 100%;
   display: flex;
-  justify-content: space-between;
+  justify-content: space-around;
   align-items: center;
   height: 75px;
   border-top: 1px solid var(--dop);

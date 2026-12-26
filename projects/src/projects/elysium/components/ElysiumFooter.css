@@ -23,7 +23,7 @@
 .elysium-footer-button.active {
   background-color: var(--elysium);
   color: var(--leader);
-  box-shadow: 0 4px 12px rgba(199, 0, 0, 0.35);
+  box-shadow: 0 4px 12px var(--elysium);
 }
 
 .elysium-footer-label {

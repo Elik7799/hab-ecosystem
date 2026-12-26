@@ -24,6 +24,7 @@ const registerNotificationsRoutes = require('./routes/notifications.routes')
 const registerUsersRoutes = require('./routes/users.routes')
 const registerMatchRoutes = require('./routes/match.routes')
 const registerYousiumRoutes = require('./routes/yousium.routes')
+const registerLMSiumRoutes = require('./routes/lmsium.routes')
 
 function createApp() {
   const app = express()
@@ -85,6 +86,7 @@ function createApp() {
   registerUsersRoutes(common)
   registerMatchRoutes(common)
   registerYousiumRoutes(common)
+  registerLMSiumRoutes(common)
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true })

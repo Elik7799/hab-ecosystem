@@ -7,7 +7,7 @@ export const PROJECTS = [
   {
     id: 'elysium',
     title: 'ElySium',
-    description: 'Трекер кино и подбор с друзьями.',
+    description: 'Трекер кино и подбор с друзьями',
     icon: '🎬',
     path: '/elysium',
     color: 'var(--elysium)',
@@ -16,7 +16,7 @@ export const PROJECTS = [
   {
     id: 'yousium',
     title: 'YouSium',
-    description: 'Трекер и видео на YouTube.',
+    description: 'Трекер и видео на YouTube',
     icon: '▶️',
     path: '/yousium',
     color: 'var(--yousium)',
@@ -25,7 +25,7 @@ export const PROJECTS = [
   {
     id: 'cluedo',
     title: 'ClueSium',
-    description: 'Интерактивная таблица для Cluedo.',
+    description: 'Интерактивная таблица для Cluedo',
     icon: '🕵️',
     path: '/cluedo',
     color: 'var(--cluedo)',
@@ -34,7 +34,7 @@ export const PROJECTS = [
   {
     id: 'buckshot',
     title: 'BuckSium',
-    description: 'Помощник для подсчета патронов.',
+    description: 'Помощник для подсчета патронов',
     icon: '🔫',
     path: '/buckshot',
     color: 'var(--buckshot)',
@@ -43,16 +43,16 @@ export const PROJECTS = [
   {
     id: 'lmsium',
     title: 'LMSium',
-    description: 'Рассписание и задачи в одном месте',
+    description: 'Расписание и задачи в одном месте',
     icon: '📌',
-    path: null,
-    color: null,
-    disabled: true,
+    path: '/lmsium',
+    color: 'var(--lmsium)',
+    disabled: false,
   },
   {
     id: 'soon',
     title: 'Скоро',
-    description: 'Новые проекты появятся здесь.',
+    description: 'Новые проекты появятся здесь',
     icon: '✨',
     path: null,
     color: null,

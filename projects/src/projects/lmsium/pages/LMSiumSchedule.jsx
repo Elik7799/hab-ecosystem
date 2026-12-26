@@ -1,0 +1,710 @@
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
+import { useAuth } from '../../elysium/context/ElysiumAuthContext'
+import './LMSiumSchedule.css'
+
+const API_URL = import.meta.env.VITE_API_URL || 'https://hab-ecosystem.onrender.com/api'
+
+const MONTHS = [
+    'Январь', 'Февраль', 'Март', 'Апрель',
+    'Май', 'Июнь', 'Июль', 'Август',
+    'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
+]
+
+const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+
+const pad = (value) => String(value).padStart(2, '0')
+
+const dateKey = (date) => (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+)
+
+const formatShortDate = (date) => (
+    `${pad(date.getDate())}.${pad(date.getMonth() + 1)}`
+)
+
+const getMonthDates = (year, month) => {
+    const daysInMonth = new Date(year, month + 1, 0).getDate()
+
+    return Array.from({ length: daysInMonth }, (_, index) => (
+        new Date(year, month, index + 1)
+    ))
+}
+
+const getWeekDates = (date) => {
+    const monday = new Date(date)
+    const offset = (monday.getDay() + 6) % 7
+
+    monday.setDate(monday.getDate() - offset)
+
+    return Array.from({ length: 7 }, (_, index) => {
+        const day = new Date(monday)
+        day.setDate(monday.getDate() + index)
+        return day
+    })
+}
+
+const formatTime = (value) => (
+    new Date(value).toLocaleTimeString('ru-RU', {
+        hour: '2-digit',
+        minute: '2-digit',
+    })
+)
+
+const addMinutesToTime = (time, minutesToAdd) => {
+    const [hours, minutes] = time.split(':').map(Number)
+
+    const totalMinutes = hours * 60 + minutes + minutesToAdd
+
+    const resultHours = Math.floor(totalMinutes / 60) % 24
+    const resultMinutes = totalMinutes % 60
+
+    return `${pad(resultHours)}:${pad(resultMinutes)}`
+}
+
+export default function LMSiumSchedule() {
+    const { token } = useAuth()
+
+    const today = new Date()
+
+    const [viewMode, setViewMode] = useState(() => {
+        const saved = localStorage.getItem('lmsium-schedule-view-mode')
+        return ['M', 'W', 'D'].includes(saved) ? saved : 'M'
+    })
+
+    const [selectedDate, setSelectedDate] = useState(today)
+
+    const [currentMonth, setCurrentMonth] = useState(
+        new Date(today.getFullYear(), today.getMonth(), 1)
+    )
+
+    const [events, setEvents] = useState([])
+    const [friends, setFriends] = useState([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+    const [modalOpen, setModalOpen] = useState(false)
+    const [saving, setSaving] = useState(false)
+
+    const [form, setForm] = useState({
+        title: '',
+        description: '',
+        date: dateKey(today),
+        startTime: '09:00',
+        endTime: '10:00',
+        participantIds: [],
+    })
+
+    const year = currentMonth.getFullYear()
+    const month = currentMonth.getMonth()
+
+    const dates = useMemo(() => {
+        if (viewMode === 'M') {
+            return getMonthDates(year, month)
+        }
+
+        if (viewMode === 'W') {
+            return getWeekDates(selectedDate)
+        }
+
+        return [new Date(selectedDate)]
+    }, [viewMode, year, month, selectedDate])
+
+    // Пустые ячейки перед первым числом месяца.
+    // Месяц начинается с правильного дня недели.
+    const calendarCells = useMemo(() => {
+        if (viewMode !== 'M') return dates
+
+        const firstDayOffset = (
+            new Date(year, month, 1).getDay() + 6
+        ) % 7
+
+        return [
+            ...Array.from({ length: firstDayOffset }, (_, index) => ({
+                empty: true,
+                id: `empty-${index}`,
+            })),
+            ...dates,
+        ]
+    }, [dates, viewMode, year, month])
+
+    const loadEvents = useCallback(async () => {
+        if (!token) return
+
+        setLoading(true)
+        setError('')
+
+        const from = new Date(dates[0])
+        const to = new Date(dates[dates.length - 1])
+        to.setDate(to.getDate() + 1)
+
+        try {
+            const response = await fetch(
+                `${API_URL}/lmsium/events?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            )
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Не удалось загрузить события')
+            }
+
+            setEvents(data.events || [])
+        } catch (err) {
+            setError(err.message || 'Ошибка загрузки расписания')
+        } finally {
+            setLoading(false)
+        }
+    }, [token, dates])
+
+    useEffect(() => {
+        loadEvents()
+    }, [loadEvents])
+
+    useEffect(() => {
+        if (!token) return
+
+        const loadFriends = async () => {
+            try {
+                const response = await fetch(`${API_URL}/friends`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                })
+
+                const data = await response.json()
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Не удалось загрузить друзей')
+                }
+
+                setFriends(data.friends || [])
+            } catch (err) {
+                console.error('LMSium friends:', err)
+            }
+        }
+
+        loadFriends()
+    }, [token])
+
+    useEffect(() => {
+        localStorage.setItem('lmsium-schedule-view-mode', viewMode)
+    }, [viewMode])
+
+    const eventsByDate = useMemo(() => {
+        const result = {}
+
+        events.forEach((event) => {
+            const key = dateKey(new Date(event.starts_at))
+
+            if (!result[key]) result[key] = []
+            result[key].push(event)
+        })
+
+        return result
+    }, [events])
+
+    const changePeriod = (offset) => {
+        if (viewMode === 'M') {
+            setCurrentMonth(new Date(year, month + offset, 1))
+            return
+        }
+
+        const nextDate = new Date(selectedDate)
+
+        if (viewMode === 'W') {
+            nextDate.setDate(nextDate.getDate() + offset * 7)
+        } else {
+            nextDate.setDate(nextDate.getDate() + offset)
+        }
+
+        setSelectedDate(nextDate)
+        setCurrentMonth(new Date(
+            nextDate.getFullYear(),
+            nextDate.getMonth(),
+            1
+        ))
+    }
+
+    const selectViewMode = (mode) => {
+        setViewMode(mode)
+
+        setCurrentMonth(new Date(
+            selectedDate.getFullYear(),
+            selectedDate.getMonth(),
+            1
+        ))
+    }
+
+    const openCreateModal = (date = today) => {
+        setForm({
+            title: '',
+            description: '',
+            date: dateKey(date),
+            startTime: '09:00',
+            endTime: '10:00',
+            participantIds: [],
+        })
+
+        setError('')
+        setModalOpen(true)
+    }
+
+    const handleDayClick = (date) => {
+        setSelectedDate(date)
+
+        setCurrentMonth(new Date(
+            date.getFullYear(),
+            date.getMonth(),
+            1
+        ))
+
+        if (viewMode !== 'D') {
+            setViewMode('D')
+        } else {
+            openCreateModal(date)
+        }
+    }
+
+    const toggleFriend = (friendId) => {
+        setForm((current) => ({
+            ...current,
+            participantIds: current.participantIds.includes(friendId)
+                ? current.participantIds.filter((id) => id !== friendId)
+                : [...current.participantIds, friendId],
+        }))
+    }
+
+    const handleCreateEvent = async (event) => {
+        event.preventDefault()
+
+        if (!form.title.trim()) {
+            setError('Введите название события')
+            return
+        }
+
+        const startsAt = new Date(`${form.date}T${form.startTime}`)
+        const endsAt = new Date(`${form.date}T${form.endTime}`)
+
+        if (endsAt <= startsAt) {
+            endsAt.setDate(endsAt.getDate() + 1)
+        }
+
+        if (
+            Number.isNaN(startsAt.getTime()) ||
+            Number.isNaN(endsAt.getTime())
+        ) {
+            setError('Время окончания должно быть позже времени начала')
+            return
+        }
+
+        setSaving(true)
+        setError('')
+
+        try {
+            const response = await fetch(`${API_URL}/lmsium/events`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    title: form.title,
+                    description: form.description,
+                    startsAt: startsAt.toISOString(),
+                    endsAt: endsAt.toISOString(),
+                    participantIds: form.participantIds,
+                }),
+            })
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Не удалось создать событие')
+            }
+
+            setModalOpen(false)
+            await loadEvents()
+        } catch (err) {
+            setError(err.message || 'Ошибка создания события')
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    const renderScheduleDay = (date) => {
+        const key = dateKey(date)
+        const dayEvents = eventsByDate[key] || []
+        const isToday = key === dateKey(today)
+
+        return (
+            <button
+                type="button"
+                key={key}
+                className={[
+                    'lmsium-schedule-day',
+                    isToday ? 'lmsium-schedule-day-today' : '',
+                    viewMode === 'D' ? 'lmsium-schedule-day-selected' : '',
+                ].filter(Boolean).join(' ')}
+                onClick={() => handleDayClick(date)}
+            >
+                <span className="lmsium-schedule-day-number">
+                    {viewMode === 'D'
+                        ? date.toLocaleDateString('ru-RU', {
+                            weekday: 'long',
+                        })
+                        : date.getDate()
+                    }
+                </span>
+
+                <span className="lmsium-schedule-day-events">
+                    {dayEvents.length === 0 && viewMode === 'D' && (
+                        <span className="lmsium-schedule-empty-day">
+                            На этот день событий нет
+                        </span>
+                    )}
+
+                    {dayEvents.map((item) => (
+                        <span
+                            className="lmsium-schedule-event"
+                            key={item.id}
+                            title={`${item.title} (${formatTime(item.starts_at)})`}
+                        >
+                            <span>{formatTime(item.starts_at)}</span>
+                            {' '}
+                            {item.title}
+                        </span>
+                    ))}
+                </span>
+            </button>
+        )
+    }
+
+    return (
+        <main className="lmsium-schedule-main">
+            <div className="lmsium-schedule-header">
+                <div>
+                    <h1 className="lmsium-schedule-title">
+                        Расписание
+                    </h1>
+
+                    <p className="lmsium-schedule-subtitle">
+                        Планируй встречи и события вместе с друзьями
+                    </p>
+                </div>
+
+                <div className="lmsium-schedule-actions">
+                    <button
+                        type="button"
+                        className="lmsium-schedule-add-button"
+                        onClick={() => openCreateModal(
+                            viewMode === 'D' ? selectedDate : today
+                        )}
+                    >
+                        <Plus size={19} />
+                        <span>Создать событие</span>
+                    </button>
+
+                    <div className="lmsium-schedule-view-switch">
+                        {['M', 'W', 'D'].map((mode) => (
+                            <button
+                                key={mode}
+                                type="button"
+                                className={`lmsium-schedule-view-button ${viewMode === mode ? 'active' : ''
+                                    }`}
+                                onClick={() => selectViewMode(mode)}
+                            >
+                                {mode}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </div>
+
+            <section className="lmsium-schedule-calendar">
+                <div className="lmsium-schedule-toolbar">
+                    <div className="lmsium-schedule-heading">
+                        {viewMode === 'M' && (
+                            <h2 className="lmsium-schedule-month-title">
+                                {MONTHS[month]} {year}
+                            </h2>
+                        )}
+
+                        {viewMode === 'W' && (
+                            <>
+                                <h2 className="lmsium-schedule-month-title">
+                                    {MONTHS[selectedDate.getMonth()]} {selectedDate.getFullYear()}
+                                </h2>
+
+                                <p className="lmsium-schedule-week-range">
+                                    {formatShortDate(dates[0])} - {formatShortDate(dates[6])}
+                                </p>
+                            </>
+                        )}
+
+                        {viewMode === 'D' && (
+                            <h2 className="lmsium-schedule-month-title">
+                                {formatShortDate(selectedDate)}
+                            </h2>
+                        )}
+                    </div>
+
+                    <div className="lmsium-schedule-controls">
+                        <button
+                            type="button"
+                            onClick={() => changePeriod(-1)}
+                            aria-label="Назад"
+                        >
+                            <ChevronLeft />
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => changePeriod(1)}
+                            aria-label="Вперёд"
+                        >
+                            <ChevronRight />
+                        </button>
+                    </div>
+                </div>
+
+                {viewMode === 'W' ? (
+                    <>
+                        <div className="lmsium-schedule-week-desktop">
+                            <div className="lmsium-schedule-grid">
+                                {WEEKDAYS.map((day) => (
+                                    <div
+                                        className="lmsium-schedule-weekday"
+                                        key={day}
+                                    >
+                                        {day}
+                                    </div>
+                                ))}
+
+                                {dates.map((date) => renderScheduleDay(date))}
+                            </div>
+                        </div>
+
+                        <div className="lmsium-schedule-week-mobile">
+                            {[dates.slice(0, 4), dates.slice(4, 7)].map((week, index) => (
+                                <div
+                                    className="lmsium-schedule-week-mobile-group"
+                                    key={index}
+                                >
+                                    <div className="lmsium-schedule-week-mobile-labels">
+                                        {week.map((date) => (
+                                            <div
+                                                className="lmsium-schedule-weekday"
+                                                key={dateKey(date)}
+                                            >
+                                                {WEEKDAYS[(date.getDay() + 6) % 7]}
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div className="lmsium-schedule-week-mobile-days">
+                                        {week.map((date) => renderScheduleDay(date))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </>
+                ) : (
+                    <div className={`lmsium-schedule-grid ${viewMode === 'D' ? 'lmsium-schedule-grid-day' : ''
+                        }`}>
+                        {viewMode === 'M' && WEEKDAYS.map((day) => (
+                            <div
+                                className="lmsium-schedule-weekday"
+                                key={day}
+                            >
+                                {day}
+                            </div>
+                        ))}
+
+                        {calendarCells.map((date) => {
+                            if (date.empty) {
+                                return (
+                                    <div
+                                        className="lmsium-schedule-day-empty"
+                                        key={date.id}
+                                    />
+                                )
+                            }
+
+                            return renderScheduleDay(date)
+                        })}
+                    </div>
+                )}
+
+                {loading && (
+                    <p className="lmsium-schedule-status">
+                        Загружаем события…
+                    </p>
+                )}
+
+                {error && !modalOpen && (
+                    <p className="lmsium-schedule-error">
+                        {error}
+                    </p>
+                )}
+            </section>
+
+            {modalOpen && (
+                <div
+                    className="lmsium-schedule-modal-overlay"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) {
+                            setModalOpen(false)
+                            setError('')
+                        }
+                    }}
+                >
+                    <form
+                        className="lmsium-schedule-event-form"
+                        onSubmit={handleCreateEvent}
+                    >
+                        <div className="lmsium-schedule-form-header">
+                            <h2>Новое событие</h2>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setModalOpen(false)
+                                    setError('')
+                                }}
+                                aria-label="Закрыть"
+                            >
+                                <X />
+                            </button>
+                        </div>
+
+                        <label className="lmsium-schedule-field">
+                            <span>Название события</span>
+
+                            <input
+                                type="text"
+                                maxLength={150}
+                                placeholder="Например, встреча с друзьями"
+                                value={form.title}
+                                onChange={(event) => setForm({
+                                    ...form,
+                                    title: event.target.value,
+                                })}
+                                required
+                            />
+                        </label>
+
+                        <label className="lmsium-schedule-field">
+                            <span>Описание</span>
+
+                            <textarea
+                                rows={3}
+                                placeholder="Дополнительная информация"
+                                value={form.description}
+                                onChange={(event) => setForm({
+                                    ...form,
+                                    description: event.target.value,
+                                })}
+                            />
+                        </label>
+
+                        <label className="lmsium-schedule-field">
+                            <span>Дата</span>
+
+                            <input
+                                type="date"
+                                value={form.date}
+                                onChange={(event) => setForm({
+                                    ...form,
+                                    date: event.target.value,
+                                })}
+                                required
+                            />
+                        </label>
+
+                        <div className="lmsium-schedule-time-row">
+                            <label className="lmsium-schedule-field">
+                                <span>Начало</span>
+
+                                <input
+                                    type="time"
+                                    value={form.startTime}
+                                    onChange={(event) => {
+                                        const startTime = event.target.value
+
+                                        setForm((current) => ({
+                                            ...current,
+                                            startTime,
+                                            endTime: addMinutesToTime(startTime, 90),
+                                        }))
+                                    }}
+                                    required
+                                />
+                            </label>
+
+                            <label className="lmsium-schedule-field">
+                                <span>Окончание</span>
+
+                                <input
+                                    type="time"
+                                    value={form.endTime}
+                                    onChange={(event) => setForm({
+                                        ...form,
+                                        endTime: event.target.value,
+                                    })}
+                                    required
+                                />
+                            </label>
+                        </div>
+
+                        <div className="lmsium-schedule-field">
+                            <span>Пригласить друзей</span>
+
+                            {friends.length === 0 ? (
+                                <p className="lmsium-schedule-no-friends">
+                                    Пока нет подтверждённых друзей
+                                </p>
+                            ) : (
+                                <div className="lmsium-schedule-friends-list">
+                                    {friends.map((friend) => (
+                                        <label
+                                            className="lmsium-schedule-friend-option"
+                                            key={friend.id}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={form.participantIds.includes(friend.id)}
+                                                onChange={() => toggleFriend(friend.id)}
+                                            />
+
+                                            <span>@{friend.name}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {error && (
+                            <p className="lmsium-schedule-error">
+                                {error}
+                            </p>
+                        )}
+
+                        <button
+                            type="submit"
+                            className="lmsium-schedule-submit"
+                            disabled={saving}
+                        >
+                            {saving ? 'Создаём…' : 'Создать событие'}
+                        </button>
+                    </form>
+                </div>
+            )}
+        </main>
+    )
+}

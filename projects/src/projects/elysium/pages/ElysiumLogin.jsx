@@ -57,7 +57,7 @@ export default function ElysiumLogin() {
         <div className='elysium-login-main'>
       <form className="elysium-login-form" onSubmit={handleSubmit} noValidate>
         <div className='elysium-login-title-block'>
-          <span className="text-elysium-title">Вход в YouSium</span>
+          <span className="text-elysium-title">Вход в ElySium</span>
           <span className="text-elysium-subsubtitle">Войдите, используя аккаунт HAB</span>
         </div>
 

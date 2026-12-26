@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import ServerWakeUp from './components/ServerWakeUp'
 import GlobalHeader from './components/GlobalHeader'
 import './components/GlobalHeader.css'
 import Hab from './pages/Hab'
@@ -7,10 +8,12 @@ import CluedoApp from './projects/cluedo/CluedoApp'
 import BuckshotApp from './projects/buckshot/BuckshotApp'
 import DynamicAppIcon from './components/DynamicAppIcon'
 import YousiumApp from './projects/yousium/YousiumApp'
+import LMSiumApp from './projects/lmsium/LMSiumApp'
 
 function App() {
   return (
     <>
+      <ServerWakeUp />
       <DynamicAppIcon />
       <GlobalHeader />
       <Routes>
@@ -19,6 +22,7 @@ function App() {
         <Route path="/cluedo/*" element={<CluedoApp />} />
         <Route path="/elysium/*" element={<ElysiumApp />} />
         <Route path="/yousium/*" element={<YousiumApp />} />
+        <Route path="/lmsium/*" element={<LMSiumApp />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
