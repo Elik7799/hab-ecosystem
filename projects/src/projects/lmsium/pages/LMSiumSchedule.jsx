@@ -1,5 +1,4 @@
-
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
 import { useAuth } from '../../elysium/context/ElysiumAuthContext'
 import './LMSiumSchedule.css'
@@ -13,6 +12,17 @@ const MONTHS = [
 ]
 
 const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+
+const EVENT_COLORS = [
+    '#16a34a',
+    '#2563eb',
+    '#dc2626',
+    '#9333ea',
+    '#ea580c',
+    '#db2777',
+    '#0891b2',
+    '#ca8a04',
+]
 
 const pad = (value) => String(value).padStart(2, '0')
 
@@ -54,7 +64,6 @@ const formatTime = (value) => (
 
 const addMinutesToTime = (time, minutesToAdd) => {
     const [hours, minutes] = time.split(':').map(Number)
-
     const totalMinutes = hours * 60 + minutes + minutesToAdd
 
     const resultHours = Math.floor(totalMinutes / 60) % 24
@@ -67,6 +76,7 @@ export default function LMSiumSchedule() {
     const { token } = useAuth()
 
     const today = new Date()
+    const requestId = useRef(0)
 
     const [viewMode, setViewMode] = useState(() => {
         const saved = localStorage.getItem('lmsium-schedule-view-mode')
@@ -91,7 +101,8 @@ export default function LMSiumSchedule() {
         description: '',
         date: dateKey(today),
         startTime: '09:00',
-        endTime: '10:00',
+        endTime: '10:30',
+        color: '#16a34a',
         participantIds: [],
     })
 
@@ -110,8 +121,6 @@ export default function LMSiumSchedule() {
         return [new Date(selectedDate)]
     }, [viewMode, year, month, selectedDate])
 
-    // Пустые ячейки перед первым числом месяца.
-    // Месяц начинается с правильного дня недели.
     const calendarCells = useMemo(() => {
         if (viewMode !== 'M') return dates
 
@@ -128,8 +137,12 @@ export default function LMSiumSchedule() {
         ]
     }, [dates, viewMode, year, month])
 
+    // Защита от устаревших запросов:
+    // ответ предыдущего периода не сможет перезаписать новый.
     const loadEvents = useCallback(async () => {
-        if (!token) return
+        if (!token || !dates.length) return
+
+        const currentRequestId = ++requestId.current
 
         setLoading(true)
         setError('')
@@ -154,11 +167,17 @@ export default function LMSiumSchedule() {
                 throw new Error(data.error || 'Не удалось загрузить события')
             }
 
+            if (currentRequestId !== requestId.current) return
+
             setEvents(data.events || [])
         } catch (err) {
+            if (currentRequestId !== requestId.current) return
+
             setError(err.message || 'Ошибка загрузки расписания')
         } finally {
-            setLoading(false)
+            if (currentRequestId === requestId.current) {
+                setLoading(false)
+            }
         }
     }, [token, dates])
 
@@ -168,6 +187,8 @@ export default function LMSiumSchedule() {
 
     useEffect(() => {
         if (!token) return
+
+        let cancelled = false
 
         const loadFriends = async () => {
             try {
@@ -183,13 +204,21 @@ export default function LMSiumSchedule() {
                     throw new Error(data.error || 'Не удалось загрузить друзей')
                 }
 
-                setFriends(data.friends || [])
+                if (!cancelled) {
+                    setFriends(data.friends || [])
+                }
             } catch (err) {
-                console.error('LMSium friends:', err)
+                if (!cancelled) {
+                    console.error('LMSium friends:', err)
+                }
             }
         }
 
         loadFriends()
+
+        return () => {
+            cancelled = true
+        }
     }, [token])
 
     useEffect(() => {
@@ -204,6 +233,12 @@ export default function LMSiumSchedule() {
 
             if (!result[key]) result[key] = []
             result[key].push(event)
+        })
+
+        Object.values(result).forEach((dayEvents) => {
+            dayEvents.sort(
+                (a, b) => new Date(a.starts_at) - new Date(b.starts_at)
+            )
         })
 
         return result
@@ -247,7 +282,8 @@ export default function LMSiumSchedule() {
             description: '',
             date: dateKey(date),
             startTime: '09:00',
-            endTime: '10:00',
+            endTime: '10:30',
+            color: '#16a34a',
             participantIds: [],
         })
 
@@ -291,16 +327,16 @@ export default function LMSiumSchedule() {
         const startsAt = new Date(`${form.date}T${form.startTime}`)
         const endsAt = new Date(`${form.date}T${form.endTime}`)
 
-        if (endsAt <= startsAt) {
-            endsAt.setDate(endsAt.getDate() + 1)
-        }
-
         if (
             Number.isNaN(startsAt.getTime()) ||
             Number.isNaN(endsAt.getTime())
         ) {
-            setError('Время окончания должно быть позже времени начала')
+            setError('Проверьте дату и время события')
             return
+        }
+
+        if (endsAt <= startsAt) {
+            endsAt.setDate(endsAt.getDate() + 1)
         }
 
         setSaving(true)
@@ -314,10 +350,11 @@ export default function LMSiumSchedule() {
                     Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify({
-                    title: form.title,
+                    title: form.title.trim(),
                     description: form.description,
                     startsAt: startsAt.toISOString(),
                     endsAt: endsAt.toISOString(),
+                    color: form.color,
                     participantIds: form.participantIds,
                 }),
             })
@@ -360,22 +397,56 @@ export default function LMSiumSchedule() {
                         })
                         : date.getDate()
                     }
+
+                    {viewMode === 'W' && dayEvents.length > 0 && (
+                        <span className="lmsium-schedule-event-count">
+                            {dayEvents.length}
+                        </span>
+                    )}
                 </span>
 
                 <span className="lmsium-schedule-day-events">
-                    {dayEvents.length === 0 && viewMode === 'D' && (
+                    {viewMode === 'M' && dayEvents.length > 0 && (
+                        <span className="lmsium-schedule-month-count">
+                            {dayEvents.length}
+                        </span>
+                    )}
+
+                    {viewMode === 'W' && dayEvents.slice(0, 2).map((item) => (
+                        <span
+                            className="lmsium-schedule-event"
+                            key={item.id}
+                            style={{
+                                backgroundColor: item.color || '#16a34a',
+                            }}
+                            title={`${item.title} (${formatTime(item.starts_at)})`}
+                        >
+                            <span>{formatTime(item.starts_at)}</span>
+                            {' '}
+                            {item.title}
+                        </span>
+                    ))}
+
+                    {viewMode === 'D' && dayEvents.length === 0 && (
                         <span className="lmsium-schedule-empty-day">
                             На этот день событий нет
                         </span>
                     )}
 
-                    {dayEvents.map((item) => (
+                    {viewMode === 'D' && dayEvents.map((item) => (
                         <span
                             className="lmsium-schedule-event"
                             key={item.id}
+                            style={{
+                                backgroundColor: item.color || '#16a34a',
+                            }}
                             title={`${item.title} (${formatTime(item.starts_at)})`}
                         >
-                            <span>{formatTime(item.starts_at)}</span>
+                            <span>
+                                {formatTime(item.starts_at)}
+                                {' – '}
+                                {formatTime(item.ends_at)}
+                            </span>
                             {' '}
                             {item.title}
                         </span>
@@ -392,10 +463,6 @@ export default function LMSiumSchedule() {
                     <h1 className="lmsium-schedule-title">
                         Расписание
                     </h1>
-
-                    <p className="lmsium-schedule-subtitle">
-                        Планируй встречи и события вместе с друзьями
-                    </p>
                 </div>
 
                 <div className="lmsium-schedule-actions">
@@ -411,15 +478,18 @@ export default function LMSiumSchedule() {
                     </button>
 
                     <div className="lmsium-schedule-view-switch">
-                        {['M', 'W', 'D'].map((mode) => (
+                        {[
+                            { mode: 'M', label: 'Месяц' },
+                            { mode: 'W', label: 'Неделя' },
+                            { mode: 'D', label: 'День' },
+                        ].map(({ mode, label }) => (
                             <button
                                 key={mode}
                                 type="button"
-                                className={`lmsium-schedule-view-button ${viewMode === mode ? 'active' : ''
-                                    }`}
+                                className={`lmsium-schedule-view-button ${viewMode === mode ? 'active' : ''}`}
                                 onClick={() => selectViewMode(mode)}
                             >
-                                {mode}
+                                {label}
                             </button>
                         ))}
                     </div>
@@ -449,7 +519,11 @@ export default function LMSiumSchedule() {
 
                         {viewMode === 'D' && (
                             <h2 className="lmsium-schedule-month-title">
-                                {formatShortDate(selectedDate)}
+                                {selectedDate.toLocaleDateString('ru-RU', {
+                                    day: 'numeric',
+                                    month: 'long',
+                                    year: 'numeric',
+                                })}
                             </h2>
                         )}
                     </div>
@@ -493,7 +567,7 @@ export default function LMSiumSchedule() {
                         <div className="lmsium-schedule-week-mobile">
                             {[dates.slice(0, 4), dates.slice(4, 7)].map((week, index) => (
                                 <div
-                                    className="lmsium-schedule-week-mobile-group"
+                                    className={`lmsium-schedule-week-mobile-group ${week.length === 3 ? 'three-days' : ''}`}
                                     key={index}
                                 >
                                     <div className="lmsium-schedule-week-mobile-labels">
@@ -515,8 +589,7 @@ export default function LMSiumSchedule() {
                         </div>
                     </>
                 ) : (
-                    <div className={`lmsium-schedule-grid ${viewMode === 'D' ? 'lmsium-schedule-grid-day' : ''
-                        }`}>
+                    <div className={`lmsium-schedule-grid ${viewMode === 'D' ? 'lmsium-schedule-grid-day' : ''}`}>
                         {viewMode === 'M' && WEEKDAYS.map((day) => (
                             <div
                                 className="lmsium-schedule-weekday"
@@ -660,6 +733,27 @@ export default function LMSiumSchedule() {
                                     required
                                 />
                             </label>
+                        </div>
+
+                        <div className="lmsium-schedule-field">
+                            <span>Цвет события</span>
+
+                            <div className="lmsium-schedule-color-list">
+                                {EVENT_COLORS.map((color) => (
+                                    <button
+                                        key={color}
+                                        type="button"
+                                        className={`lmsium-schedule-color-option ${form.color === color ? 'selected' : ''}`}
+                                        style={{ backgroundColor: color }}
+                                        onClick={() => setForm((current) => ({
+                                            ...current,
+                                            color,
+                                        }))}
+                                        aria-label={`Выбрать цвет ${color}`}
+                                        aria-pressed={form.color === color}
+                                    />
+                                ))}
+                            </div>
                         </div>
 
                         <div className="lmsium-schedule-field">

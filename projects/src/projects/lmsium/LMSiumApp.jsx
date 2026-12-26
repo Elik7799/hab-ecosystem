@@ -1,4 +1,3 @@
-
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from '../elysium/context/ElysiumAuthContext'
 
@@ -17,58 +16,71 @@ import './pages/LMSiumSchedule.css'
 import './LMSiumApp.css'
 
 function ProtectedRoute({ children }) {
-  const { user, loading } = useAuth()
+    const { user, loading } = useAuth()
 
-  if (loading) {
-    return <div className="lmsium-loading">Загрузка...</div>
-  }
+    if (loading) {
+        return <div className="lmsium-loading">Загрузка...</div>
+    }
 
-  if (!user) {
-    return <Navigate to="/lmsium/login" replace />
-  }
+    if (!user) {
+        return <Navigate to="/lmsium/login" replace />
+    }
 
-  return children
+    return children
 }
 
 function LMSiumTasks() {
-  return (
-    <main className="lmsium-page">
-      <h1>Задачи</h1>
-      <p>Здесь будут твои задачи.</p>
-    </main>
-  )
+    return (
+        <main className="lmsium-page">
+            <h1>Задачи</h1>
+            <p>Здесь будут твои задачи.</p>
+        </main>
+    )
 }
 
 export default function LMSiumApp() {
-  return (
-    <div className="global-app">
-      <Routes>
-        <Route path="login" element={<LMSiumLogin />} />
+    const { user, loading } = useAuth()
 
-        <Route path="register" element={<LMSiumRegister />} />
+    if (loading) {
+        return <div className="lmsium-loading">Загрузка...</div>
+    }
 
-        <Route
-          path="tasks"
-          element={
-            <ProtectedRoute>
-              <LMSiumTasks />
-            </ProtectedRoute>
-          }
-        />
+    return (
+        <div className="global-app">
+            <Routes>
+                <Route
+                    path="login"
+                    element={
+                        user
+                            ? <Navigate to="/lmsium" replace />
+                            : <LMSiumLogin />
+                    }
+                />
 
-        <Route
-          path="*"
-          element={
-            <ProtectedRoute>
-              <LMSiumSchedule />
-            </ProtectedRoute>
-          }
-        />
+                <Route
+                    path="register"
+                    element={
+                        user
+                            ? <Navigate to="/lmsium" replace />
+                            : <LMSiumRegister />
+                    }
+                />
 
-        <Route index element={<LMSiumSchedule />} />
-      </Routes>
+                <Route
+                    path="*"
+                    element={
+                        <ProtectedRoute>
+                            <Routes>
+                                <Route index element={<LMSiumSchedule />} />
+                                <Route path="tasks" element={<LMSiumTasks />} />
+                                <Route path="*" element={<Navigate to="/lmsium" replace />} />
+                            </Routes>
+                        </ProtectedRoute>
+                    }
+                />
+            </Routes>
 
-      <LMSiumFooter />
-    </div>
-  )
+            {user && <LMSiumFooter />}
+        </div>
+    )
 }

@@ -1,7 +1,6 @@
 .lmsium-schedule-main {
     width: 100%;
-    min-height: calc(100vh - 140px);
-    padding: 0 20px var(--paddingbottom) 20px;
+    padding-bottom: var(--paddingbottom);
     color: var(--dop);
 }
 
@@ -9,7 +8,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
+    gap: 5px;
     margin-bottom: 25px;
 }
 
@@ -17,13 +16,6 @@
     color: var(--lmsium);
     font-size: 30px;
     font-weight: 750;
-}
-
-.lmsium-schedule-subtitle {
-    margin-top: 5px;
-    color: var(--dop);
-    opacity: 0.7;
-    font-size: 14px;
 }
 
 /* Кнопка создания и переключатель */
@@ -41,7 +33,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 11px 16px;
+    padding: 4px 16px;
     border-radius: 12px;
     background: var(--lmsium);
     color: white;
@@ -95,7 +87,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 15px;
-    margin-bottom: 20px;
+    margin-bottom: 5px;
 }
 
 .lmsium-schedule-heading {
@@ -138,11 +130,6 @@
     cursor: pointer;
 }
 
-.lmsium-schedule-controls button:hover {
-    background: var(--lmsium);
-    color: white;
-}
-
 /* Сетка месяца и дня */
 
 .lmsium-schedule-grid {
@@ -165,7 +152,7 @@
 .lmsium-schedule-day,
 .lmsium-schedule-day-empty {
     min-width: 0;
-    min-height: 105px;
+    min-height: 70px;
     border: 0;
     border-right: 1px solid var(--lmsium);
     border-bottom: 1px solid var(--lmsium);
@@ -175,8 +162,7 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 7px;
-    padding: 8px;
+    padding: 4px;
     background: var(--middle);
     color: var(--dop);
     text-align: left;
@@ -202,8 +188,9 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 35px;
+    min-height: 35px;
     border-radius: 20px;
+    position: relative;
 }
 
 .lmsium-schedule-day-events {
@@ -227,6 +214,39 @@
 }
 
 .lmsium-schedule-event span {
+    font-weight: 700;
+}
+
+/* Количество событий */
+
+.lmsium-schedule-month-count {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--lmsium) 15%, transparent);
+    color: var(--lmsium);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.lmsium-schedule-event-count {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 19px;
+    padding: 0 4px;
+    border-radius: 20px;
+    background: var(--lmsium);
+    color: white;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -368,6 +388,36 @@
     resize: vertical;
 }
 
+/* Выбор цвета */
+
+.lmsium-schedule-color-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 2px;
+}
+
+.lmsium-schedule-color-option {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border: 3px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.lmsium-schedule-color-option:hover {
+    transform: scale(1.12);
+}
+
+.lmsium-schedule-color-option.selected {
+    border-color: var(--dop);
+    outline: 2px solid var(--lmsium);
+    outline-offset: 2px;
+}
+
 .lmsium-schedule-time-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -423,26 +473,15 @@
 /* Планшеты и мобильные устройства */
 
 @media (max-width: 700px) {
-    .lmsium-schedule-main {
-        padding: 20px 12px 85px;
-    }
 
     .lmsium-schedule-calendar {
         padding: 10px;
     }
 
     /* Месячная сетка остаётся из семи колонок */
+
     .lmsium-schedule-grid:not(.lmsium-schedule-grid-day) {
         grid-template-columns: repeat(7, minmax(0, 1fr));
-    }
-
-    .lmsium-schedule-day,
-    .lmsium-schedule-day-empty {
-        min-height: 80px;
-    }
-
-    .lmsium-schedule-day {
-        padding: 5px;
     }
 
     .lmsium-schedule-event {
@@ -453,7 +492,7 @@
         font-size: 12px;
     }
 
-    /* На телефоне вместо обычной недели показываем 4 + 3 */
+    /* На телефоне неделя отображается в формате 4 + 3 */
 
     .lmsium-schedule-week-desktop {
         display: none;
@@ -475,6 +514,13 @@
     .lmsium-schedule-week-mobile-days {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .lmsium-schedule-week-mobile-group.three-days
+    .lmsium-schedule-week-mobile-labels,
+    .lmsium-schedule-week-mobile-group.three-days
+    .lmsium-schedule-week-mobile-days {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .lmsium-schedule-week-mobile-labels .lmsium-schedule-weekday {
@@ -529,15 +575,6 @@
 
     .lmsium-schedule-week-range {
         font-size: 14px;
-    }
-
-    .lmsium-schedule-day,
-    .lmsium-schedule-day-empty {
-        min-height: 65px;
-    }
-
-    .lmsium-schedule-day {
-        padding: 4px 2px;
     }
 
     .lmsium-schedule-day-number {

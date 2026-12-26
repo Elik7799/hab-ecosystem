@@ -1,5 +1,14 @@
-
 module.exports = function register({ app, pool, authMiddleware }) {
+    const EVENT_COLORS = [
+        '#16a34a', // зелёный
+        '#2563eb', // синий
+        '#dc2626', // красный
+        '#9333ea', // фиолетовый
+        '#ea580c', // оранжевый
+        '#db2777', // розовый
+        '#0891b2', // бирюзовый
+        '#ca8a04', // жёлтый
+    ]
 
     // Получение событий пользователя
     // Видны собственные события и события, куда пользователь приглашён.
@@ -22,6 +31,7 @@ module.exports = function register({ app, pool, authMiddleware }) {
                     e.description,
                     e.starts_at,
                     e.ends_at,
+                    e.color,
                     e.created_by,
                     e.created_at,
                     owner.name AS creator_name,
@@ -82,6 +92,7 @@ module.exports = function register({ app, pool, authMiddleware }) {
             startsAt,
             endsAt,
             participantIds = [],
+            color = '#16a34a',
         } = req.body
 
         if (!title || !title.trim()) {
@@ -107,6 +118,10 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
         if (!Array.isArray(participantIds)) {
             return res.status(400).json({ error: 'Некорректный список участников' })
+        }
+
+        if (!EVENT_COLORS.includes(color)) {
+            return res.status(400).json({ error: 'Некорректный цвет события' })
         }
 
         const participants = [...new Set(
@@ -154,8 +169,8 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
             const eventResult = await client.query(`
                 INSERT INTO lmsium_events
-                    (created_by, title, description, starts_at, ends_at)
-                VALUES ($1, $2, $3, $4, $5)
+                    (created_by, title, description, starts_at, ends_at, color)
+                VALUES ($1, $2, $3, $4, $5, $6)
                 RETURNING *
             `, [
                 userId,
@@ -163,6 +178,7 @@ module.exports = function register({ app, pool, authMiddleware }) {
                 description.trim(),
                 start.toISOString(),
                 end.toISOString(),
+                color,
             ])
 
             const event = eventResult.rows[0]
@@ -180,7 +196,7 @@ module.exports = function register({ app, pool, authMiddleware }) {
             res.status(201).json({
                 event: {
                     ...event,
-                    participants: participants,
+                    participants,
                 },
             })
         } catch (error) {
