@@ -68,10 +68,6 @@
     color: white;
 }
 
-.lmsium-schedule-view-button:hover:not(.active) {
-    background: color-mix(in srgb, var(--lmsium) 15%, transparent);
-}
-
 /* Календарь */
 
 .lmsium-schedule-calendar {
@@ -377,11 +373,6 @@
     color: var(--dop);
     font-family: inherit;
     font-size: 15px;
-}
-
-.lmsium-schedule-field input:focus,
-.lmsium-schedule-field textarea:focus {
-    outline: 1px solid var(--lmsium);
 }
 
 .lmsium-schedule-field textarea {

@@ -98,7 +98,6 @@ export default function LMSiumSchedule() {
 
     const [form, setForm] = useState({
         title: '',
-        description: '',
         date: dateKey(today),
         startTime: '09:00',
         endTime: '10:30',
@@ -279,7 +278,6 @@ export default function LMSiumSchedule() {
     const openCreateModal = (date = today) => {
         setForm({
             title: '',
-            description: '',
             date: dateKey(date),
             startTime: '09:00',
             endTime: '10:30',
@@ -351,7 +349,6 @@ export default function LMSiumSchedule() {
                 },
                 body: JSON.stringify({
                     title: form.title.trim(),
-                    description: form.description,
                     startsAt: startsAt.toISOString(),
                     endsAt: endsAt.toISOString(),
                     color: form.color,
@@ -669,20 +666,6 @@ export default function LMSiumSchedule() {
                                     title: event.target.value,
                                 })}
                                 required
-                            />
-                        </label>
-
-                        <label className="lmsium-schedule-field">
-                            <span>Описание</span>
-
-                            <textarea
-                                rows={3}
-                                placeholder="Дополнительная информация"
-                                value={form.description}
-                                onChange={(event) => setForm({
-                                    ...form,
-                                    description: event.target.value,
-                                })}
                             />
                         </label>
 

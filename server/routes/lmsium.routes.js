@@ -28,7 +28,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
                 SELECT
                     e.id,
                     e.title,
-                    e.description,
                     e.starts_at,
                     e.ends_at,
                     e.color,
@@ -88,7 +87,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
         const {
             title,
-            description = '',
             startsAt,
             endsAt,
             participantIds = [],
@@ -169,13 +167,12 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
             const eventResult = await client.query(`
                 INSERT INTO lmsium_events
-                    (created_by, title, description, starts_at, ends_at, color)
-                VALUES ($1, $2, $3, $4, $5, $6)
+                    (created_by, title, starts_at, ends_at, color)
+                VALUES ($1, $2, $3, $4, $5)
                 RETURNING *
             `, [
                 userId,
                 title.trim(),
-                description.trim(),
                 start.toISOString(),
                 end.toISOString(),
                 color,
