@@ -95,6 +95,9 @@ export default function LMSiumSchedule() {
     const [error, setError] = useState('')
     const [modalOpen, setModalOpen] = useState(false)
     const [saving, setSaving] = useState(false)
+    const [editingEventId, setEditingEventId] = useState(null)
+    const [selectedEvent, setSelectedEvent] = useState(null)
+    const [deleting, setDeleting] = useState(false)
 
     const [form, setForm] = useState({
         title: '',
@@ -146,9 +149,22 @@ export default function LMSiumSchedule() {
         setLoading(true)
         setError('')
 
-        const from = new Date(dates[0])
-        const to = new Date(dates[dates.length - 1])
-        to.setDate(to.getDate() + 1)
+        const firstDate = dates[0]
+        const lastDate = dates[dates.length - 1]
+
+        const from = new Date(
+            firstDate.getFullYear(),
+            firstDate.getMonth(),
+            firstDate.getDate(),
+            0, 0, 0, 0
+        )
+
+        const to = new Date(
+            lastDate.getFullYear(),
+            lastDate.getMonth(),
+            lastDate.getDate() + 1,
+            0, 0, 0, 0
+        )
 
         try {
             const response = await fetch(
@@ -276,6 +292,7 @@ export default function LMSiumSchedule() {
     }
 
     const openCreateModal = (date = today) => {
+        setEditingEventId(null)
         setForm({
             title: '',
             date: dateKey(date),
@@ -314,7 +331,44 @@ export default function LMSiumSchedule() {
         }))
     }
 
-    const handleCreateEvent = async (event) => {
+    const toLocalDateTimeFields = (value) => {
+        const date = new Date(value)
+        return {
+            date: dateKey(date),
+            time: `${pad(date.getHours())}:${pad(date.getMinutes())}`,
+        }
+    }
+
+    const openEditModal = (item) => {
+        const start = toLocalDateTimeFields(item.starts_at)
+        const end = toLocalDateTimeFields(item.ends_at)
+        const existingParticipants = (item.participants || []).map((person) => ({
+            id: Number(person.id),
+            name: person.name,
+        }))
+
+        setSelectedEvent(null)
+        setEditingEventId(item.id)
+        setForm({
+            title: item.title || '',
+            date: start.date,
+            startTime: start.time,
+            endTime: end.time,
+            color: item.color || '#16a34a',
+            participantIds: existingParticipants.map((person) => person.id),
+        })
+        setFriends((current) => {
+            const merged = new Map(current.map((friend) => [Number(friend.id), friend]))
+            existingParticipants.forEach((person) => {
+                if (!merged.has(person.id)) merged.set(person.id, person)
+            })
+            return [...merged.values()]
+        })
+        setError('')
+        setModalOpen(true)
+    }
+
+    const handleSaveEvent = async (event) => {
         event.preventDefault()
 
         if (!form.title.trim()) {
@@ -325,49 +379,66 @@ export default function LMSiumSchedule() {
         const startsAt = new Date(`${form.date}T${form.startTime}`)
         const endsAt = new Date(`${form.date}T${form.endTime}`)
 
-        if (
-            Number.isNaN(startsAt.getTime()) ||
-            Number.isNaN(endsAt.getTime())
-        ) {
+        if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime())) {
             setError('Проверьте дату и время события')
             return
         }
-
-        if (endsAt <= startsAt) {
-            endsAt.setDate(endsAt.getDate() + 1)
-        }
+        if (endsAt <= startsAt) endsAt.setDate(endsAt.getDate() + 1)
 
         setSaving(true)
         setError('')
+        const isEditing = editingEventId !== null
 
         try {
-            const response = await fetch(`${API_URL}/lmsium/events`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                    title: form.title.trim(),
-                    startsAt: startsAt.toISOString(),
-                    endsAt: endsAt.toISOString(),
-                    color: form.color,
-                    participantIds: form.participantIds,
-                }),
-            })
-
+            const response = await fetch(
+                isEditing
+                    ? `${API_URL}/lmsium/events/${editingEventId}`
+                    : `${API_URL}/lmsium/events`,
+                {
+                    method: isEditing ? 'PUT' : 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                        title: form.title.trim(),
+                        startsAt: startsAt.toISOString(),
+                        endsAt: endsAt.toISOString(),
+                        color: form.color,
+                        participantIds: form.participantIds,
+                    }),
+                }
+            )
             const data = await response.json()
-
-            if (!response.ok) {
-                throw new Error(data.error || 'Не удалось создать событие')
-            }
+            if (!response.ok) throw new Error(data.error || 'Не удалось сохранить событие')
 
             setModalOpen(false)
+            setEditingEventId(null)
             await loadEvents()
         } catch (err) {
-            setError(err.message || 'Ошибка создания события')
+            setError(err.message || 'Ошибка сохранения события')
         } finally {
             setSaving(false)
+        }
+    }
+
+    const handleDeleteEvent = async () => {
+        if (!selectedEvent) return
+        setDeleting(true)
+        setError('')
+        try {
+            const response = await fetch(`${API_URL}/lmsium/events/${selectedEvent.id}`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${token}` },
+            })
+            const data = await response.json()
+            if (!response.ok) throw new Error(data.error || 'Не удалось удалить событие')
+            setSelectedEvent(null)
+            await loadEvents()
+        } catch (err) {
+            setError(err.message || 'Ошибка удаления события')
+        } finally {
+            setDeleting(false)
         }
     }
 
@@ -375,80 +446,62 @@ export default function LMSiumSchedule() {
         const key = dateKey(date)
         const dayEvents = eventsByDate[key] || []
         const isToday = key === dateKey(today)
+        const classes = [
+            'lmsium-schedule-day',
+            isToday ? 'lmsium-schedule-day-today' : '',
+            viewMode === 'D' ? 'lmsium-schedule-day-selected' : '',
+        ].filter(Boolean).join(' ')
 
-        return (
-            <button
-                type="button"
-                key={key}
-                className={[
-                    'lmsium-schedule-day',
-                    isToday ? 'lmsium-schedule-day-today' : '',
-                    viewMode === 'D' ? 'lmsium-schedule-day-selected' : '',
-                ].filter(Boolean).join(' ')}
-                onClick={() => handleDayClick(date)}
-            >
+        const content = (
+            <>
                 <span className="lmsium-schedule-day-number">
                     {viewMode === 'D'
-                        ? date.toLocaleDateString('ru-RU', {
-                            weekday: 'long',
-                        })
-                        : date.getDate()
-                    }
-
+                        ? date.toLocaleDateString('ru-RU', { weekday: 'long' })
+                        : date.getDate()}
                     {viewMode === 'W' && dayEvents.length > 0 && (
-                        <span className="lmsium-schedule-event-count">
-                            {dayEvents.length}
-                        </span>
+                        <span className="lmsium-schedule-event-count">{dayEvents.length}</span>
                     )}
                 </span>
-
                 <span className="lmsium-schedule-day-events">
                     {viewMode === 'M' && dayEvents.length > 0 && (
-                        <span className="lmsium-schedule-month-count">
-                            {dayEvents.length}
-                        </span>
+                        <span className="lmsium-schedule-month-count">{dayEvents.length}</span>
                     )}
-
                     {viewMode === 'W' && dayEvents.slice(0, 2).map((item) => (
-                        <span
-                            className="lmsium-schedule-event"
-                            key={item.id}
-                            style={{
-                                backgroundColor: item.color || '#16a34a',
-                            }}
-                            title={`${item.title} (${formatTime(item.starts_at)})`}
-                        >
-                            <span>{formatTime(item.starts_at)}</span>
-                            {' '}
-                            {item.title}
+                        <span className="lmsium-schedule-event lmsium-schedule-event-clickable" key={item.id}
+                            role="button" tabIndex={0}
+                            onClick={(event) => { event.stopPropagation(); setSelectedEvent(item); setError('') }}
+                            onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); setSelectedEvent(item); setError('') } }}
+                            style={{ backgroundColor: item.color || '#16a34a' }}
+                            title={`${item.title} (${formatTime(item.starts_at)})`}>
+                            <span>{formatTime(item.starts_at)}</span> {item.title}
                         </span>
                     ))}
-
                     {viewMode === 'D' && dayEvents.length === 0 && (
-                        <span className="lmsium-schedule-empty-day">
-                            На этот день событий нет
-                        </span>
+                        <span className="lmsium-schedule-empty-day">На этот день событий нет</span>
                     )}
-
                     {viewMode === 'D' && dayEvents.map((item) => (
-                        <span
-                            className="lmsium-schedule-event"
+                        <button type="button" className="lmsium-schedule-event lmsium-schedule-event-button"
                             key={item.id}
-                            style={{
-                                backgroundColor: item.color || '#16a34a',
-                            }}
+                            style={{ backgroundColor: item.color || '#16a34a' }}
                             title={`${item.title} (${formatTime(item.starts_at)})`}
-                        >
-                            <span>
-                                {formatTime(item.starts_at)}
-                                {' – '}
-                                {formatTime(item.ends_at)}
-                            </span>
-                            {' '}
-                            {item.title}
-                        </span>
+                            onClick={(event) => { event.stopPropagation(); setSelectedEvent(item); setError('') }}>
+                            <span>{formatTime(item.starts_at)} – {formatTime(item.ends_at)}</span> {item.title}
+                        </button>
                     ))}
                 </span>
+            </>
+        )
+
+        if (viewMode === 'D') {
+            return (
+                <div key={key} className={classes} onClick={() => handleDayClick(date)}>
+                    {content}
+                </div>
+            )
+        }
+        return (
+            <button type="button" key={key} className={classes} onClick={() => handleDayClick(date)}>
+                {content}
             </button>
         )
     }
@@ -636,10 +689,10 @@ export default function LMSiumSchedule() {
                 >
                     <form
                         className="lmsium-schedule-event-form"
-                        onSubmit={handleCreateEvent}
+                        onSubmit={handleSaveEvent}
                     >
                         <div className="lmsium-schedule-form-header">
-                            <h2>Новое событие</h2>
+                            <h2>{editingEventId !== null ? 'Редактировать событие' : 'Новое событие'}</h2>
 
                             <button
                                 type="button"
@@ -777,9 +830,42 @@ export default function LMSiumSchedule() {
                             className="lmsium-schedule-submit"
                             disabled={saving}
                         >
-                            {saving ? 'Создаём…' : 'Создать событие'}
+                            {saving ? 'Сохраняем…' : (editingEventId !== null ? 'Сохранить изменения' : 'Создать событие')}
                         </button>
                     </form>
+                </div>
+            )}
+
+            {selectedEvent && (
+                <div className="lmsium-schedule-modal-overlay" onMouseDown={(event) => {
+                    if (event.target === event.currentTarget) setSelectedEvent(null)
+                }}>
+                    <div className="lmsium-schedule-event-form lmsium-schedule-event-details">
+                        <div className="lmsium-schedule-form-header">
+                            <h2>Событие</h2>
+                            <button type="button" onClick={() => setSelectedEvent(null)} aria-label="Закрыть"><X /></button>
+                        </div>
+                        <div className="lmsium-schedule-details-color" style={{ backgroundColor: selectedEvent.color || '#16a34a' }} />
+                        <h3 className="lmsium-schedule-details-title">{selectedEvent.title}</h3>
+                        <p>{new Date(selectedEvent.starts_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                        <p>{formatTime(selectedEvent.starts_at)} – {formatTime(selectedEvent.ends_at)}</p>
+                        <div className="lmsium-schedule-details-people">
+                            <strong>Создатель:</strong> @{selectedEvent.creator_name || 'пользователь'}
+                        </div>
+                        <div className="lmsium-schedule-details-people">
+                            <strong>Участники:</strong>
+                            {(selectedEvent.participants || []).length ? (
+                                <ul>{selectedEvent.participants.map((person) => <li key={person.id}>@{person.name}</li>)}</ul>
+                            ) : <span> Пока никого нет</span>}
+                        </div>
+                        {error && <p className="lmsium-schedule-error">{error}</p>}
+                        <div className="lmsium-schedule-details-actions">
+                            <button type="button" className="lmsium-schedule-submit" onClick={() => openEditModal(selectedEvent)}>Редактировать</button>
+                            <button type="button" className="lmsium-schedule-delete" onClick={handleDeleteEvent} disabled={deleting}>
+                                {deleting ? 'Удаляем…' : 'Удалить событие для всех'}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
         </main>

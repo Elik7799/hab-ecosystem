@@ -591,3 +591,24 @@
         padding: 18px;
     }
 }
+
+/* Кликабельные события и карточка события */
+.lmsium-schedule-event-button {
+    width: 100%;
+    border: 0;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+.lmsium-schedule-event-button:hover { filter: brightness(1.12); }
+.lmsium-schedule-grid-day .lmsium-schedule-day { cursor: pointer; }
+.lmsium-schedule-event-details { gap: 12px; }
+.lmsium-schedule-details-color { width: 100%; height: 7px; border-radius: 8px; }
+.lmsium-schedule-details-title { color: var(--dop); font-size: 21px; overflow-wrap: anywhere; }
+.lmsium-schedule-details-people { display: flex; flex-direction: column; gap: 5px; color: var(--dop); font-size: 14px; }
+.lmsium-schedule-details-people ul { margin: 4px 0 0; padding-left: 22px; }
+.lmsium-schedule-details-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
+.lmsium-schedule-delete { width: 100%; padding: 12px; border: 1px solid #dc2626; border-radius: 10px; background: transparent; color: #dc2626; font-size: 15px; cursor: pointer; }
+.lmsium-schedule-delete:disabled { opacity: .6; cursor: wait; }
+
+.lmsium-schedule-event-clickable { cursor: pointer; }
