@@ -106,6 +106,8 @@ export default function LMSiumSchedule() {
         endTime: '10:30',
         color: '#16a34a',
         participantIds: [],
+        recurrence: 'none',
+        repeatUntil: '',
     })
 
     const year = currentMonth.getFullYear()
@@ -300,6 +302,8 @@ export default function LMSiumSchedule() {
             endTime: '10:30',
             color: '#16a34a',
             participantIds: [],
+            recurrence: 'none',
+            repeatUntil: '',
         })
 
         setError('')
@@ -356,6 +360,8 @@ export default function LMSiumSchedule() {
             endTime: end.time,
             color: item.color || '#16a34a',
             participantIds: existingParticipants.map((person) => person.id),
+            recurrence: 'none',
+            repeatUntil: '',
         })
         setFriends((current) => {
             const merged = new Map(current.map((friend) => [Number(friend.id), friend]))
@@ -385,9 +391,70 @@ export default function LMSiumSchedule() {
         }
         if (endsAt <= startsAt) endsAt.setDate(endsAt.getDate() + 1)
 
+        const isEditing = editingEventId !== null
+        let occurrences = [{ startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() }]
+
+        if (!isEditing && form.recurrence !== 'none') {
+            if (!form.repeatUntil || form.repeatUntil < form.date) {
+                setError('Укажите конечную дату повторения не раньше даты события')
+                return
+            }
+
+            const [year, month, day] = form.date.split('-').map(Number)
+            const startTime = form.startTime
+            const endTime = form.endTime
+            const endDayOffset = endsAt.getDate() !== startsAt.getDate() ? 1 : 0
+            const until = new Date(`${form.repeatUntil}T00:00:00`)
+            const dates = []
+            const cursor = new Date(year, month - 1, day)
+
+            while (cursor <= until) {
+                const occurrenceDate = new Date(cursor)
+                const occurrenceStart = new Date(
+                    occurrenceDate.getFullYear(),
+                    occurrenceDate.getMonth(),
+                    occurrenceDate.getDate(),
+                    Number(startTime.slice(0, 2)),
+                    Number(startTime.slice(3, 5))
+                )
+                const occurrenceEnd = new Date(
+                    occurrenceDate.getFullYear(),
+                    occurrenceDate.getMonth(),
+                    occurrenceDate.getDate() + endDayOffset,
+                    Number(endTime.slice(0, 2)),
+                    Number(endTime.slice(3, 5))
+                )
+                dates.push({
+                    startsAt: occurrenceStart.toISOString(),
+                    endsAt: occurrenceEnd.toISOString(),
+                })
+
+                if (form.recurrence === 'weekly') {
+                    cursor.setDate(cursor.getDate() + 7)
+                } else if (form.recurrence === 'monthly') {
+                    const targetDay = day
+                    const nextMonth = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1)
+                    let daysInMonth = new Date(nextMonth.getFullYear(), nextMonth.getMonth() + 1, 0).getDate()
+                    while (targetDay > daysInMonth) {
+                        nextMonth.setMonth(nextMonth.getMonth() + 1)
+                        daysInMonth = new Date(nextMonth.getFullYear(), nextMonth.getMonth() + 1, 0).getDate()
+                    }
+                    cursor.setFullYear(nextMonth.getFullYear(), nextMonth.getMonth(), targetDay)
+                } else if (form.recurrence === 'yearly') {
+                    let nextYear = cursor.getFullYear() + 1
+                    while (day > new Date(nextYear, month, 0).getDate()) {
+                        nextYear += 1
+                    }
+                    cursor.setFullYear(nextYear, month - 1, day)
+                } else {
+                    break
+                }
+            }
+            occurrences = dates
+        }
+
         setSaving(true)
         setError('')
-        const isEditing = editingEventId !== null
 
         try {
             const response = await fetch(
@@ -406,6 +473,7 @@ export default function LMSiumSchedule() {
                         endsAt: endsAt.toISOString(),
                         color: form.color,
                         participantIds: form.participantIds,
+                        occurrences: isEditing ? undefined : occurrences,
                     }),
                 }
             )
@@ -770,6 +838,46 @@ export default function LMSiumSchedule() {
                                 />
                             </label>
                         </div>
+
+                        {!editingEventId && (
+                            <>
+                                <label className="lmsium-schedule-field">
+                                    <span>Повторение</span>
+                                    <select
+                                        value={form.recurrence}
+                                        onChange={(event) => setForm((current) => ({
+                                            ...current,
+                                            recurrence: event.target.value,
+                                            repeatUntil: event.target.value === 'none' ? '' : current.repeatUntil,
+                                        }))}
+                                    >
+                                        <option value="none">Нет</option>
+                                        <option value="weekly">Каждую неделю</option>
+                                        <option value="monthly">Каждый месяц</option>
+                                        <option value="yearly">Каждый год</option>
+                                    </select>
+                                </label>
+
+                                {form.recurrence !== 'none' && (
+                                    <label className="lmsium-schedule-field">
+                                        <span>Повторять до</span>
+                                        <input
+                                            type="date"
+                                            min={form.date}
+                                            value={form.repeatUntil}
+                                            onChange={(event) => setForm((current) => ({
+                                                ...current,
+                                                repeatUntil: event.target.value,
+                                            }))}
+                                            required
+                                        />
+                                        <small className="lmsium-schedule-repeat-hint">
+                                            Дата окончания включается, если на неё приходится очередное событие.
+                                        </small>
+                                    </label>
+                                )}
+                            </>
+                        )}
 
                         <div className="lmsium-schedule-field">
                             <span>Цвет события</span>

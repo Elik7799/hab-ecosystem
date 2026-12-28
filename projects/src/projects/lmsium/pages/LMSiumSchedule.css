@@ -612,3 +612,22 @@
 .lmsium-schedule-delete:disabled { opacity: .6; cursor: wait; }
 
 .lmsium-schedule-event-clickable { cursor: pointer; }
+
+
+/* Поля повторения события */
+.lmsium-schedule-field select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--lmsium);
+    border-radius: 10px;
+    background: var(--middle);
+    color: var(--dop);
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.lmsium-schedule-repeat-hint {
+    color: var(--gray);
+    font-size: 12px;
+    line-height: 1.4;
+}

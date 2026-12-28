@@ -22,10 +22,17 @@
 }
 
 .hab-card:hover {
-  border-top: 3px solid var(--elysium);
-  border-right: 3px solid var(--buckshot);
-  border-bottom: 3px solid var(--yousium);
-  border-left: 3px solid var(--cluedo);
+  border: 5px solid transparent;
+
+  background:
+    linear-gradient(var(--middle), var(--middle)) padding-box,
+    conic-gradient(
+      var(--elysium)   0deg 72deg,
+      var(--yousium)  72deg 144deg,
+      var(--cluedo) 144deg 216deg,
+      var(--buckshot) 216deg 288deg,
+      var(--lmsium) 288deg 360deg
+    ) border-box;
 }
 
 .hab-card-disabled {

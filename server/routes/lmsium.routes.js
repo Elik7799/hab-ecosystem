@@ -1,17 +1,16 @@
 module.exports = function register({ app, pool, authMiddleware }) {
     const EVENT_COLORS = [
-        '#16a34a', // зелёный
-        '#2563eb', // синий
-        '#dc2626', // красный
-        '#9333ea', // фиолетовый
-        '#ea580c', // оранжевый
-        '#db2777', // розовый
-        '#0891b2', // бирюзовый
-        '#ca8a04', // жёлтый
+        '#16a34a',
+        '#2563eb',
+        '#dc2626',
+        '#9333ea',
+        '#ea580c',
+        '#db2777',
+        '#0891b2',
+        '#ca8a04',
     ]
 
     // Получение событий пользователя
-    // Видны собственные события и события, куда пользователь приглашён.
     app.get('/api/lmsium/events', authMiddleware, async (req, res) => {
         const userId = req.user.id
         const { from, to } = req.query
@@ -34,7 +33,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
                     e.created_by,
                     e.created_at,
                     owner.name AS creator_name,
-
                     COALESCE(
                         json_agg(
                             json_build_object(
@@ -44,18 +42,10 @@ module.exports = function register({ app, pool, authMiddleware }) {
                         ) FILTER (WHERE participant.id IS NOT NULL),
                         '[]'
                     ) AS participants
-
                 FROM lmsium_events e
-
-                JOIN users owner
-                    ON owner.id = e.created_by
-
-                LEFT JOIN lmsium_event_participants ep
-                    ON ep.event_id = e.id
-
-                LEFT JOIN users participant
-                    ON participant.id = ep.user_id
-
+                JOIN users owner ON owner.id = e.created_by
+                LEFT JOIN lmsium_event_participants ep ON ep.event_id = e.id
+                LEFT JOIN users participant ON participant.id = ep.user_id
                 WHERE
                     (
                         e.created_by = $1
@@ -68,7 +58,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
                     )
                     AND ($2::timestamptz IS NULL OR e.ends_at >= $2)
                     AND ($3::timestamptz IS NULL OR e.starts_at < $3)
-
                 GROUP BY e.id, owner.name
                 ORDER BY e.starts_at ASC
             `, [userId, from || null, to || null])
@@ -80,17 +69,16 @@ module.exports = function register({ app, pool, authMiddleware }) {
         }
     })
 
-
-    // Создание события
+    // Создание одного или нескольких отдельных событий.
     app.post('/api/lmsium/events', authMiddleware, async (req, res) => {
         const userId = req.user.id
-
         const {
             title,
             startsAt,
             endsAt,
             participantIds = [],
             color = '#16a34a',
+            occurrences,
         } = req.body
 
         if (!title || !title.trim()) {
@@ -101,19 +89,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
             return res.status(400).json({ error: 'Название слишком длинное' })
         }
 
-        const start = new Date(startsAt)
-        const end = new Date(endsAt)
-
-        if (
-            !startsAt ||
-            !endsAt ||
-            Number.isNaN(start.getTime()) ||
-            Number.isNaN(end.getTime()) ||
-            end <= start
-        ) {
-            return res.status(400).json({ error: 'Проверьте дату и время события' })
-        }
-
         if (!Array.isArray(participantIds)) {
             return res.status(400).json({ error: 'Некорректный список участников' })
         }
@@ -122,12 +97,55 @@ module.exports = function register({ app, pool, authMiddleware }) {
             return res.status(400).json({ error: 'Некорректный цвет события' })
         }
 
-        const participants = [...new Set(
-            participantIds.map(Number)
-        )].filter(id => id !== Number(userId))
+        const participants = [...new Set(participantIds.map(Number))]
+            .filter(id => id !== Number(userId))
 
-        if (!participants.every(Number.isSafeInteger)) {
+        if (!participants.every(id => Number.isSafeInteger(id) && id > 0)) {
             return res.status(400).json({ error: 'Некорректный участник' })
+        }
+
+        const eventDates = Array.isArray(occurrences) && occurrences.length
+            ? occurrences
+            : [{ startsAt, endsAt }]
+
+        if (eventDates.length > 500) {
+            return res.status(400).json({
+                error: 'Слишком много повторений (максимум 500)',
+            })
+        }
+
+        const normalizedDates = []
+
+        for (const occurrence of eventDates) {
+            const start = new Date(occurrence?.startsAt)
+            const end = new Date(occurrence?.endsAt)
+
+            if (
+                !occurrence?.startsAt ||
+                !occurrence?.endsAt ||
+                Number.isNaN(start.getTime()) ||
+                Number.isNaN(end.getTime()) ||
+                end <= start
+            ) {
+                return res.status(400).json({
+                    error: 'Проверьте даты и время повторяющихся событий',
+                })
+            }
+
+            normalizedDates.push({ start, end })
+        }
+
+        normalizedDates.sort((a, b) => a.start - b.start)
+
+        for (let i = 1; i < normalizedDates.length; i++) {
+            if (
+                normalizedDates[i].start.getTime() <=
+                normalizedDates[i - 1].start.getTime()
+            ) {
+                return res.status(400).json({
+                    error: 'Даты повторений должны быть уникальными',
+                })
+            }
         }
 
         const client = await pool.connect()
@@ -135,8 +153,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
         try {
             await client.query('BEGIN')
 
-            // Проверяем, что все выбранные пользователи —
-            // подтверждённые друзья создателя.
             if (participants.length > 0) {
                 const friendsResult = await client.query(`
                     SELECT
@@ -159,42 +175,50 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
                 if (participants.some(id => !acceptedFriends.has(id))) {
                     await client.query('ROLLBACK')
+
                     return res.status(400).json({
                         error: 'Можно приглашать только подтверждённых друзей',
                     })
                 }
             }
 
-            const eventResult = await client.query(`
-                INSERT INTO lmsium_events
-                    (created_by, title, starts_at, ends_at, color)
-                VALUES ($1, $2, $3, $4, $5)
-                RETURNING *
-            `, [
-                userId,
-                title.trim(),
-                start.toISOString(),
-                end.toISOString(),
-                color,
-            ])
+            const createdEvents = []
 
-            const event = eventResult.rows[0]
+            for (const occurrence of normalizedDates) {
+                const eventResult = await client.query(`
+                    INSERT INTO lmsium_events
+                        (created_by, title, starts_at, ends_at, color)
+                    VALUES ($1, $2, $3, $4, $5)
+                    RETURNING *
+                `, [
+                    userId,
+                    title.trim(),
+                    occurrence.start.toISOString(),
+                    occurrence.end.toISOString(),
+                    color,
+                ])
 
-            for (const participantId of participants) {
-                await client.query(`
-                    INSERT INTO lmsium_event_participants
-                        (event_id, user_id)
-                    VALUES ($1, $2)
-                `, [event.id, participantId])
+                const event = eventResult.rows[0]
+
+                for (const participantId of participants) {
+                    await client.query(`
+                        INSERT INTO lmsium_event_participants
+                            (event_id, user_id)
+                        VALUES ($1, $2)
+                    `, [event.id, participantId])
+                }
+
+                createdEvents.push({
+                    ...event,
+                    participants,
+                })
             }
 
             await client.query('COMMIT')
 
             res.status(201).json({
-                event: {
-                    ...event,
-                    participants,
-                },
+                events: createdEvents,
+                count: createdEvents.length,
             })
         } catch (error) {
             await client.query('ROLLBACK')
@@ -205,12 +229,11 @@ module.exports = function register({ app, pool, authMiddleware }) {
         }
     })
 
-
-    // Редактирование доступно создателю и любому приглашённому участнику.
-    // Изменяется одна общая запись события и общий список участников.
+    // Редактирование события
     app.put('/api/lmsium/events/:id', authMiddleware, async (req, res) => {
         const eventId = Number(req.params.id)
         const userId = req.user.id
+
         const {
             title,
             startsAt,
@@ -237,11 +260,15 @@ module.exports = function register({ app, pool, authMiddleware }) {
             Number.isNaN(end.getTime()) ||
             end <= start
         ) {
-            return res.status(400).json({ error: 'Проверьте дату и время события' })
+            return res.status(400).json({
+                error: 'Проверьте дату и время события',
+            })
         }
 
         if (!Array.isArray(participantIds)) {
-            return res.status(400).json({ error: 'Некорректный список участников' })
+            return res.status(400).json({
+                error: 'Некорректный список участников',
+            })
         }
 
         if (!EVENT_COLORS.includes(color)) {
@@ -261,24 +288,30 @@ module.exports = function register({ app, pool, authMiddleware }) {
             await client.query('BEGIN')
 
             const access = await client.query(`
-                SELECT id, created_by FROM lmsium_events
+                SELECT id, created_by
+                FROM lmsium_events
                 WHERE id = $1 AND (
                     created_by = $2 OR EXISTS (
-                        SELECT 1 FROM lmsium_event_participants
+                        SELECT 1
+                        FROM lmsium_event_participants
                         WHERE event_id = $1 AND user_id = $2
                     )
-                ) FOR UPDATE
+                )
+                FOR UPDATE
             `, [eventId, userId])
 
             if (!access.rows.length) {
                 await client.query('ROLLBACK')
+
                 return res.status(404).json({
                     error: 'Событие не найдено или недоступно',
                 })
             }
 
             const currentResult = await client.query(
-                'SELECT user_id FROM lmsium_event_participants WHERE event_id = $1',
+                `SELECT user_id
+                 FROM lmsium_event_participants
+                 WHERE event_id = $1`,
                 [eventId]
             )
 
@@ -290,7 +323,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
                 id => !currentIds.has(id)
             )
 
-            // Новые приглашения можно отправлять только своим подтверждённым друзьям.
             if (additions.length) {
                 const friendsResult = await client.query(`
                     SELECT
@@ -313,6 +345,7 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
                 if (additions.some(id => !accepted.has(id))) {
                     await client.query('ROLLBACK')
+
                     return res.status(400).json({
                         error: 'Новых участников можно добавлять только из подтверждённых друзей',
                     })
@@ -336,17 +369,17 @@ module.exports = function register({ app, pool, authMiddleware }) {
             ])
 
             await client.query(
-                'DELETE FROM lmsium_event_participants WHERE event_id = $1',
+                `DELETE FROM lmsium_event_participants
+                 WHERE event_id = $1`,
                 [eventId]
             )
 
             for (const participantId of participants) {
-                await client.query(
-                    `INSERT INTO lmsium_event_participants
+                await client.query(`
+                    INSERT INTO lmsium_event_participants
                         (event_id, user_id)
-                     VALUES ($1, $2)`,
-                    [eventId, participantId]
-                )
+                    VALUES ($1, $2)
+                `, [eventId, participantId])
             }
 
             await client.query('COMMIT')
@@ -361,8 +394,7 @@ module.exports = function register({ app, pool, authMiddleware }) {
         }
     })
 
-
-    // Удалить событие может создатель или любой приглашённый участник.
+    // Удаление события
     app.delete('/api/lmsium/events/:id', authMiddleware, async (req, res) => {
         const eventId = Number(req.params.id)
 
@@ -376,24 +408,29 @@ module.exports = function register({ app, pool, authMiddleware }) {
             await client.query('BEGIN')
 
             const access = await client.query(`
-                SELECT id FROM lmsium_events
+                SELECT id
+                FROM lmsium_events
                 WHERE id = $1 AND (
                     created_by = $2 OR EXISTS (
-                        SELECT 1 FROM lmsium_event_participants
+                        SELECT 1
+                        FROM lmsium_event_participants
                         WHERE event_id = $1 AND user_id = $2
                     )
-                ) FOR UPDATE
+                )
+                FOR UPDATE
             `, [eventId, req.user.id])
 
             if (!access.rows.length) {
                 await client.query('ROLLBACK')
+
                 return res.status(404).json({
                     error: 'Событие не найдено или недоступно',
                 })
             }
 
             await client.query(
-                'DELETE FROM lmsium_event_participants WHERE event_id = $1',
+                `DELETE FROM lmsium_event_participants
+                 WHERE event_id = $1`,
                 [eventId]
             )
 
