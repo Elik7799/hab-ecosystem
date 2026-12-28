@@ -101,6 +101,7 @@ export default function LMSiumSchedule() {
 
     const [form, setForm] = useState({
         title: '',
+        link: '',
         date: dateKey(today),
         startTime: '09:00',
         endTime: '10:30',
@@ -297,6 +298,7 @@ export default function LMSiumSchedule() {
         setEditingEventId(null)
         setForm({
             title: '',
+            link: '',
             date: dateKey(date),
             startTime: '09:00',
             endTime: '10:30',
@@ -355,6 +357,7 @@ export default function LMSiumSchedule() {
         setEditingEventId(item.id)
         setForm({
             title: item.title || '',
+            link: item.link || '',
             date: start.date,
             startTime: start.time,
             endTime: end.time,
@@ -453,6 +456,25 @@ export default function LMSiumSchedule() {
             occurrences = dates
         }
 
+        let normalizedLink = form.link.trim()
+
+        if (normalizedLink) {
+            if (!/^https?:\/\//i.test(normalizedLink)) {
+                normalizedLink = `https://${normalizedLink}`
+            }
+
+            try {
+                const parsedLink = new URL(normalizedLink)
+
+                if (!['http:', 'https:'].includes(parsedLink.protocol)) {
+                    throw new Error()
+                }
+            } catch {
+                setError('Введите корректную ссылку')
+                return
+            }
+        }
+
         setSaving(true)
         setError('')
 
@@ -469,6 +491,7 @@ export default function LMSiumSchedule() {
                     },
                     body: JSON.stringify({
                         title: form.title.trim(),
+                        link: normalizedLink || null,
                         startsAt: startsAt.toISOString(),
                         endsAt: endsAt.toISOString(),
                         color: form.color,
@@ -548,13 +571,36 @@ export default function LMSiumSchedule() {
                         <span className="lmsium-schedule-empty-day">На этот день событий нет</span>
                     )}
                     {viewMode === 'D' && dayEvents.map((item) => (
-                        <button type="button" className="lmsium-schedule-event lmsium-schedule-event-button"
-                            key={item.id}
-                            style={{ backgroundColor: item.color || '#16a34a' }}
-                            title={`${item.title} (${formatTime(item.starts_at)})`}
-                            onClick={(event) => { event.stopPropagation(); setSelectedEvent(item); setError('') }}>
-                            <span>{formatTime(item.starts_at)} – {formatTime(item.ends_at)}</span> {item.title}
-                        </button>
+                        <div className="lmsium-schedule-event-wrapper" key={item.id}>
+                            <button
+                                type="button"
+                                className="lmsium-schedule-event lmsium-schedule-event-button"
+                                style={{ backgroundColor: item.color || '#16a34a' }}
+                                title={`${item.title} (${formatTime(item.starts_at)})`}
+                                onClick={(event) => {
+                                    event.stopPropagation()
+                                    setSelectedEvent(item)
+                                    setError('')
+                                }}
+                            >
+                                <span>
+                                    {formatTime(item.starts_at)} – {formatTime(item.ends_at)}
+                                </span>{' '}
+                                {item.title}
+                            </button>
+
+                            {item.link && (
+                                <a
+                                    className="lmsium-schedule-event-link"
+                                    href={item.link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(event) => event.stopPropagation()}
+                                >
+                                    Открыть ссылку
+                                </a>
+                            )}
+                        </div>
                     ))}
                 </span>
             </>
@@ -791,6 +837,20 @@ export default function LMSiumSchedule() {
                         </label>
 
                         <label className="lmsium-schedule-field">
+                            <span>Ссылка (необязательно)</span>
+
+                            <input
+                                type="url"
+                                placeholder="https://example.com"
+                                value={form.link}
+                                onChange={(event) => setForm((current) => ({
+                                    ...current,
+                                    link: event.target.value,
+                                }))}
+                            />
+                        </label>
+
+                        <label className="lmsium-schedule-field">
                             <span>Дата</span>
 
                             <input
@@ -957,6 +1017,16 @@ export default function LMSiumSchedule() {
                         <h3 className="lmsium-schedule-details-title">{selectedEvent.title}</h3>
                         <p>{new Date(selectedEvent.starts_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                         <p>{formatTime(selectedEvent.starts_at)} – {formatTime(selectedEvent.ends_at)}</p>
+                        {selectedEvent.link && (
+                            <a
+                                className="lmsium-schedule-event-link lmsium-schedule-details-link"
+                                href={selectedEvent.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Открыть ссылку
+                            </a>
+                        )}
                         <div className="lmsium-schedule-details-people">
                             <strong>Создатель:</strong> @{selectedEvent.creator_name || 'пользователь'}
                         </div>

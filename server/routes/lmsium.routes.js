@@ -80,6 +80,7 @@ module.exports = function register({ app, pool, authMiddleware }) {
                 SELECT
                     e.id,
                     e.title,
+                    e.link,
                     e.starts_at,
                     e.ends_at,
                     e.color,
@@ -132,6 +133,7 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
         const {
             title,
+            link,
             startsAt,
             endsAt,
             participantIds = [],
@@ -149,6 +151,28 @@ module.exports = function register({ app, pool, authMiddleware }) {
             return res.status(400).json({
                 error: 'Название слишком длинное',
             })
+        }
+
+        let normalizedLink = link ? String(link).trim() : null
+
+        if (normalizedLink) {
+            try {
+                if (!/^https?:\/\//i.test(normalizedLink)) {
+                    normalizedLink = `https://${normalizedLink}`
+                }
+
+                const parsedLink = new URL(normalizedLink)
+
+                if (!['http:', 'https:'].includes(parsedLink.protocol)) {
+                    throw new Error('Unsupported URL protocol')
+                }
+
+                normalizedLink = parsedLink.toString()
+            } catch {
+                return res.status(400).json({
+                    error: 'Некорректная ссылка',
+                })
+            }
         }
 
         const participants = normalizeIds(participantIds, userId)
@@ -234,12 +258,13 @@ module.exports = function register({ app, pool, authMiddleware }) {
             for (const occurrence of normalizedDates) {
                 const eventResult = await client.query(`
                     INSERT INTO lmsium_events
-                        (created_by, title, starts_at, ends_at, color)
-                    VALUES ($1, $2, $3, $4, $5)
+                        (created_by, title, link, starts_at, ends_at, color)
+                    VALUES ($1, $2, $3, $4, $5, $6)
                     RETURNING *
                 `, [
                     userId,
                     title.trim(),
+                    normalizedLink,
                     occurrence.start.toISOString(),
                     occurrence.end.toISOString(),
                     color,
@@ -286,6 +311,7 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
         const {
             title,
+            link,
             startsAt,
             endsAt,
             participantIds = [],
@@ -302,6 +328,28 @@ module.exports = function register({ app, pool, authMiddleware }) {
             return res.status(400).json({
                 error: 'Проверьте название события',
             })
+        }
+
+        let normalizedLink = link ? String(link).trim() : null
+
+        if (normalizedLink) {
+            try {
+                if (!/^https?:\/\//i.test(normalizedLink)) {
+                    normalizedLink = `https://${normalizedLink}`
+                }
+
+                const parsedLink = new URL(normalizedLink)
+
+                if (!['http:', 'https:'].includes(parsedLink.protocol)) {
+                    throw new Error('Unsupported URL protocol')
+                }
+
+                normalizedLink = parsedLink.toString()
+            } catch {
+                return res.status(400).json({
+                    error: 'Некорректная ссылка',
+                })
+            }
         }
 
         const start = new Date(startsAt)
@@ -394,12 +442,14 @@ module.exports = function register({ app, pool, authMiddleware }) {
                 UPDATE lmsium_events
                 SET
                     title = $1,
-                    starts_at = $2,
-                    ends_at = $3,
-                    color = $4
-                WHERE id = $5
+                    link = $2,
+                    starts_at = $3,
+                    ends_at = $4,
+                    color = $5
+                WHERE id = $6
             `, [
                 title.trim(),
+                normalizedLink,
                 start.toISOString(),
                 end.toISOString(),
                 color,
@@ -520,77 +570,61 @@ module.exports = function register({ app, pool, authMiddleware }) {
                         SELECT 1
                         FROM lmsium_task_completions tc
                         WHERE tc.task_id = t.id
-                        AND tc.user_id = $1
+                          AND tc.user_id = $1
                     ) AS completed_by_me,
                     owner.name AS creator_name,
-
                     COALESCE(
-                        (
-                            SELECT json_agg(
-                                json_build_object(
-                                    'id', u.id,
-                                    'name', u.name
-                                )
-                                ORDER BY u.name
+                        json_agg(
+                            json_build_object(
+                                'id', participant.id,
+                                'name', participant.name
                             )
-                            FROM lmsium_task_participants tp
-                            JOIN users u ON u.id = tp.user_id
-                            WHERE tp.task_id = t.id
-                        ),
-                        '[]'::json
+                        ) FILTER (WHERE participant.id IS NOT NULL),
+                        '[]'
                     ) AS participants,
-
                     COALESCE(
-                        (
-                            SELECT json_agg(
-                                json_build_object(
-                                    'user_id', tc.user_id,
-                                    'completed_at', tc.completed_at
-                                )
+                        json_agg(
+                            json_build_object(
+                                'user_id', completion.user_id,
+                                'completed_at', completion.completed_at
                             )
-                            FROM lmsium_task_completions tc
-                            WHERE tc.task_id = t.id
-                        ),
-                        '[]'::json
-                    ) AS completions,
-
-                    (
-                        SELECT COUNT(*)
-                        FROM lmsium_task_participants tp
-                        WHERE tp.task_id = t.id
-                    ) AS participants_count,
-
-                    (
-                        SELECT COUNT(*)
-                        FROM lmsium_task_completions tc
-                        WHERE tc.task_id = t.id
-                    ) AS completed_count
-
+                        ) FILTER (WHERE completion.user_id IS NOT NULL),
+                        '[]'
+                    ) AS completions
                 FROM lmsium_tasks t
                 JOIN users owner ON owner.id = t.created_by
-
+                JOIN lmsium_task_participants mine
+                    ON mine.task_id = t.id
+                   AND mine.user_id = $1
+                LEFT JOIN lmsium_task_participants tp
+                    ON tp.task_id = t.id
+                LEFT JOIN users participant
+                    ON participant.id = tp.user_id
+                LEFT JOIN lmsium_task_completions completion
+                    ON completion.task_id = t.id
+                   AND completion.user_id = participant.id
                 WHERE
-                    (
-                        t.created_by = $1
-                        OR EXISTS (
-                            SELECT 1
-                            FROM lmsium_task_participants mine
-                            WHERE mine.task_id = t.id
-                              AND mine.user_id = $1
-                        )
+                    t.created_by = $1
+                    OR EXISTS (
+                        SELECT 1
+                        FROM lmsium_task_participants mine2
+                        WHERE mine2.task_id = t.id
+                          AND mine2.user_id = $1
                     )
-                    AND (
-                        t.completed_by_all_at IS NULL
-                        OR t.completed_by_all_at >
-                            NOW() - INTERVAL '24 hours'
-                    )
-
+                GROUP BY t.id, owner.name
                 ORDER BY
+                    CASE WHEN t.completed_by_all_at IS NULL THEN 0 ELSE 1 END,
                     t.deadline ASC NULLS LAST,
                     t.created_at DESC
             `, [userId])
 
-            res.json({ tasks: result.rows })
+            const tasks = result.rows.map(task => ({
+                ...task,
+                participants: task.participants || [],
+                completions: task.completions || [],
+            }))
+
+            res.json({ tasks })
         } catch (error) {
             console.error('LMSium tasks GET:', error)
 
@@ -606,7 +640,7 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
         const {
             title,
-            deadline = null,
+            deadline,
             participantIds = [],
             color = '#16a34a',
         } = req.body
@@ -617,15 +651,9 @@ module.exports = function register({ app, pool, authMiddleware }) {
             })
         }
 
-        if (title.trim().length > 200) {
+        if (title.trim().length > 150) {
             return res.status(400).json({
                 error: 'Название задачи слишком длинное',
-            })
-        }
-
-        if (!TASK_COLORS.includes(color)) {
-            return res.status(400).json({
-                error: 'Некорректный цвет задачи',
             })
         }
 
@@ -637,14 +665,20 @@ module.exports = function register({ app, pool, authMiddleware }) {
             })
         }
 
+        if (!TASK_COLORS.includes(color)) {
+            return res.status(400).json({
+                error: 'Некорректный цвет задачи',
+            })
+        }
+
         let normalizedDeadline = null
 
-        if (deadline !== null && deadline !== '') {
+        if (deadline) {
             const parsedDeadline = new Date(deadline)
 
             if (Number.isNaN(parsedDeadline.getTime())) {
                 return res.status(400).json({
-                    error: 'Некорректный срок выполнения',
+                    error: 'Некорректный срок выполнения задачи',
                 })
             }
 
@@ -666,7 +700,7 @@ module.exports = function register({ app, pool, authMiddleware }) {
                 await client.query('ROLLBACK')
 
                 return res.status(400).json({
-                    error: 'Можно добавлять только подтверждённых друзей',
+                    error: 'Можно приглашать только подтверждённых друзей',
                 })
             }
 
@@ -688,7 +722,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
             const task = taskResult.rows[0]
 
-            // Создатель задачи автоматически становится участником.
             const allParticipants = [
                 Number(userId),
                 ...participants,
@@ -707,11 +740,11 @@ module.exports = function register({ app, pool, authMiddleware }) {
             await client.query('COMMIT')
 
             res.status(201).json({
-                success: true,
                 task: {
                     ...task,
                     participants: allParticipants,
                     completions: [],
+                    completed_by_me: false,
                 },
             })
         } catch (error) {
@@ -733,7 +766,7 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
         const {
             title,
-            deadline = null,
+            deadline,
             participantIds = [],
             color = '#16a34a',
         } = req.body
@@ -744,15 +777,9 @@ module.exports = function register({ app, pool, authMiddleware }) {
             })
         }
 
-        if (!title || !title.trim() || title.trim().length > 200) {
+        if (!title || !title.trim() || title.trim().length > 150) {
             return res.status(400).json({
                 error: 'Проверьте название задачи',
-            })
-        }
-
-        if (!TASK_COLORS.includes(color)) {
-            return res.status(400).json({
-                error: 'Некорректный цвет задачи',
             })
         }
 
@@ -764,14 +791,20 @@ module.exports = function register({ app, pool, authMiddleware }) {
             })
         }
 
+        if (!TASK_COLORS.includes(color)) {
+            return res.status(400).json({
+                error: 'Некорректный цвет задачи',
+            })
+        }
+
         let normalizedDeadline = null
 
-        if (deadline !== null && deadline !== '') {
+        if (deadline) {
             const parsedDeadline = new Date(deadline)
 
             if (Number.isNaN(parsedDeadline.getTime())) {
                 return res.status(400).json({
-                    error: 'Некорректный срок выполнения',
+                    error: 'Некорректный срок выполнения задачи',
                 })
             }
 
