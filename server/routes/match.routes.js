@@ -1,4 +1,4 @@
-module.exports = function register({ app, pool, authMiddleware, onlineUsers, createNotification, io }) {
+module.exports = function register({ app, pool, authMiddleware, onlineUsers, io }) {
 // ═════════════════════════ MATCH ═════════════════════════
 
 app.post('/api/match/rooms', authMiddleware, async (req, res) => {
@@ -26,8 +26,6 @@ app.post('/api/match/rooms', authMiddleware, async (req, res) => {
 
     const org = await pool.query('SELECT name FROM users WHERE id = $1', [req.user.id])
     for (const fid of friendIds) {
-      await createNotification(fid, 'match_invite',
-        `@${org.rows[0]?.name} приглашает подобрать фильм`, '/match')
       const fs = onlineUsers.get(fid)
       if (fs) io.to(fs).emit('match:invite', { roomId: room.id, organizerName: org.rows[0]?.name })
     }
@@ -110,10 +108,6 @@ app.patch('/api/match/rooms/:id/respond', authMiddleware, async (req, res) => {
       `, [req.user.id, req.params.id])
       const decliner = await client.query('SELECT name FROM users WHERE id = $1', [req.user.id])
       const room = await client.query('SELECT organizer_id FROM match_rooms WHERE id = $1', [req.params.id])
-      if (room.rows[0]?.organizer_id !== req.user.id) {
-        await createNotification(room.rows[0].organizer_id, 'match_cancelled',
-          `@${decliner.rows[0]?.name} отклонил`, '/match')
-      }
     }
     await client.query('COMMIT')
     io.to(`match_room_${req.params.id}`).emit('match:updated', { roomId: req.params.id })
@@ -341,10 +335,6 @@ app.patch('/api/match/rooms/:id/cancel', authMiddleware, async (req, res) => {
       'SELECT user_id FROM match_participants WHERE room_id = $1 AND user_id != $2',
       [req.params.id, req.user.id]
     )
-    for (const o of others.rows) {
-      await createNotification(o.user_id, 'match_cancelled',
-        `@${canceller.rows[0]?.name} отменил`, '/match')
-    }
     io.to(`match_room_${req.params.id}`).emit('match:cancelled', {
       roomId: req.params.id, cancelledByName: canceller.rows[0]?.name,
     })

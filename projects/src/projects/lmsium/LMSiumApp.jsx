@@ -13,6 +13,9 @@ import './pages/LMSiumRegister.css'
 import LMSiumSchedule from './pages/LMSiumSchedule'
 import './pages/LMSiumSchedule.css'
 
+import LMSiumTasks from './pages/LMSiumTasks'
+import './pages/LMSiumTasks.css'
+
 import './LMSiumApp.css'
 
 function ProtectedRoute({ children }) {
@@ -27,15 +30,6 @@ function ProtectedRoute({ children }) {
     }
 
     return children
-}
-
-function LMSiumTasks() {
-    return (
-        <main className="lmsium-page">
-            <h1>Задачи</h1>
-            <p>Здесь будут твои задачи.</p>
-        </main>
-    )
 }
 
 export default function LMSiumApp() {
@@ -71,9 +65,20 @@ export default function LMSiumApp() {
                     element={
                         <ProtectedRoute>
                             <Routes>
-                                <Route index element={<LMSiumSchedule />} />
-                                <Route path="tasks" element={<LMSiumTasks />} />
-                                <Route path="*" element={<Navigate to="/lmsium" replace />} />
+                                <Route
+                                    index
+                                    element={<LMSiumSchedule />}
+                                />
+
+                                <Route
+                                    path="tasks"
+                                    element={<LMSiumTasks />}
+                                />
+
+                                <Route
+                                    path="*"
+                                    element={<Navigate to="/lmsium" replace />}
+                                />
                             </Routes>
                         </ProtectedRoute>
                     }

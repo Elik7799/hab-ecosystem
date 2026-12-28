@@ -73,8 +73,6 @@
 .lmsium-schedule-calendar {
     width: 100%;
     padding: 20px;
-    border: 1px solid var(--lmsium);
-    border-radius: 16px;
     background: transparent;
 }
 
@@ -363,8 +361,7 @@
     font-size: 14px;
 }
 
-.lmsium-schedule-field input,
-.lmsium-schedule-field textarea {
+.lmsium-schedule-field input {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid var(--lmsium);

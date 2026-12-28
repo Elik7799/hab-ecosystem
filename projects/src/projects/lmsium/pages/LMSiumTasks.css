@@ -1,0 +1,384 @@
+
+.lmsium-tasks-main {
+    width: 100%;
+    padding-bottom: var(--paddingbottom);
+    color: var(--dop);
+}
+
+.lmsium-tasks-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.lmsium-tasks-title {
+    color: var(--lmsium);
+    font-size: 30px;
+    font-weight: 750;
+}
+
+.lmsium-tasks-subtitle {
+    margin-top: 5px;
+    color: var(--gray);
+    font-size: 14px;
+}
+
+.lmsium-tasks-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--lmsium);
+    color: white;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.lmsium-tasks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.lmsium-task-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 16px;
+    border: 1px solid var(--task-color);
+    border-left: 5px solid var(--task-color);
+    border-radius: 14px;
+    background: var(--middle);
+    min-width: 0;
+}
+
+.lmsium-task-card.is-completed .lmsium-task-content h2 {
+    opacity: 0.55;
+    text-decoration: line-through;
+}
+
+.lmsium-task-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    flex-shrink: 0;
+    border: 2px solid var(--task-color);
+    border-radius: 8px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+}
+
+.lmsium-task-card.is-completed .lmsium-task-check {
+    background: var(--task-color);
+}
+
+.lmsium-task-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.lmsium-task-content h2 {
+    color: var(--dop);
+    font-size: 17px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.lmsium-task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 9px;
+    color: var(--gray);
+    font-size: 12px;
+}
+
+.lmsium-task-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.lmsium-task-participants {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.lmsium-task-participants span {
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--task-color) 15%, transparent);
+    color: var(--dop);
+    font-size: 11px;
+}
+
+.lmsium-task-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.lmsium-task-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--dop);
+    cursor: pointer;
+}
+
+.lmsium-task-actions button:hover {
+    background: color-mix(in srgb, var(--lmsium) 15%, transparent);
+}
+
+.lmsium-tasks-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 55px 15px;
+    color: var(--dop);
+    text-align: center;
+}
+
+.lmsium-tasks-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 65px;
+    height: 65px;
+    margin-bottom: 5px;
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--lmsium) 15%, transparent);
+    color: var(--lmsium);
+}
+
+.lmsium-tasks-empty p {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.lmsium-tasks-empty span {
+    color: var(--gray);
+    font-size: 13px;
+}
+
+.lmsium-tasks-status {
+    padding: 25px 0;
+    color: var(--gray);
+    text-align: center;
+}
+
+.lmsium-tasks-error {
+    margin: 12px 0;
+    color: var(--error, #dc2626);
+    font-size: 14px;
+}
+
+.lmsium-tasks-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(0, 0, 0, 0.65);
+    overflow-y: auto;
+}
+
+.lmsium-tasks-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    width: 100%;
+    max-width: 470px;
+    max-height: calc(100vh - 36px);
+    padding: 23px;
+    border: 1px solid var(--lmsium);
+    border-radius: 18px;
+    background: var(--middle);
+    overflow-y: auto;
+}
+
+.lmsium-tasks-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.lmsium-tasks-modal-header h2 {
+    color: var(--lmsium);
+    font-size: 22px;
+}
+
+.lmsium-tasks-modal-header button {
+    display: flex;
+    padding: 5px;
+    background: transparent;
+    color: var(--dop);
+    cursor: pointer;
+}
+
+.lmsium-tasks-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    color: var(--dop);
+    font-size: 14px;
+}
+
+.lmsium-tasks-field > input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--lmsium);
+    border-radius: 10px;
+    background: var(--middle);
+    color: var(--dop);
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.lmsium-tasks-date-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.lmsium-tasks-colors {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 2px;
+}
+
+.lmsium-tasks-colors button {
+    width: 30px;
+    height: 30px;
+    border: 3px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.lmsium-tasks-colors button.selected {
+    border-color: var(--dop);
+    outline: 2px solid var(--lmsium);
+    outline-offset: 2px;
+}
+
+.lmsium-tasks-friends {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    max-height: 160px;
+    padding: 12px;
+    border: 1px solid var(--lmsium);
+    border-radius: 10px;
+    overflow-y: auto;
+}
+
+.lmsium-tasks-friends label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--dop);
+    cursor: pointer;
+}
+
+.lmsium-tasks-friends input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--lmsium);
+}
+
+.lmsium-tasks-friends > span {
+    color: var(--gray);
+    font-size: 13px;
+}
+
+.lmsium-tasks-submit {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--lmsium);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.lmsium-tasks-submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+@media (max-width: 480px) {
+    .lmsium-tasks-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .lmsium-tasks-add {
+        width: 100%;
+    }
+
+    .lmsium-tasks-title {
+        font-size: 25px;
+    }
+
+    .lmsium-task-card {
+        gap: 9px;
+        padding: 12px 9px;
+    }
+
+    .lmsium-task-actions {
+        flex-direction: column;
+    }
+
+    .lmsium-task-content h2 {
+        font-size: 15px;
+    }
+
+    .lmsium-tasks-date-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Белые иконки календаря и часов в LMSium */
+input[type="date"],
+input[type="time"] {
+    color-scheme: dark !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+}
+
+/* Системные иконки Chrome / Edge */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: brightness(0) invert(1) !important;
+    opacity: 1 !important;
+    cursor: pointer;
+}
+
+/* Цвет текста и введённого значения */
+input[type="date"],
+input[type="time"] {
+    color: #ffffff !important;
+}

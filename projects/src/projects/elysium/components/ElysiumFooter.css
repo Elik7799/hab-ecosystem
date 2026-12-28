@@ -132,7 +132,7 @@
 }
 
 @media (max-width: 640px) {
-    .elysium-footer-dropdown-menu .notif-dropdown {
+    .elysium-footer-dropdown-menu {
         right: calc(1vh);
         top: -240px;
     }

@@ -1,4 +1,4 @@
-module.exports = function register({ app, pool, authMiddleware, createNotification, io }) {
+module.exports = function register({ app, pool, authMiddleware, io }) {
 // ═════════════════════════ FRIENDS (без изменений) ═════════════════════════
 
 app.get('/api/users/search', authMiddleware, async (req, res) => {
@@ -47,8 +47,6 @@ app.post('/api/friends', authMiddleware, async (req, res) => {
       [userId, friendId]
     )
     const sender = await pool.query('SELECT name FROM users WHERE id = $1', [userId])
-    await createNotification(friendId, 'friend_request',
-      `@${sender.rows[0]?.name} отправил заявку`, '/friends')
     io.emit('friends:updated', { userIds: [userId, friendId] })
     res.json(r.rows[0])
   } catch { res.status(500).json({ error: 'Ошибка' }) }
@@ -65,8 +63,6 @@ app.patch('/api/friends/:id', authMiddleware, async (req, res) => {
     if (r.rows.length === 0) return res.status(404).json({ error: 'Не найдена' })
     const f = r.rows[0]
     const accepter = await pool.query('SELECT name FROM users WHERE id = $1', [userId])
-    await createNotification(f.user_id_1, 'friend_accepted',
-      `@${accepter.rows[0]?.name} принял заявку`, '/friends')
     io.emit('friends:updated', { userIds: [f.user_id_1, f.user_id_2] })
     res.json(f)
   } catch { res.status(500).json({ error: 'Ошибка' }) }

@@ -23,27 +23,6 @@ async function cleanupOldMatchRooms() {
   }
 }
 
-// ═════════════════════════ NOTIFICATIONS CLEANUP ═════════════════════════
-
-async function cleanupOldNotifications() {
-  try {
-    const r = await pool.query(`
-      DELETE FROM notifications
-      WHERE created_at < NOW() - INTERVAL '30 days'
-         OR created_at IS NULL
-      RETURNING id
-    `)
-
-    if (r.rows.length > 0) {
-      console.log(`🧹 Notifications cleanup: удалено ${r.rows.length} старых уведомлений`)
-    } else {
-      console.log('🧹 Notifications cleanup: старых уведомлений нет')
-    }
-  } catch (err) {
-    console.error('cleanupOldNotifications:', err.message)
-  }
-}
-
 // ═════════════════════════ HYDRATE USER_MOVIES ═════════════════════════
 
 /**
@@ -256,7 +235,6 @@ async function checkAndUpdateOnStartup() {
   }
 }
   return {
-    cleanupOldMatchRooms, cleanupOldNotifications,
-    ensureUserMoviesExist, updateOldMovies, checkAndUpdateOnStartup,
+    cleanupOldMatchRooms, ensureUserMoviesExist, updateOldMovies, checkAndUpdateOnStartup,
   }
 }

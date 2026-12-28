@@ -1,4 +1,3 @@
-
 const express = require('express')
 const cors = require('cors')
 const { Pool } = require('pg')
@@ -9,7 +8,6 @@ const authMiddleware = require('./middleware/auth.middleware')
 const configureSocket = require('./socket')
 const createTmdbService = require('./services/tmdb.service')
 const createSeriesService = require('./services/series.service')
-const createNotificationService = require('./services/notifications.service')
 const createYoutubeService = require('./services/youtube.service')
 const createMaintenanceJobs = require('./jobs/maintenance')
 const createYousiumBackgroundUpdater = require('./jobs/yousiumBackgroundUpdate')
@@ -21,7 +19,6 @@ const registerCatalogRoutes = require('./routes/catalog.routes')
 const registerEpisodesRoutes = require('./routes/episodes.routes')
 const registerStatusRoutes = require('./routes/status.routes')
 const registerFriendsRoutes = require('./routes/friends.routes')
-const registerNotificationsRoutes = require('./routes/notifications.routes')
 const registerUsersRoutes = require('./routes/users.routes')
 const registerMatchRoutes = require('./routes/match.routes')
 const registerYousiumRoutes = require('./routes/yousium.routes')
@@ -29,6 +26,7 @@ const registerLMSiumRoutes = require('./routes/lmsium.routes')
 
 function createApp() {
   const app = express()
+
   app.use(cors())
   app.use(express.json())
 
@@ -57,12 +55,6 @@ function createApp() {
     getEpisodesFromDb: tmdb.getEpisodesFromDb,
   })
 
-  const notifications = createNotificationService({
-    pool,
-    io,
-    onlineUsers,
-  })
-
   const youtube = createYoutubeService()
 
   const common = {
@@ -73,7 +65,6 @@ function createApp() {
     onlineUsers,
     ...tmdb,
     ...series,
-    ...notifications,
     youtube,
   }
 
@@ -83,7 +74,6 @@ function createApp() {
   registerEpisodesRoutes(common)
   registerStatusRoutes(common)
   registerFriendsRoutes(common)
-  registerNotificationsRoutes(common)
   registerUsersRoutes(common)
   registerMatchRoutes(common)
   registerYousiumRoutes(common)
@@ -101,7 +91,12 @@ function createApp() {
 
   const yousiumJobs = createYousiumBackgroundUpdater({ pool, youtube })
   const lmsiumJobs = createLMSiumEventCleanup({ pool })
-  const jobs = { ...maintenanceJobs, ...yousiumJobs, ...lmsiumJobs }
+
+  const jobs = {
+    ...maintenanceJobs,
+    ...yousiumJobs,
+    ...lmsiumJobs,
+  }
 
   return { app, httpServer, pool, io, jobs }
 }

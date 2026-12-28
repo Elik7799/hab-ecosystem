@@ -1,7 +1,6 @@
 import { Routes, Route } from 'react-router-dom'
 
 import './components/ElysiumCardImage.css'
-import './components/ElysiumNotificationsBell.css'
 import './components/ElysiumSkeleton.css'
 
 import ElysiumFooter from './components/ElysiumFooter'

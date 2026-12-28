@@ -3,7 +3,6 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { Users, Cinema, User, LogOut, Tv, Film, PauseCircle, Bookmark, ChevronDown, House, Bell, Import } from 'lucide-react'
 import { useTheme } from '../../../context/ThemeContext'
 import { useAuth } from '../context/ElysiumAuthContext'
-import ElysiumNotificationsBell from './ElysiumNotificationsBell'
 
 
 export default function ElysiumFooter() {
@@ -12,8 +11,6 @@ export default function ElysiumFooter() {
     const location = useLocation()
 
     const [openDropdown, setOpenDropdown] = useState(null)
-    const [isNotifOpen, setIsNotifOpen] = useState(false)
-    const [unreadCount, setUnreadCount] = useState(0)
     const menuRef = useRef(null)
 
     const isSeriesActive =
@@ -29,14 +26,12 @@ export default function ElysiumFooter() {
 
     useEffect(() => {
         setOpenDropdown(null)
-        setIsNotifOpen(false)
     }, [location.pathname])
 
     useEffect(() => {
         const handleClickOutside = (e) => {
             if (menuRef.current && !menuRef.current.contains(e.target)) {
                 setOpenDropdown(null)
-                setIsNotifOpen(false)
             }
         }
         document.addEventListener('mousedown', handleClickOutside)
@@ -45,7 +40,6 @@ export default function ElysiumFooter() {
 
     const handleLogout = () => {
         setOpenDropdown(null)
-        setIsNotifOpen(false)
         logout()
         navigate('/elysium/login')
     }
@@ -53,7 +47,6 @@ export default function ElysiumFooter() {
     const toggleDropdown = (name) => {
         const next = openDropdown === name ? null : name
         setOpenDropdown(next)
-        if (next !== 'social') setIsNotifOpen(false)
     }
 
     const displayName = user?.name?.length > 10
@@ -121,12 +114,6 @@ export default function ElysiumFooter() {
                         </button>
                         {openDropdown === 'social' && (
                             <div className="elysium-footer-dropdown-menu elysium-footer-dropdown-menu-right">
-                                <ElysiumNotificationsBell
-                                    open={isNotifOpen}
-                                    onClose={() => setIsNotifOpen(false)}
-                                    onUnreadChange={setUnreadCount}
-                                />
-
                                 <NavLink to="/elysium/friends" className="elysium-footer-dropdown-item">
                                     <Users size={16} /> Друзья
                                 </NavLink>
@@ -136,18 +123,6 @@ export default function ElysiumFooter() {
 
                                 <div className="elysium-footer-dropdown-divider" />
 
-                                <button
-                                    type="button"
-                                    className={`elysium-footer-dropdown-item ${isNotifOpen ? 'active' : ''}`}
-                                    onClick={() => setIsNotifOpen(prev => !prev)}
-                                >
-                                    <Bell size={16} /> Уведомления
-                                    {unreadCount > 0 && (
-                                        <span className="elysium-footer-dropdown-badge">
-                                            {unreadCount > 99 ? '99+' : unreadCount}
-                                        </span>
-                                    )}
-                                </button>
                                 <NavLink to="/elysium/import" className="elysium-footer-dropdown-item">
                                     <Import size={16} /> Импорт
                                 </NavLink>
