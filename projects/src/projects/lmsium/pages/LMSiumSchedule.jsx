@@ -584,12 +584,10 @@ export default function LMSiumSchedule() {
                                 }}
                             >
                                 <span>
-                                    {formatTime(item.starts_at)} – {formatTime(item.ends_at)}
-                                </span>{' '}
-                                {item.title}
-                            </button>
-
-                            {item.link && (
+                                    <strong>{formatTime(item.starts_at)} – {formatTime(item.ends_at)}</strong> {' '} {item.title}
+                                </span>
+                                
+                                {item.link && (
                                 <a
                                     className="lmsium-schedule-event-link"
                                     href={item.link}
@@ -600,6 +598,7 @@ export default function LMSiumSchedule() {
                                     Открыть ссылку
                                 </a>
                             )}
+                            </button>
                         </div>
                     ))}
                 </span>
