@@ -130,18 +130,24 @@ export default function LMSiumTasks() {
         }
     }, [request, token])
 
-    const sortedTasks = useMemo(() => {
-        return [...tasks].sort((a, b) => {
-            if (!a.deadline && !b.deadline) {
-                return new Date(b.created_at) - new Date(a.created_at)
-            }
+const sortedTasks = useMemo(() => {
+    return [...tasks].sort((a, b) => {
+        // Незавершённые задачи всегда выше выполненных
+        if (Boolean(a.completed_by_me) !== Boolean(b.completed_by_me)) {
+            return a.completed_by_me ? 1 : -1
+        }
 
-            if (!a.deadline) return 1
-            if (!b.deadline) return -1
+        // Внутри каждой группы сортируем по сроку
+        if (!a.deadline && !b.deadline) {
+            return new Date(b.created_at) - new Date(a.created_at)
+        }
 
-            return new Date(a.deadline) - new Date(b.deadline)
-        })
-    }, [tasks])
+        if (!a.deadline) return 1
+        if (!b.deadline) return -1
+
+        return new Date(a.deadline) - new Date(b.deadline)
+    })
+}, [tasks])
 
     const openCreate = () => {
         setEditingId(null)
@@ -346,7 +352,7 @@ export default function LMSiumTasks() {
 
                                     <span>
                                         <Users size={15} />
-                                        {task.completed_count}/{task.participant_count}
+                                        {task.completed_count}/{task.participants_count}
                                     </span>
                                 </div>
 

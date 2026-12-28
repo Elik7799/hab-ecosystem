@@ -359,3 +359,22 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Внешний вид выполненной задачи */
+.lmsium-task-card.is-completed {
+    opacity: 0.55;
+    transition: opacity 0.2s ease;
+}
+
+/* Галочка в выполненной задаче */
+.lmsium-task-card.is-completed .lmsium-task-check {
+    background: var(--task-color);
+    border-color: var(--task-color);
+    color: #fff;
+}
+
+/* Название выполненной задачи */
+.lmsium-task-card.is-completed .lmsium-task-content h2 {
+    opacity: 0.8;
+    text-decoration: line-through;
+}

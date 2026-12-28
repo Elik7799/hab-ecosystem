@@ -516,6 +516,12 @@ module.exports = function register({ app, pool, authMiddleware }) {
                     t.created_by,
                     t.created_at,
                     t.completed_by_all_at,
+                    EXISTS (
+                        SELECT 1
+                        FROM lmsium_task_completions tc
+                        WHERE tc.task_id = t.id
+                        AND tc.user_id = $1
+                    ) AS completed_by_me,
                     owner.name AS creator_name,
 
                     COALESCE(
