@@ -359,26 +359,3 @@
         grid-template-columns: 1fr;
     }
 }
-
-
-/* Белые иконки календаря и часов в LMSium */
-input[type="date"],
-input[type="time"] {
-    color-scheme: dark !important;
-    -webkit-appearance: none !important;
-    appearance: none !important;
-}
-
-/* Системные иконки Chrome / Edge */
-input[type="date"]::-webkit-calendar-picker-indicator,
-input[type="time"]::-webkit-calendar-picker-indicator {
-    filter: brightness(0) invert(1) !important;
-    opacity: 1 !important;
-    cursor: pointer;
-}
-
-/* Цвет текста и введённого значения */
-input[type="date"],
-input[type="time"] {
-    color: #ffffff !important;
-}

@@ -511,7 +511,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
                 SELECT
                     t.id,
                     t.title,
-                    t.description,
                     t.deadline,
                     t.color,
                     t.created_by,
@@ -601,7 +600,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
         const {
             title,
-            description = '',
             deadline = null,
             participantIds = [],
             color = '#16a34a',
@@ -616,12 +614,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
         if (title.trim().length > 200) {
             return res.status(400).json({
                 error: 'Название задачи слишком длинное',
-            })
-        }
-
-        if (typeof description !== 'string' || description.length > 5000) {
-            return res.status(400).json({
-                error: 'Некорректное описание задачи',
             })
         }
 
@@ -676,7 +668,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
                 INSERT INTO lmsium_tasks (
                     created_by,
                     title,
-                    description,
                     deadline,
                     color
                 )
@@ -685,7 +676,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
             `, [
                 userId,
                 title.trim(),
-                description.trim(),
                 normalizedDeadline,
                 color,
             ])
@@ -737,7 +727,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
 
         const {
             title,
-            description = '',
             deadline = null,
             participantIds = [],
             color = '#16a34a',
@@ -752,12 +741,6 @@ module.exports = function register({ app, pool, authMiddleware }) {
         if (!title || !title.trim() || title.trim().length > 200) {
             return res.status(400).json({
                 error: 'Проверьте название задачи',
-            })
-        }
-
-        if (typeof description !== 'string' || description.length > 5000) {
-            return res.status(400).json({
-                error: 'Некорректное описание задачи',
             })
         }
 
@@ -850,14 +833,12 @@ module.exports = function register({ app, pool, authMiddleware }) {
                 UPDATE lmsium_tasks
                 SET
                     title = $1,
-                    description = $2,
-                    deadline = $3,
-                    color = $4,
+                    deadline = $2,
+                    color = $3,
                     completed_by_all_at = NULL
-                WHERE id = $5
+                WHERE id = $4
             `, [
                 title.trim(),
-                description.trim(),
                 normalizedDeadline,
                 color,
                 taskId,
