@@ -90,18 +90,11 @@ img {
   display: block;
 }
 
-@media (max-width: 768px) {
-
-  input[type="text"],
-  input[type="email"],
-  input[type="password"],
-  input[type="search"],
-  input[type="tel"],
-  input[type="url"],
-  input[type="number"],
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  input,
   textarea,
   select {
-    font-size: max(16px, 1em);
+    font-size: max(1rem, 1em) !important;
   }
 }
 
