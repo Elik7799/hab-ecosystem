@@ -16,6 +16,7 @@ async function startServer() {
 
   // Фоновые задачи запускаются после старта HTTP-сервера и не блокируют его.
   setTimeout(async () => {
+    await jobs.cleanupFinishedLMSiumEvents()
     await jobs.cleanupOldNotifications()
     await jobs.cleanupOldMatchRooms()
     await jobs.ensureUserMoviesExist()

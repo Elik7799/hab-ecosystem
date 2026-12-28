@@ -13,6 +13,7 @@ const createNotificationService = require('./services/notifications.service')
 const createYoutubeService = require('./services/youtube.service')
 const createMaintenanceJobs = require('./jobs/maintenance')
 const createYousiumBackgroundUpdater = require('./jobs/yousiumBackgroundUpdate')
+const createLMSiumEventCleanup = require('./jobs/lmsiumEventCleanup')
 
 const registerAuthRoutes = require('./routes/auth.routes')
 const registerImportRoutes = require('./routes/import.routes')
@@ -99,7 +100,8 @@ function createApp() {
   })
 
   const yousiumJobs = createYousiumBackgroundUpdater({ pool, youtube })
-  const jobs = { ...maintenanceJobs, ...yousiumJobs }
+  const lmsiumJobs = createLMSiumEventCleanup({ pool })
+  const jobs = { ...maintenanceJobs, ...yousiumJobs, ...lmsiumJobs }
 
   return { app, httpServer, pool, io, jobs }
 }
