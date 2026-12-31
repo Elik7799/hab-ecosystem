@@ -33,9 +33,9 @@
   min-width: 260px;
   max-width: 440px;
   padding: 11px 14px;
-  border: 1px solid var(--border, rgba(255, 255, 255, .12));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
   border-radius: 12px;
-  background: var(--card, rgba(255, 255, 255, .04));
+  background: var(--card, rgba(255, 255, 255, 0.04));
 }
 
 .yousium-watching-sort-select {
@@ -170,9 +170,9 @@
 .yousium-watching-card {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--border, rgba(255, 255, 255, .12));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
   border-radius: 15px;
-  background: var(--card, rgba(255, 255, 255, .04));
+  background: var(--card, rgba(255, 255, 255, 0.04));
   box-sizing: border-box;
   overflow: hidden;
 
@@ -268,7 +268,7 @@
   height: 6px;
   overflow: hidden;
   border-radius: 10px;
-  background: rgba(128, 128, 128, .2);
+  background: rgba(128, 128, 128, 0.2);
 }
 
 .yousium-watching-progress-fill {
@@ -305,7 +305,7 @@
 }
 
 .yousium-watching-mark-button:disabled {
-  opacity: .45;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -323,9 +323,9 @@
   justify-content: center;
   gap: 7px;
   padding: 10px 15px;
-  border: 1px solid var(--border, rgba(255, 255, 255, .14));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
   border-radius: 10px;
-  background: var(--card, rgba(255, 255, 255, .04));
+  background: var(--card, rgba(255, 255, 255, 0.04));
   color: inherit;
   font: inherit;
   font-size: 15px;
@@ -333,7 +333,7 @@
 }
 
 .yousium-watching-pagination-button:disabled {
-  opacity: .4;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 

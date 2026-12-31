@@ -1,98 +1,98 @@
 .elysium-login-main {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
 }
 
 .elysium-login-form {
-    background-color: var(--middle);
-    padding: 30px;
-    border-radius: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: start;
-    flex-direction: column;
-    max-width: 400px;
-    gap: 30px;
-    width: 100%;
+  background-color: var(--middle);
+  padding: 30px;
+  border-radius: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  flex-direction: column;
+  max-width: 400px;
+  gap: 30px;
+  width: 100%;
 }
 
 .elysium-login-title-block {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    gap: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
 }
 
 .elysium-login-row {
-    display: flex;
-    justify-content: center;
-    align-items: start;
-    flex-direction: column;
-    gap: 5px;
-    width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
 }
 
 .elysium-login-row-txt {
-    font-size: 16px;
-    color: var(--dop);
+  font-size: 16px;
+  color: var(--dop);
 }
 
 .elysium-login-row-inp {
-    padding: 8px;
-    border-radius: 16px;
-    width: 100%;
-    border: 1px solid var(--dop);
-    color: var(--leader);
-    font-size: 16px;
+  padding: 8px;
+  border-radius: 16px;
+  width: 100%;
+  border: 1px solid var(--dop);
+  color: var(--leader);
+  font-size: 16px;
 }
 
 .elysium-login-row-inp:focus {
-    background-color: var(--middle);
-    color: var(--dop);
+  background-color: var(--middle);
+  color: var(--dop);
 }
 
 .elysium-login-error {
-    color: var(--error);
-    font-size: 15px;
+  color: var(--error);
+  font-size: 15px;
 }
 
 .elysium-login-btn {
-    width: 100%;
-    padding: 10px;
-    font-size: 18px;
-    border-radius: 12px;
-    background-color: var(--elysium);
-    color: white;
-    margin-top: 15px;
+  width: 100%;
+  padding: 10px;
+  font-size: 18px;
+  border-radius: 12px;
+  background-color: var(--elysium);
+  color: white;
+  margin-top: 15px;
 }
 
 .elysium-login-btn:disabled {
-    opacity: 0.6;
-    cursor: wait;
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .elysium-login-switch {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    gap: 5px;
-    color: var(--dop);
-    width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--dop);
+  width: 100%;
 }
 
 .elysium-login-switch-link {
-    color: var(--elysium);
+  color: var(--elysium);
 }
 
 /* __________________________________________________________________________________________ */
 
 @media (max-width: 400px) {
-    .elysium-login-form {
-        gap: 15px;
-    }
+  .elysium-login-form {
+    gap: 15px;
+  }
 }

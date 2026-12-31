@@ -329,7 +329,7 @@
   border: 2px solid var(--elysium);
   border-radius: 10px;
   cursor: pointer;
-    display: flex;
+  display: flex;
   justify-content: center;
   align-items: center;
   gap: 5px;
@@ -341,61 +341,61 @@
 }
 
 @media (max-width: 768px) {
-    .elysium-profile-body {
-        max-width: 634px;
-    }
+  .elysium-profile-body {
+    max-width: 634px;
+  }
 
-    .elysium-profile-moviecard {
-        width: 140px;
-        height: 320px;
-    }
+  .elysium-profile-moviecard {
+    width: 140px;
+    height: 320px;
+  }
 
-    .elysium-profile-movieposter {
-        width: 140px;
-    }
+  .elysium-profile-movieposter {
+    width: 140px;
+  }
 
-    .elysium-profile-moviename {
-        font-size: 13px;
-    }
+  .elysium-profile-moviename {
+    font-size: 13px;
+  }
 
-    .elysium-profile-movieyear {
-        font-size: 11px;
-    }
+  .elysium-profile-movieyear {
+    font-size: 11px;
+  }
 }
 
 @media (max-width: 480px) {
-    .elysium-profile-body {
-        max-width: 360px;
-    }
+  .elysium-profile-body {
+    max-width: 360px;
+  }
 
-    .elysium-profile-moviecard {
-        width: 99px;
-        height: 240px;
-    }
+  .elysium-profile-moviecard {
+    width: 99px;
+    height: 240px;
+  }
 
-    .elysium-profile-movieposter {
-        width: 99px;
-    }
+  .elysium-profile-movieposter {
+    width: 99px;
+  }
 
-    .elysium-profile-moviename {
-        font-size: 12px;
-    }
+  .elysium-profile-moviename {
+    font-size: 12px;
+  }
 
-    .elysium-profile-movieyear {
-        font-size: 10px;
-    }
+  .elysium-profile-movieyear {
+    font-size: 10px;
+  }
 
-    .elysium-profile-moviestatus {
-        font-size: 10px;
-    }
+  .elysium-profile-moviestatus {
+    font-size: 10px;
+  }
 
-    .elysium-profile-info {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-    }
-      .elysium-profile-page-btn,
+  .elysium-profile-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .elysium-profile-page-btn,
   .elysium-profile-page-info {
     font-size: 11px;
   }

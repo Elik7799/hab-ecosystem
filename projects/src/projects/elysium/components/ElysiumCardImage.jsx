@@ -1,32 +1,34 @@
-import { useState } from 'react'
-import { getMovieName } from '../../../utils/ElysiumMovieName'
+import { useState } from "react";
+import { getMovieName } from "../../../utils/ElysiumMovieName";
 
 export default function ElysiumCardImage({ movie }) {
   const [imageType, setImageType] = useState(() => {
-    if (movie.backdropUrlPreview) return 'backdrop'
-    if (movie.posterUrlPreview) return 'poster'
-    return 'placeholder'
-  })
+    if (movie.backdropUrlPreview) return "backdrop";
+    if (movie.posterUrlPreview) return "poster";
+    return "placeholder";
+  });
 
   const imageUrl =
-    imageType === 'backdrop' ? movie.backdropUrlPreview :
-    imageType === 'poster' ? movie.posterUrlPreview :
-    null
+    imageType === "backdrop"
+      ? movie.backdropUrlPreview
+      : imageType === "poster"
+        ? movie.posterUrlPreview
+        : null;
 
   const handleImageError = () => {
-    if (imageType === 'backdrop' && movie.posterUrlPreview) {
-      setImageType('poster')
+    if (imageType === "backdrop" && movie.posterUrlPreview) {
+      setImageType("poster");
     } else {
-      setImageType('placeholder')
+      setImageType("placeholder");
     }
-  }
+  };
 
-  if (imageType === 'placeholder') {
+  if (imageType === "placeholder") {
     return (
       <div className="elysium-card-image-placeholder">
         <span>{getMovieName(movie)}</span>
       </div>
-    )
+    );
   }
 
   return (
@@ -37,5 +39,5 @@ export default function ElysiumCardImage({ movie }) {
       loading="lazy"
       onError={handleImageError}
     />
-  )
+  );
 }

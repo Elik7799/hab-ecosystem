@@ -7,7 +7,7 @@ export function MovieCardSkeleton() {
         <div className="skeleton-line skeleton-line-short" />
       </div>
     </div>
-  )
+  );
 }
 
 export function MovieGridSkeleton({ count = 20 }) {
@@ -17,7 +17,7 @@ export function MovieGridSkeleton({ count = 20 }) {
         <MovieCardSkeleton key={i} />
       ))}
     </div>
-  )
+  );
 }
 
 export function MovieDetailSkeleton() {
@@ -35,7 +35,7 @@ export function MovieDetailSkeleton() {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 export function ProfileSkeleton() {
@@ -58,5 +58,5 @@ export function ProfileSkeleton() {
       </div>
       <MovieGridSkeleton count={6} />
     </div>
-  )
+  );
 }

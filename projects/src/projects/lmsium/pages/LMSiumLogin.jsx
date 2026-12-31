@@ -1,69 +1,66 @@
-import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../elysium/context/ElysiumAuthContext'
+import { useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { useAuth } from "../../elysium/context/ElysiumAuthContext";
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://hab-ecosystem.onrender.com/api'
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://hab-ecosystem.onrender.com/api";
 
 export default function LMSiumLogin() {
-  const navigate = useNavigate()
-  const { login, user, loading: authLoading } = useAuth()
+  const navigate = useNavigate();
+  const { login, user, loading: authLoading } = useAuth();
 
   const [form, setForm] = useState({
-    email: '',
-    password: '',
-  })
+    email: "",
+    password: "",
+  });
 
-  const [error, setError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   if (!authLoading && user) {
-    return <Navigate to="/lmsium" replace />
+    return <Navigate to="/lmsium" replace />;
   }
 
   const handleChange = (event) => {
     setForm((current) => ({
       ...current,
       [event.target.name]: event.target.value,
-    }))
-    setError('')
-  }
+    }));
+    setError("");
+  };
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
-    setSubmitting(true)
-    setError('')
+    event.preventDefault();
+    setSubmitting(true);
+    setError("");
 
     try {
       const response = await fetch(`${API_URL}/login`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(form),
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Не удалось войти')
+        throw new Error(data.error || "Не удалось войти");
       }
 
-      login(data.token, data.user)
-      navigate('/lmsium')
+      login(data.token, data.user);
+      navigate("/lmsium");
     } catch (err) {
-      setError(err.message || 'Не удалось подключиться к серверу')
+      setError(err.message || "Не удалось подключиться к серверу");
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
+  };
 
   return (
     <div className="lmsium-login-main">
-      <form
-        className="lmsium-login-form"
-        onSubmit={handleSubmit}
-        noValidate
-      >
+      <form className="lmsium-login-form" onSubmit={handleSubmit} noValidate>
         <div className="lmsium-login-title-block">
           <p className="lmsium-login-title">Вход в LMSium</p>
           <p className="lmsium-login-subtitle">
@@ -72,9 +69,7 @@ export default function LMSiumLogin() {
         </div>
 
         <label className="lmsium-login-row">
-          <span className="lmsium-login-row-txt">
-            Электронная почта
-          </span>
+          <span className="lmsium-login-row-txt">Электронная почта</span>
 
           <input
             className="lmsium-login-row-inp"
@@ -89,9 +84,7 @@ export default function LMSiumLogin() {
         </label>
 
         <label className="lmsium-login-row">
-          <span className="lmsium-login-row-txt">
-            Пароль
-          </span>
+          <span className="lmsium-login-row-txt">Пароль</span>
 
           <input
             className="lmsium-login-row-inp"
@@ -105,30 +98,23 @@ export default function LMSiumLogin() {
           />
         </label>
 
-        {error && (
-          <p className="lmsium-login-error">
-            {error}
-          </p>
-        )}
+        {error && <p className="lmsium-login-error">{error}</p>}
 
         <button
           className="lmsium-login-btn"
           type="submit"
           disabled={submitting}
         >
-          {submitting ? 'Входим…' : 'Войти'}
+          {submitting ? "Входим…" : "Войти"}
         </button>
 
         <p className="lmsium-login-switch">
           Нет аккаунта?
-          <Link
-            to="/lmsium/register"
-            className="lmsium-login-switch-link"
-          >
+          <Link to="/lmsium/register" className="lmsium-login-switch-link">
             Зарегистрироваться
           </Link>
         </p>
       </form>
     </div>
-  )
+  );
 }

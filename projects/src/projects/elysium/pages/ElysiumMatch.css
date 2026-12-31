@@ -416,13 +416,13 @@
 }
 
 @media (max-width: 768px) {
-    .elysium-match-poster {
-        width: 250px;
-    }
+  .elysium-match-poster {
+    width: 250px;
+  }
 }
 
 @media (max-width: 480px) {
-    .elysium-match-poster {
-        width: 130px;
-    }
+  .elysium-match-poster {
+    width: 130px;
+  }
 }

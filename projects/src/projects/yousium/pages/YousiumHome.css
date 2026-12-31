@@ -80,7 +80,7 @@
 }
 
 .yousium-home {
- display: block;
+  display: block;
   width: 100%;
   max-width: 1800px;
   min-width: 0;
@@ -249,9 +249,9 @@
   justify-content: center;
   gap: 7px;
   padding: 10px 15px;
-  border: 1px solid var(--yousium, rgba(255, 255, 255, .14));
+  border: 1px solid var(--yousium, rgba(255, 255, 255, 0.14));
   border-radius: 10px;
-  background: var(--middle, rgba(255, 255, 255, .04));
+  background: var(--middle, rgba(255, 255, 255, 0.04));
   color: inherit;
   font: inherit;
   font-size: 15px;
@@ -259,7 +259,7 @@
 }
 
 .yousium-home-pagination button:disabled {
-  opacity: .4;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -270,21 +270,21 @@
 /* ___________________________________________________________________________________________________ */
 
 @media (max-width: 1270px) {
-    .yousium-home-channel {
-        width: 340px;
-        flex: 0 1 340px;
-    }
+  .yousium-home-channel {
+    width: 340px;
+    flex: 0 1 340px;
+  }
 
-    .yousium-home-channel-avatar {
-        width: 90px;
-        height: 90px;
-        flex: 0 0 90px;
-    }
+  .yousium-home-channel-avatar {
+    width: 90px;
+    height: 90px;
+    flex: 0 0 90px;
+  }
 }
 
 @media (max-width: 740px) {
-    .yousium-home-channel {
-        width: 100%;
-        flex: 0 1 100%;
-    }
+  .yousium-home-channel {
+    width: 100%;
+    flex: 0 1 100%;
+  }
 }

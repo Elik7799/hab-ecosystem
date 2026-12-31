@@ -1,188 +1,188 @@
-import { useState, useEffect, useCallback } from 'react'
-import { Link } from 'react-router-dom'
-import { useAuth } from '../context/ElysiumAuthContext'
-import { useSocket } from '../context/ElysiumSocketContext'
-import { showSuccess, showError } from '../../../utils/ElysiumToast'
-import { useScrollRestore } from '../../../utils/ElysiumScroll'
+import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../context/ElysiumAuthContext";
+import { useSocket } from "../context/ElysiumSocketContext";
+import { showSuccess, showError } from "../../../utils/ElysiumToast";
+import { useScrollRestore } from "../../../utils/ElysiumScroll";
 
-const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
+const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
 
 let cachedSearch = {
-  searchName: '',
+  searchName: "",
   searchResult: null,
-}
+};
 
 export default function ElysiumFriends() {
-  const { token, user: currentUser } = useAuth()
-  const { socket, onlineUsers } = useSocket()
+  const { token, user: currentUser } = useAuth();
+  const { socket, onlineUsers } = useSocket();
 
-  const [friends, setFriends] = useState([])
-  const [requests, setRequests] = useState([])
+  const [friends, setFriends] = useState([]);
+  const [requests, setRequests] = useState([]);
 
   // Инициализируем из модульного кэша (переживает route-переходы)
-  const [searchName, setSearchName] = useState(cachedSearch.searchName)
-  const [searchResult, setSearchResult] = useState(cachedSearch.searchResult)
+  const [searchName, setSearchName] = useState(cachedSearch.searchName);
+  const [searchResult, setSearchResult] = useState(cachedSearch.searchResult);
 
-  const [searchError, setSearchError] = useState('')
-  const [searching, setSearching] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [searchError, setSearchError] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  useScrollRestore('friends-scroll-y', !loading)
+  useScrollRestore("friends-scroll-y", !loading);
 
   // Синхронизируем локальный стейт с модульным кэшем
   useEffect(() => {
-    cachedSearch.searchName = searchName
-  }, [searchName])
+    cachedSearch.searchName = searchName;
+  }, [searchName]);
 
   useEffect(() => {
-    cachedSearch.searchResult = searchResult
-  }, [searchResult])
+    cachedSearch.searchResult = searchResult;
+  }, [searchResult]);
 
   const loadFriends = useCallback(async () => {
-    if (!token) return
+    if (!token) return;
     try {
       const res = await fetch(`${API_URL_BACKEND}/friends`, {
         headers: { Authorization: `Bearer ${token}` },
-      })
-      const data = await res.json()
-      setFriends(data.friends || [])
-      setRequests(data.requests || [])
+      });
+      const data = await res.json();
+      setFriends(data.friends || []);
+      setRequests(data.requests || []);
     } catch (err) {
-      console.error(err)
-      setError('Не удалось загрузить друзей')
+      console.error(err);
+      setError("Не удалось загрузить друзей");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [token])
+  }, [token]);
 
   useEffect(() => {
-    loadFriends()
-  }, [loadFriends])
+    loadFriends();
+  }, [loadFriends]);
 
   useEffect(() => {
-    if (!socket) return
-    const handleUpdate = () => loadFriends()
-    socket.on('friends:updated', handleUpdate)
-    return () => socket.off('friends:updated', handleUpdate)
-  }, [socket, loadFriends])
+    if (!socket) return;
+    const handleUpdate = () => loadFriends();
+    socket.on("friends:updated", handleUpdate);
+    return () => socket.off("friends:updated", handleUpdate);
+  }, [socket, loadFriends]);
 
   const handleSearch = async (e) => {
-    e.preventDefault()
-    setSearchError('')
-    setSearchResult(null)
+    e.preventDefault();
+    setSearchError("");
+    setSearchResult(null);
 
     if (!searchName.trim()) {
-      setSearchError('Введите ник')
-      return
+      setSearchError("Введите ник");
+      return;
     }
 
-    setSearching(true)
+    setSearching(true);
     try {
       const res = await fetch(
         `${API_URL_BACKEND}/users/search?name=${encodeURIComponent(searchName)}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
-      const data = await res.json()
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      const data = await res.json();
 
       if (!res.ok) {
-        setSearchError(data.error || 'Пользователь не найден')
-        return
+        setSearchError(data.error || "Пользователь не найден");
+        return;
       }
-      setSearchResult(data)
+      setSearchResult(data);
     } catch (err) {
-      setSearchError('Ошибка поиска')
-      console.error(err)
+      setSearchError("Ошибка поиска");
+      console.error(err);
     } finally {
-      setSearching(false)
+      setSearching(false);
     }
-  }
+  };
 
   const handleAddFriend = async (user) => {
     try {
       const res = await fetch(`${API_URL_BACKEND}/friends`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ friendId: user.id }),
-      })
+      });
 
-      const data = await res.json()
+      const data = await res.json();
       if (!res.ok) {
-        showError(data.error || 'Ошибка отправки')
-        return
+        showError(data.error || "Ошибка отправки");
+        return;
       }
 
       // Сбрасываем поиск (и локальный стейт, и модульный кэш)
-      setSearchResult(null)
-      setSearchName('')
-      setSearchError('')
-      cachedSearch.searchName = ''
-      cachedSearch.searchResult = null
+      setSearchResult(null);
+      setSearchName("");
+      setSearchError("");
+      cachedSearch.searchName = "";
+      cachedSearch.searchResult = null;
 
-      showSuccess('Заявка отправлена!')
+      showSuccess("Заявка отправлена!");
     } catch (err) {
-      console.error(err)
-      showError('Ошибка отправки')
+      console.error(err);
+      showError("Ошибка отправки");
     }
-  }
+  };
 
   const handleAccept = async (request) => {
     try {
       const res = await fetch(
         `${API_URL_BACKEND}/friends/${request.friendship_id}`,
-        { method: 'PATCH', headers: { Authorization: `Bearer ${token}` } }
-      )
-      if (!res.ok) throw new Error('Ошибка')
-      showSuccess('Заявка принята')
-      loadFriends()
+        { method: "PATCH", headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (!res.ok) throw new Error("Ошибка");
+      showSuccess("Заявка принята");
+      loadFriends();
     } catch (err) {
-      console.error(err)
-      showError('Ошибка')
+      console.error(err);
+      showError("Ошибка");
     }
-  }
+  };
 
   const handleDecline = async (request) => {
     try {
       const res = await fetch(
         `${API_URL_BACKEND}/friends/${request.friendship_id}`,
-        { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }
-      )
-      if (!res.ok) throw new Error('Ошибка')
-      showSuccess('Заявка отклонена')
-      loadFriends()
+        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (!res.ok) throw new Error("Ошибка");
+      showSuccess("Заявка отклонена");
+      loadFriends();
     } catch (err) {
-      console.error(err)
-      showError('Ошибка')
+      console.error(err);
+      showError("Ошибка");
     }
-  }
+  };
 
   const handleRemove = async (friend) => {
-    if (!confirm('Удалить из друзей?')) return
+    if (!confirm("Удалить из друзей?")) return;
     try {
       const res = await fetch(
         `${API_URL_BACKEND}/friends/${friend.friendship_id}`,
-        { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }
-      )
-      if (!res.ok) throw new Error('Ошибка')
-      showSuccess('Удалено из друзей')
-      loadFriends()
+        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (!res.ok) throw new Error("Ошибка");
+      showSuccess("Удалено из друзей");
+      loadFriends();
     } catch (err) {
-      console.error(err)
-      showError('Ошибка')
+      console.error(err);
+      showError("Ошибка");
     }
-  }
+  };
 
-  const isOnline = (userId) => onlineUsers.includes(userId)
+  const isOnline = (userId) => onlineUsers.includes(userId);
 
   if (loading) {
     return (
       <div className="elysium-friends-body">
         <p className="elysium-friends-empty">Загрузка...</p>
       </div>
-    )
+    );
   }
 
   return (
@@ -200,8 +200,12 @@ export default function ElysiumFriends() {
             value={searchName}
             onChange={(e) => setSearchName(e.target.value)}
           />
-          <button type="submit" className="elysium-friends-searchbtn" disabled={searching}>
-            {searching ? 'Поиск...' : 'Найти'}
+          <button
+            type="submit"
+            className="elysium-friends-searchbtn"
+            disabled={searching}
+          >
+            {searching ? "Поиск..." : "Найти"}
           </button>
         </form>
 
@@ -233,7 +237,8 @@ export default function ElysiumFriends() {
       {requests.length > 0 && (
         <div className="elysium-friends-section">
           <span className="text-elysium-subtitle">
-            Заявки <span className="elysium-friends-count">{requests.length}</span>
+            Заявки{" "}
+            <span className="elysium-friends-count">{requests.length}</span>
           </span>
           <div className="elysium-friends-list">
             {requests.map((request) => (
@@ -246,7 +251,10 @@ export default function ElysiumFriends() {
                     @{request.name}
                   </Link>
                   {isOnline(request.id) && (
-                    <span className="elysium-friends-online-dot" title="Онлайн" />
+                    <span
+                      className="elysium-friends-online-dot"
+                      title="Онлайн"
+                    />
                   )}
                 </div>
                 <div className="elysium-friends-actions">
@@ -271,7 +279,8 @@ export default function ElysiumFriends() {
 
       <div className="elysium-friends-section">
         <span className="text-elysium-subtitle">
-          Мои друзья <span className="elysium-friends-count">{friends.length}</span>
+          Мои друзья{" "}
+          <span className="elysium-friends-count">{friends.length}</span>
         </span>
 
         {friends.length === 0 ? (
@@ -290,7 +299,10 @@ export default function ElysiumFriends() {
                     @{friend.name}
                   </Link>
                   {isOnline(friend.id) && (
-                    <span className="elysium-friends-online-dot" title="Онлайн" />
+                    <span
+                      className="elysium-friends-online-dot"
+                      title="Онлайн"
+                    />
                   )}
                 </div>
                 <button
@@ -305,5 +317,5 @@ export default function ElysiumFriends() {
         )}
       </div>
     </div>
-  )
+  );
 }

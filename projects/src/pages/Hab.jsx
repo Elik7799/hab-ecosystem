@@ -1,58 +1,56 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { PROJECTS } from "../projects";
+import "./Hab.css";
+import "./HabMobile.css";
 
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { PROJECTS } from '../projects'
-import './Hab.css'
-import './HabMobile.css'
-
-const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
+const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
 
 function Hab() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
-  const [feedback, setFeedback] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [success, setSuccess] = useState(false)
-  const [error, setError] = useState('')
+  const [feedback, setFeedback] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
 
   const handleFeedbackSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
-    const message = feedback.trim()
+    const message = feedback.trim();
 
     if (message.length < 10) {
-      setError('Минимум 10 символов')
-      return
+      setError("Минимум 10 символов");
+      return;
     }
 
-    setLoading(true)
-    setError('')
+    setLoading(true);
+    setError("");
 
     try {
       const response = await fetch(`${API_URL_BACKEND}/feedback`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ message }),
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Ошибка отправки')
+        throw new Error(data.error || "Ошибка отправки");
       }
 
-      setFeedback('')
-      setSuccess(true)
-
+      setFeedback("");
+      setSuccess(true);
     } catch (err) {
-      console.error('Feedback error:', err)
-      setError(err.message || 'Не удалось отправить сообщение')
+      console.error("Feedback error:", err);
+      setError(err.message || "Не удалось отправить сообщение");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="global-app">
@@ -60,10 +58,10 @@ function Hab() {
         {PROJECTS.map((project) => (
           <div
             key={project.id}
-            className={project.disabled ? 'hab-card-disabled' : 'hab-card'}
+            className={project.disabled ? "hab-card-disabled" : "hab-card"}
             onClick={() => {
               if (!project.disabled && project.path) {
-                navigate(project.path)
+                navigate(project.path);
               }
             }}
           >
@@ -71,9 +69,7 @@ function Hab() {
 
             <div>
               <div className="hab-card-title">{project.title}</div>
-              <div className="hab-card-description">
-                {project.description}
-              </div>
+              <div className="hab-card-description">{project.description}</div>
             </div>
           </div>
         ))}
@@ -105,20 +101,16 @@ function Hab() {
                 type="submit"
                 disabled={loading || feedback.trim().length < 10}
               >
-                {loading ? 'Отправка...' : 'Отправить'}
+                {loading ? "Отправка..." : "Отправить"}
               </button>
             </div>
 
-            {error && (
-              <div className="hab-feedback-error">
-                {error}
-              </div>
-            )}
+            {error && <div className="hab-feedback-error">{error}</div>}
           </form>
         )}
       </section>
     </div>
-  )
+  );
 }
 
-export default Hab
+export default Hab;

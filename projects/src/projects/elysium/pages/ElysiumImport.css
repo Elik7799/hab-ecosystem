@@ -107,7 +107,7 @@
 }
 
 @media (max-width: 480px) {
-    .elysium-import-instruction {
-  font-size: 13px;
-}
+  .elysium-import-instruction {
+    font-size: 13px;
+  }
 }

@@ -39,7 +39,7 @@
   align-items: flex-start;
   gap: 22px;
   padding: 20px;
-  border: 2px solid rgba(22, 136, 232, .22);
+  border: 2px solid rgba(22, 136, 232, 0.22);
   border-radius: 18px;
   background: var(--middle);
 }
@@ -86,7 +86,7 @@
   gap: 9px 18px;
   margin-top: 13px;
   color: var(--dop);
-  opacity: .8;
+  opacity: 0.8;
   font-size: 15px;
 }
 
@@ -99,7 +99,7 @@
 .yousium-channel-meta {
   margin-top: 8px;
   color: var(--dop);
-  opacity: .65;
+  opacity: 0.65;
   font-size: 15px;
 }
 
@@ -140,7 +140,7 @@
   gap: 7px;
   min-height: 42px;
   padding: 9px 13px;
-  border: 2px solid rgba(22, 136, 232, .35);
+  border: 2px solid rgba(22, 136, 232, 0.35);
   border-radius: 10px;
   color: var(--dop);
   background: var(--yousium);
@@ -166,15 +166,15 @@
 }
 
 .yousium-channel-muted-action {
-  opacity: .35;
+  opacity: 0.35;
   background: transparent;
-  border-color: rgba(22, 136, 232, .25);
+  border-color: rgba(22, 136, 232, 0.25);
 }
 
 .yousium-channel-description-panel {
   margin-top: 16px;
   padding: 18px 20px;
-  border: 2px solid rgba(22, 136, 232, .18);
+  border: 2px solid rgba(22, 136, 232, 0.18);
   border-radius: 15px;
   background: var(--middle);
 }
@@ -187,7 +187,7 @@
 
 .yousium-channel-description-text {
   color: var(--dop);
-  opacity: .8;
+  opacity: 0.8;
   font-size: 15px;
   line-height: 1.65;
   white-space: pre-line;
@@ -225,7 +225,7 @@
 
 .yousium-channel-month-group {
   overflow: hidden;
-  border: 2px solid rgba(22, 136, 232, .23);
+  border: 2px solid rgba(22, 136, 232, 0.23);
   border-radius: 14px;
   background: var(--middle);
 }
@@ -268,7 +268,7 @@
 
 .yousium-channel-month-count {
   color: var(--dop);
-  opacity: .7;
+  opacity: 0.7;
   font-size: 15px;
   white-space: nowrap;
 }
@@ -295,9 +295,9 @@
 }
 
 .yousium-channel-month-mark-complete {
-  opacity: .4;
+  opacity: 0.4;
   background: transparent;
-  border: 2px solid rgba(22, 136, 232, .2);
+  border: 2px solid rgba(22, 136, 232, 0.2);
 }
 
 .yousium-channel-month-group:not([open]) .yousium-channel-month-summary {
@@ -305,7 +305,7 @@
 }
 
 .yousium-channel-video-list {
-  border-top: 1px solid rgba(22, 136, 232, .13);
+  border-top: 1px solid rgba(22, 136, 232, 0.13);
 }
 
 .yousium-channel-video-row {
@@ -313,7 +313,7 @@
   align-items: center;
   gap: 13px;
   padding: 12px 14px;
-  border-bottom: 1px solid rgba(22, 136, 232, .1);
+  border-bottom: 1px solid rgba(22, 136, 232, 0.1);
 }
 
 .yousium-channel-video-row:last-child {
@@ -321,7 +321,7 @@
 }
 
 .yousium-channel-video-marked {
-  background: rgba(22, 136, 232, .07);
+  background: rgba(22, 136, 232, 0.07);
 }
 
 .yousium-channel-video-thumb-wrap {
@@ -349,7 +349,7 @@
   padding: 3px 5px;
   border-radius: 4px;
   color: #fff;
-  background: rgba(0, 0, 0, .82);
+  background: rgba(0, 0, 0, 0.82);
   font-size: 15px;
 }
 
@@ -372,7 +372,7 @@
 .yousium-channel-video-meta {
   margin-top: 6px;
   color: var(--dop);
-  opacity: .65;
+  opacity: 0.65;
   font-size: 15px;
 }
 
@@ -382,7 +382,7 @@
   width: 38px;
   height: 38px;
   flex: 0 0 38px;
-  border: 2px solid rgba(22, 136, 232, .35);
+  border: 2px solid rgba(22, 136, 232, 0.35);
   border-radius: 10px;
   color: var(--yousium);
   background: transparent;
@@ -400,7 +400,7 @@
   min-height: 46px;
   margin: 16px auto 0;
   padding: 9px 18px;
-  border: 2px solid rgba(22, 136, 232, .4);
+  border: 2px solid rgba(22, 136, 232, 0.4);
   border-radius: 10px;
   color: var(--dop);
   background: var(--yousium);
@@ -454,12 +454,12 @@
 .yousium-channel-action-button:disabled,
 .yousium-channel-month-mark:disabled,
 .yousium-channel-video-mark:disabled {
-  opacity: .42;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
 .yousium-channel-load-more:disabled {
-  opacity: .55;
+  opacity: 0.55;
   cursor: wait;
 }
 
@@ -468,7 +468,7 @@
 }
 
 .yousium-channel-secondary-button:hover {
-  border-color: rgba(22, 136, 232, .35);
+  border-color: rgba(22, 136, 232, 0.35);
   background: var(--yousium);
 }
 
@@ -483,14 +483,14 @@
 }
 
 .yousium-channel-month-mark-complete:hover {
-  opacity: .4;
+  opacity: 0.4;
   background: transparent;
 }
 
 .yousium-channel-muted-action:hover {
-  opacity: .35;
+  opacity: 0.35;
   background: transparent;
-  border-color: rgba(22, 136, 232, .25);
+  border-color: rgba(22, 136, 232, 0.25);
 }
 
 .yousium-channel-video-title:hover {

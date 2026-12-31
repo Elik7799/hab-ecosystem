@@ -1,70 +1,73 @@
-import { useState, useRef } from 'react'
-import { Link } from 'react-router-dom'
-import { useAuth } from '../context/ElysiumAuthContext'
-import { showSuccess, showError } from '../../../utils/ElysiumToast'
-import { Upload, FileSpreadsheet, CheckCircle } from 'lucide-react'
+import { useState, useRef } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../context/ElysiumAuthContext";
+import { showSuccess, showError } from "../../../utils/ElysiumToast";
+import { Upload, FileSpreadsheet, CheckCircle } from "lucide-react";
 
-const API_URL_BACKEND = 'https://hab-ecosystem.onrender.com/api'
+const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
 
 export default function ElysiumImport() {
-  const { token } = useAuth()
-  const [file, setFile] = useState(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
-  const fileInputRef = useRef(null)
+  const { token } = useAuth();
+  const [file, setFile] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const fileInputRef = useRef(null);
 
   const handleFileChange = (e) => {
-    const selected = e.target.files[0]
-    if (!selected) return
+    const selected = e.target.files[0];
+    if (!selected) return;
 
-    const ext = selected.name.split('.').pop().toLowerCase()
-    if (ext !== 'xlsx') {
-      showError('Пожалуйста, выберите файл в формате .xlsx')
-      setFile(null)
-      return
+    const ext = selected.name.split(".").pop().toLowerCase();
+    if (ext !== "xlsx") {
+      showError("Пожалуйста, выберите файл в формате .xlsx");
+      setFile(null);
+      return;
     }
 
-    setFile(selected)
-    setIsSuccess(false)
-  }
+    setFile(selected);
+    setIsSuccess(false);
+  };
 
   const handleSubmit = async () => {
-    if (!file) return
+    if (!file) return;
 
-    setIsLoading(true)
-    const formData = new FormData()
-    formData.append('file', file)
+    setIsLoading(true);
+    const formData = new FormData();
+    formData.append("file", file);
 
     try {
       const res = await fetch(`${API_URL_BACKEND}/import/upload`, {
-        method: 'POST',
+        method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
         },
         body: formData,
-      })
+      });
 
       if (res.ok) {
-        setIsSuccess(true)
-        showSuccess('Файл отправлен!')
+        setIsSuccess(true);
+        showSuccess("Файл отправлен!");
       } else {
-        const data = await res.json()
-        showError(data.error || 'Ошибка отправки')
+        const data = await res.json();
+        showError(data.error || "Ошибка отправки");
       }
     } catch (err) {
-      console.error(err)
-      showError('Ошибка сети')
+      console.error(err);
+      showError("Ошибка сети");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   return (
     <div className="elysium-import-body">
       <span className="text-elysium-title">Импорт фильмов</span>
 
       <div className="elysium-import-instruction">
-        <h4>Для импорта ваших фильмов подготовьте файл в формате <strong>.xlsx</strong></h4>
+        <h4>
+          Для импорта ваших фильмов подготовьте файл в формате{" "}
+          <strong>.xlsx</strong>
+        </h4>
         <h4>В таблице должно быть:</h4>
         <ul>
           <li> — название;</li>
@@ -78,7 +81,9 @@ export default function ElysiumImport() {
           <CheckCircle size={48} color="#22c55e" />
           <h2>Файл отправлен!</h2>
           <p>Изменения будут проведены в ближайшее время.</p>
-          <Link to="/elysium" className="elysium-import-btn">Вернуться на главную</Link>
+          <Link to="/elysium" className="elysium-import-btn">
+            Вернуться на главную
+          </Link>
         </div>
       ) : (
         <div className="elysium-import-upload-area">
@@ -87,11 +92,11 @@ export default function ElysiumImport() {
             accept=".xlsx"
             ref={fileInputRef}
             onChange={handleFileChange}
-            style={{ display: 'none' }}
+            style={{ display: "none" }}
           />
-          
-          <div 
-            className="elysium-import-dropzone" 
+
+          <div
+            className="elysium-import-dropzone"
             onClick={() => fileInputRef.current?.click()}
           >
             <FileSpreadsheet size={48} color="#c70000" />
@@ -101,20 +106,22 @@ export default function ElysiumImport() {
 
           {file && (
             <div className="elysium-import-file-info">
-              <span>Выбран файл: <strong>{file.name}</strong></span>
+              <span>
+                Выбран файл: <strong>{file.name}</strong>
+              </span>
             </div>
           )}
 
-          <button 
+          <button
             className="elysium-import-submit-btn"
             onClick={handleSubmit}
             disabled={!file || isLoading}
           >
             <Upload size={18} />
-            {isLoading ? 'Отправка...' : 'Отправить файл'}
+            {isLoading ? "Отправка..." : "Отправить файл"}
           </button>
         </div>
       )}
     </div>
-  )
+  );
 }

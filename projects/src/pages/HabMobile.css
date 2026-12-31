@@ -1,23 +1,23 @@
 @media (max-width: 768px) {
-    .hab-card,
-    .hab-card-disabled {
-        width: 45%;
-    }
+  .hab-card,
+  .hab-card-disabled {
+    width: 45%;
+  }
 }
 
 @media (max-width: 480px) {
-    .hab-main {
-        gap: 10px;
-    }
-    .hab-card,
-    .hab-card-disabled {
-        width: 100%;
-        flex-direction: row;
-        height: 115px;
-        justify-content: start;
-    }
+  .hab-main {
+    gap: 10px;
+  }
+  .hab-card,
+  .hab-card-disabled {
+    width: 100%;
+    flex-direction: row;
+    height: 115px;
+    justify-content: start;
+  }
 
-    .hab-feedback {
+  .hab-feedback {
     width: calc(100% - 30px);
     padding: 20px 15px;
   }

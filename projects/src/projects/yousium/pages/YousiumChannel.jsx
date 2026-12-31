@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   CalendarDays,
@@ -10,412 +10,410 @@ import {
   Users,
   PauseCircle,
   Trash2,
-} from 'lucide-react'
+} from "lucide-react";
 
-import { useAuth } from '../../elysium/context/ElysiumAuthContext'
-import { showSuccess, showError, showInfo } from '../utils/yousiumToast'
+import { useAuth } from "../../elysium/context/ElysiumAuthContext";
+import { showSuccess, showError, showInfo } from "../utils/yousiumToast";
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://hab-ecosystem.onrender.com/api'
-const MONTHS_PER_PAGE = 4
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://hab-ecosystem.onrender.com/api";
+const MONTHS_PER_PAGE = 4;
 
 function notifyChannelsUpdated() {
-  window.dispatchEvent(new Event('yousium:channels-updated'))
+  window.dispatchEvent(new Event("yousium:channels-updated"));
 }
 
 function compact(value) {
-  const number = Number(value)
+  const number = Number(value);
   return Number.isFinite(number)
-    ? new Intl.NumberFormat('ru-RU', {
-      notation: 'compact',
-      maximumFractionDigits: 1,
-    }).format(number)
-    : '—'
+    ? new Intl.NumberFormat("ru-RU", {
+        notation: "compact",
+        maximumFractionDigits: 1,
+      }).format(number)
+    : "—";
 }
 
 function durationLabel(value) {
-  const seconds = Number(value || 0)
-  if (!seconds) return ''
+  const seconds = Number(value || 0);
+  if (!seconds) return "";
 
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
-  const s = seconds % 60
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
 
   return h
-    ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-    : `${m}:${String(s).padStart(2, '0')}`
+    ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+    : `${m}:${String(s).padStart(2, "0")}`;
 }
 
 function monthKey(dateValue) {
-  const date = new Date(dateValue)
-  if (Number.isNaN(date.getTime())) return 'Без даты'
+  const date = new Date(dateValue);
+  if (Number.isNaN(date.getTime())) return "Без даты";
 
-  return new Intl.DateTimeFormat('ru-RU', {
-    month: '2-digit',
-    year: 'numeric',
-  }).format(date)
+  return new Intl.DateTimeFormat("ru-RU", {
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
 }
 
 export default function YousiumChannel({ channelId: channelIdProp }) {
-  const params = useParams()
+  const params = useParams();
   const channelId =
-    channelIdProp || params.channelId || params.id || params.channel || null
+    channelIdProp || params.channelId || params.id || params.channel || null;
 
-  const navigate = useNavigate()
-  const location = useLocation()
-  const { token } = useAuth()
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { token } = useAuth();
 
-  const [channel, setChannel] = useState(null)
-  const [videos, setVideos] = useState([])
-  const [nextPageToken, setNextPageToken] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [status, setStatus] = useState(null)
-  const [markedIds, setMarkedIds] = useState(() => new Set())
-  const [visibleMonthCount, setVisibleMonthCount] = useState(MONTHS_PER_PAGE)
+  const [channel, setChannel] = useState(null);
+  const [videos, setVideos] = useState([]);
+  const [nextPageToken, setNextPageToken] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState(null);
+  const [markedIds, setMarkedIds] = useState(() => new Set());
+  const [visibleMonthCount, setVisibleMonthCount] = useState(MONTHS_PER_PAGE);
 
   const headers = useMemo(
     () => ({
       Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     }),
-    [token]
-  )
+    [token],
+  );
 
-  const markedCount = markedIds.size
+  const markedCount = markedIds.size;
 
   const loadChannel = useCallback(async () => {
     if (!channelId) {
-      throw new Error('Не удалось определить ID YouTube-канала')
+      throw new Error("Не удалось определить ID YouTube-канала");
     }
 
     const response = await fetch(
       `${API_URL}/yousium/channel/${encodeURIComponent(channelId)}`,
-      { headers }
-    )
+      { headers },
+    );
 
-    const data = await response.json().catch(() => ({}))
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(data.error || 'Не удалось загрузить канал')
+      throw new Error(data.error || "Не удалось загрузить канал");
     }
 
-    setChannel(data.channel)
-    setVideos(data.videos || [])
-    setNextPageToken(data.nextPageToken || null)
-    setStatus(data.status || null)
+    setChannel(data.channel);
+    setVideos(data.videos || []);
+    setNextPageToken(data.nextPageToken || null);
+    setStatus(data.status || null);
 
     setMarkedIds(
       new Set(
         data.markedVideoIds ||
-        (data.videos || [])
-          .filter((video) => video.marked)
-          .map((video) => video.videoId)
-      )
-    )
-  }, [channelId, headers])
+          (data.videos || [])
+            .filter((video) => video.marked)
+            .map((video) => video.videoId),
+      ),
+    );
+  }, [channelId, headers]);
 
   useEffect(() => {
-    let active = true
+    let active = true;
 
-    setChannel(null)
-    setVideos([])
-    setNextPageToken(null)
-    setStatus(null)
-    setMarkedIds(new Set())
-    setVisibleMonthCount(MONTHS_PER_PAGE)
-    setError('')
+    setChannel(null);
+    setVideos([]);
+    setNextPageToken(null);
+    setStatus(null);
+    setMarkedIds(new Set());
+    setVisibleMonthCount(MONTHS_PER_PAGE);
+    setError("");
 
     if (!channelId) {
-      setLoading(false)
-      setError('В адресе страницы отсутствует ID канала')
+      setLoading(false);
+      setError("В адресе страницы отсутствует ID канала");
       return () => {
-        active = false
-      }
+        active = false;
+      };
     }
 
-    setLoading(true)
-    window.scrollTo(0, 0)
+    setLoading(true);
+    window.scrollTo(0, 0);
 
     loadChannel()
       .catch((err) => {
-        if (active) setError(err.message || 'Ошибка загрузки канала')
+        if (active) setError(err.message || "Ошибка загрузки канала");
       })
       .finally(() => {
-        if (active) setLoading(false)
-      })
+        if (active) setLoading(false);
+      });
 
     return () => {
-      active = false
-    }
-  }, [channelId, loadChannel])
+      active = false;
+    };
+  }, [channelId, loadChannel]);
 
   const months = useMemo(() => {
-    const groups = new Map()
+    const groups = new Map();
 
     for (const video of videos) {
-      const key = monthKey(video.publishedAt)
-      if (!groups.has(key)) groups.set(key, [])
-      groups.get(key).push(video)
+      const key = monthKey(video.publishedAt);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(video);
     }
 
-    return [...groups.entries()]
-  }, [videos])
+    return [...groups.entries()];
+  }, [videos]);
 
-  const visibleMonths = months.slice(0, visibleMonthCount)
-  const hasMoreMonths = visibleMonthCount < months.length
+  const visibleMonths = months.slice(0, visibleMonthCount);
+  const hasMoreMonths = visibleMonthCount < months.length;
 
   const apiAction = async (url, options = {}) => {
     const response = await fetch(`${API_URL}${url}`, {
       ...options,
       headers,
-    })
+    });
 
-    const data = await response.json().catch(() => ({}))
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(data.error || 'Не удалось выполнить действие')
+      throw new Error(data.error || "Не удалось выполнить действие");
     }
 
-    return data
-  }
+    return data;
+  };
 
   const subscribe = async () => {
-    if (!channelId || busy) return
+    if (!channelId || busy) return;
 
-    setBusy(true)
+    setBusy(true);
 
     try {
       const data = await apiAction(
         `/yousium/channel/${encodeURIComponent(channelId)}/subscribe`,
-        { method: 'POST' }
-      )
+        { method: "POST" },
+      );
 
-      setStatus(data.status || 'watching')
-      notifyChannelsUpdated()
-      await loadChannel()
-      showSuccess('Подписка оформлена')
+      setStatus(data.status || "watching");
+      notifyChannelsUpdated();
+      await loadChannel();
+      showSuccess("Подписка оформлена");
     } catch (err) {
-      showError(err.message)
+      showError(err.message);
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
-  }
+  };
 
   const unsubscribe = async () => {
-    if (!channelId || busy) return
+    if (!channelId || busy) return;
 
     if (markedCount > 0) {
       showInfo(
-        `Нельзя отписаться от канала: у тебя отмечено ${markedCount} роликов. Сначала сними отметки просмотренных роликов.`
-      )
-      return
+        `Нельзя отписаться от канала: у тебя отмечено ${markedCount} роликов. Сначала сними отметки просмотренных роликов.`,
+      );
+      return;
     }
 
-    setBusy(true)
+    setBusy(true);
 
     try {
       await apiAction(
         `/yousium/channel/${encodeURIComponent(channelId)}/subscribe`,
-        { method: 'DELETE' }
-      )
+        { method: "DELETE" },
+      );
 
-      setStatus(null)
-      notifyChannelsUpdated()
-      setMarkedIds(new Set())
-      showSuccess('Подписка отменена')
-      await loadChannel()
+      setStatus(null);
+      notifyChannelsUpdated();
+      setMarkedIds(new Set());
+      showSuccess("Подписка отменена");
+      await loadChannel();
     } catch (err) {
-      showError(err.message)
+      showError(err.message);
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
-  }
+  };
 
   const changeStatus = async (nextStatus) => {
-    if (!channelId || busy) return
+    if (!channelId || busy) return;
 
-    if (nextStatus === 'stopped' && markedCount === 0) {
+    if (nextStatus === "stopped" && markedCount === 0) {
       showInfo(
-        'Чтобы отметить, что ты перестал смотреть канал, сначала отметь хотя бы один просмотренный ролик.'
-      )
-      return
+        "Чтобы отметить, что ты перестал смотреть канал, сначала отметь хотя бы один просмотренный ролик.",
+      );
+      return;
     }
 
-    setBusy(true)
+    setBusy(true);
 
     try {
       await apiAction(
         `/yousium/channel/${encodeURIComponent(channelId)}/status`,
         {
-          method: 'PATCH',
+          method: "PATCH",
           body: JSON.stringify({ status: nextStatus }),
-        }
-      )
+        },
+      );
 
-      setStatus(nextStatus)
-      notifyChannelsUpdated()
+      setStatus(nextStatus);
+      notifyChannelsUpdated();
 
       showSuccess(
-        nextStatus === 'stopped'
-          ? 'Канал перемещён в «Перестал смотреть»'
-          : 'Канал снова в «Смотрю»'
-      )
+        nextStatus === "stopped"
+          ? "Канал перемещён в «Перестал смотреть»"
+          : "Канал снова в «Смотрю»",
+      );
     } catch (err) {
-      showError(err.message)
+      showError(err.message);
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
-  }
+  };
 
   const markVideos = async (ids, watched) => {
-    if (!channelId || !ids.length || busy) return
+    if (!channelId || !ids.length || busy) return;
 
-    setBusy(true)
+    setBusy(true);
 
     try {
       await apiAction(
         `/yousium/channel/${encodeURIComponent(channelId)}/videos/mark`,
         {
-          method: 'POST',
+          method: "POST",
           body: JSON.stringify({ videoIds: ids, watched }),
-        }
-      )
+        },
+      );
 
-      notifyChannelsUpdated()
+      notifyChannelsUpdated();
 
       setMarkedIds((current) => {
-        const next = new Set(current)
+        const next = new Set(current);
 
         ids.forEach((id) => {
-          if (watched) next.add(id)
-          else next.delete(id)
-        })
+          if (watched) next.add(id);
+          else next.delete(id);
+        });
 
-        return next
-      })
+        return next;
+      });
 
-      if (watched) setStatus('watching')
+      if (watched) setStatus("watching");
 
       showSuccess(
         watched
           ? `Отмечено роликов: ${ids.length}`
-          : `Снято отметок: ${ids.length}`
-      )
+          : `Снято отметок: ${ids.length}`,
+      );
     } catch (err) {
-      showError(err.message)
+      showError(err.message);
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
-  }
-
+  };
 
   const unmarkAllChannel = async () => {
-    if (!channelId || busy) return
+    if (!channelId || busy) return;
 
     if (markedCount === 0) {
-      showInfo('В этом канале нет отмеченных роликов.')
-      return
+      showInfo("В этом канале нет отмеченных роликов.");
+      return;
     }
 
-    setBusy(true)
+    setBusy(true);
 
     try {
       const data = await apiAction(
         `/yousium/channel/${encodeURIComponent(channelId)}/videos/mark-all`,
-        { method: 'DELETE' }
-      )
+        { method: "DELETE" },
+      );
 
-      notifyChannelsUpdated()
-      setMarkedIds(new Set())
+      notifyChannelsUpdated();
+      setMarkedIds(new Set());
 
-      showSuccess(
-        `Сняты все отметки: ${data.removedCount}`
-      )
+      showSuccess(`Сняты все отметки: ${data.removedCount}`);
     } catch (err) {
-      showError(err.message)
+      showError(err.message);
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
-  }
+  };
 
   const markAllChannel = async () => {
-    if (!channelId || busy) return
+    if (!channelId || busy) return;
 
     if (allVideosMarked) {
-      showInfo('Все загруженные ролики этого канала уже отмечены.')
-      return
+      showInfo("Все загруженные ролики этого канала уже отмечены.");
+      return;
     }
 
     if (!videos.length) {
-      showInfo('У канала пока нет загруженных роликов.')
-      return
+      showInfo("У канала пока нет загруженных роликов.");
+      return;
     }
 
-    setBusy(true)
+    setBusy(true);
 
     try {
       const data = await apiAction(
         `/yousium/channel/${encodeURIComponent(channelId)}/videos/mark-all`,
-        { method: 'POST' }
-      )
+        { method: "POST" },
+      );
 
-      setStatus('watching')
-      notifyChannelsUpdated()
-      await loadChannel()
-      showSuccess(`Отмечено роликов: ${data.markedVideoCount}`)
+      setStatus("watching");
+      notifyChannelsUpdated();
+      await loadChannel();
+      showSuccess(`Отмечено роликов: ${data.markedVideoCount}`);
     } catch (err) {
-      showError(err.message)
+      showError(err.message);
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
-  }
+  };
 
   const loadMore = async () => {
-    if (!channelId || !nextPageToken || busy) return
+    if (!channelId || !nextPageToken || busy) return;
 
-    setBusy(true)
+    setBusy(true);
 
     try {
       const response = await fetch(
         `${API_URL}/yousium/channel/${encodeURIComponent(channelId)}?pageToken=${encodeURIComponent(nextPageToken)}`,
-        { headers }
-      )
+        { headers },
+      );
 
-      const data = await response.json().catch(() => ({}))
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.error || 'Не удалось загрузить следующие видео')
+        throw new Error(data.error || "Не удалось загрузить следующие видео");
       }
 
       setVideos((current) => {
-        const existingIds = new Set(current.map((video) => video.videoId))
+        const existingIds = new Set(current.map((video) => video.videoId));
 
         return [
           ...current,
           ...(data.videos || []).filter(
-            (video) => !existingIds.has(video.videoId)
+            (video) => !existingIds.has(video.videoId),
           ),
-        ]
-      })
+        ];
+      });
 
-      setNextPageToken(data.nextPageToken || null)
+      setNextPageToken(data.nextPageToken || null);
 
       setMarkedIds((current) => {
-        const next = new Set(current)
-          ; (data.markedVideoIds || []).forEach((id) => next.add(id))
-        return next
-      })
+        const next = new Set(current);
+        (data.markedVideoIds || []).forEach((id) => next.add(id));
+        return next;
+      });
     } catch (err) {
-      showError(err.message)
+      showError(err.message);
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
-  }
+  };
 
   const goBack = () => {
-    navigate(location.state?.from || '/yousium')
-  }
+    navigate(location.state?.from || "/yousium");
+  };
 
   if (loading) {
     return (
@@ -425,7 +423,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
           Загружаем канал…
         </div>
       </div>
-    )
+    );
   }
 
   if (error && !channel) {
@@ -433,27 +431,26 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
       <div className="yousium-channel-page">
         <Link
           className="yousium-channel-back-link"
-          to={location.state?.from || '/yousium'}
+          to={location.state?.from || "/yousium"}
         >
           <ArrowLeft size={17} /> Назад
         </Link>
         <div className="yousium-channel-error-banner">{error}</div>
       </div>
-    )
+    );
   }
 
-  if (!channel) return null
+  if (!channel) return null;
 
   const allVideosMarked =
-    videos.length > 0 &&
-    videos.every((video) => markedIds.has(video.videoId))
+    videos.length > 0 && videos.every((video) => markedIds.has(video.videoId));
 
   return (
     <div className="yousium-channel-page">
       <button
         type="button"
         className="yousium-channel-back-link"
-        onClick={() => navigate(location.state?.from || '/yousium')}
+        onClick={() => navigate(location.state?.from || "/yousium")}
       >
         <ArrowLeft size={17} /> Назад
       </button>
@@ -468,7 +465,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
       <section className="yousium-channel-hero">
         <img
           className="yousium-channel-hero-avatar"
-          src={channel.thumbnailUrl || '/icons/yousium-icon.png'}
+          src={channel.thumbnailUrl || "/icons/yousium-icon.png"}
           alt=""
         />
 
@@ -495,14 +492,16 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
           {(channel.publishedAt || channel.country) && (
             <p className="yousium-channel-meta">
               {channel.publishedAt
-                ? `На YouTube с ${new Date(channel.publishedAt).toLocaleDateString('ru-RU', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })}`
-                : ''}
-              {channel.publishedAt && channel.country ? ' · ' : ''}
-              {channel.country ? `Страна: ${channel.country}` : ''}
+                ? `На YouTube с ${new Date(
+                    channel.publishedAt,
+                  ).toLocaleDateString("ru-RU", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}`
+                : ""}
+              {channel.publishedAt && channel.country ? " · " : ""}
+              {channel.country ? `Страна: ${channel.country}` : ""}
             </p>
           )}
 
@@ -518,12 +517,13 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
               </button>
             ) : (
               <>
-                {status === 'watching' ? (
+                {status === "watching" ? (
                   <button
                     type="button"
-                    className={`yousium-channel-secondary-button ${markedCount === 0 ? 'yousium-channel-muted-action' : ''
-                      }`}
-                    onClick={() => changeStatus('stopped')}
+                    className={`yousium-channel-secondary-button ${
+                      markedCount === 0 ? "yousium-channel-muted-action" : ""
+                    }`}
+                    onClick={() => changeStatus("stopped")}
                     disabled={busy}
                     title="Перестал смотреть"
                   >
@@ -533,7 +533,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                   <button
                     type="button"
                     className="yousium-channel-primary-button"
-                    onClick={() => changeStatus('watching')}
+                    onClick={() => changeStatus("watching")}
                     disabled={busy}
                   >
                     Снова смотрю
@@ -542,8 +542,9 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
                 <button
                   type="button"
-                  className={`yousium-channel-secondary-button ${markedCount > 0 ? 'yousium-channel-muted-action' : ''
-                    }`}
+                  className={`yousium-channel-secondary-button ${
+                    markedCount > 0 ? "yousium-channel-muted-action" : ""
+                  }`}
                   onClick={unsubscribe}
                   disabled={busy}
                 >
@@ -554,8 +555,9 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
             <button
               type="button"
-              className={`yousium-channel-secondary-button ${allVideosMarked ? 'yousium-channel-muted-action' : ''
-                }`}
+              className={`yousium-channel-secondary-button ${
+                allVideosMarked ? "yousium-channel-muted-action" : ""
+              }`}
               onClick={markAllChannel}
               disabled={busy}
             >
@@ -585,8 +587,8 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
           {status && (
             <p className="yousium-channel-meta">
-              Статус: {status === 'stopped' ? 'Перестал смотреть' : 'Смотрю'}
-              {' · '}Отмечено роликов: {markedCount}
+              Статус: {status === "stopped" ? "Перестал смотреть" : "Смотрю"}
+              {" · "}Отмечено роликов: {markedCount}
             </p>
           )}
         </div>
@@ -595,7 +597,9 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
       {channel.description && (
         <section className="yousium-channel-description-panel">
           <h2 className="yousium-channel-description-title">О канале</h2>
-          <p className="yousium-channel-description-text">{channel.description}</p>
+          <p className="yousium-channel-description-text">
+            {channel.description}
+          </p>
         </section>
       )}
 
@@ -608,40 +612,44 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
           <div className="yousium-channel-month-list">
             {visibleMonths.map(([month, items]) => {
               const monthMarkedCount = items.filter((video) =>
-                markedIds.has(video.videoId)
-              ).length
+                markedIds.has(video.videoId),
+              ).length;
 
               const allMonthMarked =
-                items.length > 0 && monthMarkedCount === items.length
+                items.length > 0 && monthMarkedCount === items.length;
 
               return (
                 <div className="yousium-channel-month-item" key={month}>
                   <details className="yousium-channel-month-group">
                     <summary className="yousium-channel-month-summary">
                       <span className="yousium-channel-month-title">
-                        <CalendarDays size={18} className="yousium-channel-month-icon" />
+                        <CalendarDays
+                          size={18}
+                          className="yousium-channel-month-icon"
+                        />
                         {month}
                       </span>
 
                       <div className="yousium-channel-month-summary-actions">
                         <button
                           type="button"
-                          className={`yousium-channel-month-mark ${allMonthMarked ? 'yousium-channel-month-mark-complete' : ''
-                            }`}
+                          className={`yousium-channel-month-mark ${
+                            allMonthMarked
+                              ? "yousium-channel-month-mark-complete"
+                              : ""
+                          }`}
                           onClick={(event) => {
-                            event.preventDefault()
-                            event.stopPropagation()
+                            event.preventDefault();
+                            event.stopPropagation();
                             markVideos(
                               items.map((video) => video.videoId),
-                              !allMonthMarked
-                            )
+                              !allMonthMarked,
+                            );
                           }}
                           disabled={busy}
                         >
                           <Check size={14} />
-                          {allMonthMarked
-                            ? 'Снять'
-                            : 'Отметить'}
+                          {allMonthMarked ? "Снять" : "Отметить"}
                         </button>
                         <span className="yousium-channel-month-count">
                           {monthMarkedCount}/{items.length}
@@ -656,8 +664,11 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                     <div className="yousium-channel-video-list">
                       {items.map((video) => (
                         <article
-                          className={`yousium-channel-video-row${markedIds.has(video.videoId) ? ' yousium-channel-video-marked' : ''
-                            }`}
+                          className={`yousium-channel-video-row${
+                            markedIds.has(video.videoId)
+                              ? " yousium-channel-video-marked"
+                              : ""
+                          }`}
                           key={video.videoId}
                         >
                           <a
@@ -668,7 +679,9 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                           >
                             <img
                               className="yousium-channel-video-thumb-img"
-                              src={video.thumbnailUrl || '/icons/yousium-icon.png'}
+                              src={
+                                video.thumbnailUrl || "/icons/yousium-icon.png"
+                              }
                               alt=""
                               loading="lazy"
                             />
@@ -692,42 +705,44 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
                             <p className="yousium-channel-video-meta">
                               {video.publishedAt
-                                ? new Date(video.publishedAt).toLocaleDateString(
-                                  'ru-RU',
-                                  {
-                                    day: 'numeric',
-                                    month: 'long',
-                                    year: 'numeric',
-                                  }
-                                )
-                                : 'Дата неизвестна'}
+                                ? new Date(
+                                    video.publishedAt,
+                                  ).toLocaleDateString("ru-RU", {
+                                    day: "numeric",
+                                    month: "long",
+                                    year: "numeric",
+                                  })
+                                : "Дата неизвестна"}
 
                               {video.viewCount != null
                                 ? ` · ${compact(video.viewCount)} просмотров`
-                                : ''}
+                                : ""}
                             </p>
                           </div>
 
                           <button
                             type="button"
-                            className={`yousium-channel-video-mark${markedIds.has(video.videoId) ? ' yousium-channel-video-mark-active' : ''
-                              }`}
+                            className={`yousium-channel-video-mark${
+                              markedIds.has(video.videoId)
+                                ? " yousium-channel-video-mark-active"
+                                : ""
+                            }`}
                             onClick={() =>
                               markVideos(
                                 [video.videoId],
-                                !markedIds.has(video.videoId)
+                                !markedIds.has(video.videoId),
                               )
                             }
                             disabled={busy}
                             aria-label={
                               markedIds.has(video.videoId)
-                                ? 'Снять отметку'
-                                : 'Отметить ролик'
+                                ? "Снять отметку"
+                                : "Отметить ролик"
                             }
                             title={
                               markedIds.has(video.videoId)
-                                ? 'Снять отметку'
-                                : 'Отметить ролик'
+                                ? "Снять отметку"
+                                : "Отметить ролик"
                             }
                           >
                             <Check size={17} />
@@ -737,7 +752,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
                     </div>
                   </details>
                 </div>
-              )
+              );
             })}
           </div>
         ) : (
@@ -746,31 +761,26 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
           </div>
         )}
 
-
         {(hasMoreMonths || nextPageToken) && (
           <button
             type="button"
             className="yousium-channel-load-more"
             onClick={async () => {
               if (hasMoreMonths) {
-                setVisibleMonthCount(
-                  (count) => count + MONTHS_PER_PAGE
-                )
-                return
+                setVisibleMonthCount((count) => count + MONTHS_PER_PAGE);
+                return;
               }
 
-              await loadMore()
+              await loadMore();
 
-              setVisibleMonthCount(
-                (count) => count + MONTHS_PER_PAGE
-              )
+              setVisibleMonthCount((count) => count + MONTHS_PER_PAGE);
             }}
             disabled={busy}
           >
-            {busy ? 'Загружаем…' : 'Показать ещё'}
+            {busy ? "Загружаем…" : "Показать ещё"}
           </button>
         )}
       </section>
     </div>
-  )
+  );
 }

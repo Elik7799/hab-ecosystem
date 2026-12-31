@@ -1,5 +1,4 @@
-
-const express = require('express')
+const express = require("express");
 
 module.exports = function registerYousiumRoutes({
   app,
@@ -7,38 +6,37 @@ module.exports = function registerYousiumRoutes({
   authMiddleware,
   youtube,
 }) {
-  const router = express.Router()
+  const router = express.Router();
 
   const isValidChannelId = (channelId) =>
-    /^UC[a-zA-Z0-9_-]{20,}$/.test(String(channelId || ''))
+    /^UC[a-zA-Z0-9_-]{20,}$/.test(String(channelId || ""));
 
   const withTransaction = async (callback) => {
-    const client = await pool.connect()
+    const client = await pool.connect();
 
     try {
-      await client.query('BEGIN')
-      const result = await callback(client)
-      await client.query('COMMIT')
-      return result
+      await client.query("BEGIN");
+      const result = await callback(client);
+      await client.query("COMMIT");
+      return result;
     } catch (error) {
-      await client.query('ROLLBACK')
-      throw error
+      await client.query("ROLLBACK");
+      throw error;
     } finally {
-      client.release()
+      client.release();
     }
-  }
+  };
 
   // Блокировка операций с одним каналом на время транзакции.
   const lockChannel = async (client, channelId) => {
-    await client.query(
-      'SELECT pg_advisory_xact_lock(hashtext($1))',
-      [channelId]
-    )
-  }
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
+      channelId,
+    ]);
+  };
 
   // Сохранение информации о канале и его роликах.
   async function saveChannelSnapshot(client, snapshot) {
-    const c = snapshot.channel
+    const c = snapshot.channel;
 
     await client.query(
       `INSERT INTO public.yousium_channels
@@ -72,8 +70,8 @@ module.exports = function registerYousiumRoutes({
         c.videoCount,
         c.viewCount,
         c.uploadsPlaylistId,
-      ]
-    )
+      ],
+    );
 
     for (const v of snapshot.videos || []) {
       await client.query(
@@ -106,8 +104,8 @@ module.exports = function registerYousiumRoutes({
           v.viewCount,
           v.likeCount,
           v.commentCount,
-        ]
-      )
+        ],
+      );
     }
   }
 
@@ -116,39 +114,39 @@ module.exports = function registerYousiumRoutes({
   async function ensureUserChannel(
     userId,
     channelId,
-    addedVia = 'subscription'
+    addedVia = "subscription",
   ) {
     const existing = await pool.query(
       `SELECT 1
        FROM public.yousium_channels
        WHERE channel_id=$1`,
-      [channelId]
-    )
+      [channelId],
+    );
 
     // Если канал уже сохранён, повторно YouTube не запрашиваем.
-    let snapshot = null
+    let snapshot = null;
 
     if (!existing.rowCount) {
-      snapshot = await youtube.getFullChannelSnapshot(channelId)
+      snapshot = await youtube.getFullChannelSnapshot(channelId);
     }
 
     return withTransaction(async (client) => {
-      await lockChannel(client, channelId)
+      await lockChannel(client, channelId);
 
       // Повторная проверка нужна на случай параллельной подписки.
       const saved = await client.query(
         `SELECT 1
          FROM public.yousium_channels
          WHERE channel_id=$1`,
-        [channelId]
-      )
+        [channelId],
+      );
 
       if (!saved.rowCount) {
         if (!snapshot) {
-          throw new Error('Не удалось получить данные канала YouTube')
+          throw new Error("Не удалось получить данные канала YouTube");
         }
 
-        await saveChannelSnapshot(client, snapshot)
+        await saveChannelSnapshot(client, snapshot);
       }
 
       await client.query(
@@ -156,22 +154,22 @@ module.exports = function registerYousiumRoutes({
           (user_id, channel_id, added_via, status)
          VALUES ($1,$2,$3,'watching')
          ON CONFLICT (user_id, channel_id) DO NOTHING`,
-        [userId, channelId, addedVia]
-      )
+        [userId, channelId, addedVia],
+      );
 
       const result = await client.query(
         `SELECT status
          FROM public.yousium_user_channels
          WHERE user_id=$1 AND channel_id=$2`,
-        [userId, channelId]
-      )
+        [userId, channelId],
+      );
 
-      return result.rows[0]?.status || 'watching'
-    })
+      return result.rows[0]?.status || "watching";
+    });
   }
 
   // Главная: показываем каналы пользователя обоих статусов.
-  router.get('/channels', async (req, res) => {
+  router.get("/channels", async (req, res) => {
     try {
       const result = await pool.query(
         `SELECT
@@ -204,64 +202,64 @@ module.exports = function registerYousiumRoutes({
            uc.added_via,
            uc.created_at
          ORDER BY uc.created_at DESC, c.title ASC`,
-        [req.user.id]
-      )
+        [req.user.id],
+      );
 
-      res.json({ channels: result.rows })
+      res.json({ channels: result.rows });
     } catch (error) {
-      console.error('[YouSium] GET channels:', error)
+      console.error("[YouSium] GET channels:", error);
 
       res.status(500).json({
-        error: 'Не удалось загрузить каналы',
-      })
+        error: "Не удалось загрузить каналы",
+      });
     }
-  })
+  });
 
   // Поиск только каналов.
-  router.get('/search', async (req, res) => {
-    const query = String(req.query.query || '').trim()
+  router.get("/search", async (req, res) => {
+    const query = String(req.query.query || "").trim();
 
     if (query.length < 2) {
       return res.status(400).json({
-        error: 'Введите минимум 2 символа для поиска',
-      })
+        error: "Введите минимум 2 символа для поиска",
+      });
     }
 
     if (query.length > 100) {
       return res.status(400).json({
-        error: 'Поисковый запрос слишком длинный',
-      })
+        error: "Поисковый запрос слишком длинный",
+      });
     }
 
     try {
-      res.set('Cache-Control', 'private, max-age=30')
+      res.set("Cache-Control", "private, max-age=30");
 
       const result = await youtube.searchChannels({
         query,
         maxResults: 20,
-      })
+      });
 
-      res.json(result)
+      res.json(result);
     } catch (error) {
-      console.error('[YouSium] Search:', error.message)
+      console.error("[YouSium] Search:", error.message);
 
       res.status(error.status || 502).json({
-        error: error.message || 'Ошибка поиска YouTube',
-      })
+        error: error.message || "Ошибка поиска YouTube",
+      });
     }
-  })
+  });
 
   // Страница канала.
   // Если канал есть в БД — отдаём данные из БД.
   // Если канала нет — получаем предварительный просмотр из YouTube,
   // ничего не сохраняя в БД.
-  router.get('/channel/:channelId', async (req, res) => {
-    const channelId = String(req.params.channelId || '')
+  router.get("/channel/:channelId", async (req, res) => {
+    const channelId = String(req.params.channelId || "");
 
     if (!isValidChannelId(channelId)) {
       return res.status(400).json({
-        error: 'Некорректный ID канала',
-      })
+        error: "Некорректный ID канала",
+      });
     }
 
     try {
@@ -269,24 +267,24 @@ module.exports = function registerYousiumRoutes({
         `SELECT status
          FROM public.yousium_user_channels
          WHERE user_id=$1 AND channel_id=$2`,
-        [req.user.id, channelId]
-      )
+        [req.user.id, channelId],
+      );
 
       const saved = await pool.query(
         `SELECT *
          FROM public.yousium_channels
          WHERE channel_id=$1`,
-        [channelId]
-      )
+        [channelId],
+      );
 
-      let channel
-      let videos
-      let nextPageToken = null
+      let channel;
+      let videos;
+      let nextPageToken = null;
 
       // Канал найден в БД — используем сохранённые данные.
       // Наличие подписки текущего пользователя не имеет значения.
       if (saved.rows[0]) {
-        const row = saved.rows[0]
+        const row = saved.rows[0];
 
         channel = {
           channelId: row.channel_id,
@@ -300,7 +298,7 @@ module.exports = function registerYousiumRoutes({
           subscriberCount: row.subscriber_count,
           videoCount: row.video_count,
           viewCount: row.view_count,
-        }
+        };
 
         const videoRows = await pool.query(
           `SELECT
@@ -321,20 +319,19 @@ module.exports = function registerYousiumRoutes({
              AND uv.user_id=$2
            WHERE v.channel_id=$1
            ORDER BY v.published_at DESC NULLS LAST`,
-          [channelId, req.user.id]
-        )
+          [channelId, req.user.id],
+        );
 
-        videos = videoRows.rows
+        videos = videoRows.rows;
       } else {
         // Канала нет в БД — только просмотр через YouTube API.
-        const preview = await youtube.getChannelPreview(
-          channelId,
-          { pageToken: req.query.pageToken }
-        )
+        const preview = await youtube.getChannelPreview(channelId, {
+          pageToken: req.query.pageToken,
+        });
 
-        channel = preview.channel
-        videos = preview.videos
-        nextPageToken = preview.nextPageToken
+        channel = preview.channel;
+        videos = preview.videos;
+        nextPageToken = preview.nextPageToken;
       }
 
       // Получаем все отметки текущего пользователя для этого канала.
@@ -344,108 +341,107 @@ module.exports = function registerYousiumRoutes({
          JOIN public.yousium_videos v
            ON v.video_id=uv.video_id
          WHERE uv.user_id=$1 AND v.channel_id=$2`,
-        [req.user.id, channelId]
-      )
+        [req.user.id, channelId],
+      );
 
       res.json({
         channel,
         videos,
         nextPageToken,
         status: membership.rows[0]?.status || null,
-        markedVideoIds: markedRows.rows.map(
-          (row) => row.video_id
-        ),
-      })
+        markedVideoIds: markedRows.rows.map((row) => row.video_id),
+      });
     } catch (error) {
-      console.error('[YouSium] GET channel:', error)
+      console.error("[YouSium] GET channel:", error);
 
       res.status(error.status || 500).json({
-        error: error.message || 'Не удалось загрузить канал',
-      })
+        error: error.message || "Не удалось загрузить канал",
+      });
     }
-  })
+  });
 
   // Подписка на канал.
-  router.post('/channel/:channelId/subscribe', async (req, res) => {
-    const channelId = String(req.params.channelId || '')
+  router.post("/channel/:channelId/subscribe", async (req, res) => {
+    const channelId = String(req.params.channelId || "");
 
     if (!isValidChannelId(channelId)) {
       return res.status(400).json({
-        error: 'Некорректный ID канала',
-      })
+        error: "Некорректный ID канала",
+      });
     }
 
     try {
       const status = await ensureUserChannel(
         req.user.id,
         channelId,
-        'subscription'
-      )
+        "subscription",
+      );
 
       res.json({
         ok: true,
         status,
-      })
+      });
     } catch (error) {
-      console.error('[YouSium] Subscribe:', error)
+      console.error("[YouSium] Subscribe:", error);
 
       res.status(error.status || 502).json({
-        error: error.message || 'Не удалось подписаться на канал',
-      })
+        error: error.message || "Не удалось подписаться на канал",
+      });
     }
-  })
+  });
 
   // Изменение статуса: watching / stopped.
-  router.patch('/channel/:channelId/status', async (req, res) => {
-    const channelId = String(req.params.channelId || '')
-    const status = req.body?.status
+  router.patch("/channel/:channelId/status", async (req, res) => {
+    const channelId = String(req.params.channelId || "");
+    const status = req.body?.status;
 
     if (!isValidChannelId(channelId)) {
       return res.status(400).json({
-        error: 'Некорректный ID канала',
-      })
+        error: "Некорректный ID канала",
+      });
     }
 
-    if (!['watching', 'stopped'].includes(status)) {
+    if (!["watching", "stopped"].includes(status)) {
       return res.status(400).json({
-        error: 'Недопустимый статус канала',
-      })
+        error: "Недопустимый статус канала",
+      });
     }
 
     try {
       const result = await withTransaction(async (client) => {
-        await lockChannel(client, channelId)
+        await lockChannel(client, channelId);
 
         const member = await client.query(
           `SELECT 1
            FROM public.yousium_user_channels
            WHERE user_id=$1 AND channel_id=$2
            FOR UPDATE`,
-          [req.user.id, channelId]
-        )
+          [req.user.id, channelId],
+        );
 
         if (!member.rowCount) {
           return {
-            error: 'Вы не подписаны на этот канал',
+            error: "Вы не подписаны на этот канал",
             code: 404,
-          }
+          };
         }
 
-        if (status === 'stopped') {
+        if (status === "stopped") {
           const marks = await client.query(
             `SELECT COUNT(*)::int AS count
              FROM public.yousium_user_videos uv
              JOIN public.yousium_videos v
                ON v.video_id=uv.video_id
              WHERE uv.user_id=$1 AND v.channel_id=$2`,
-            [req.user.id, channelId]
-          )
+            [req.user.id, channelId],
+          );
 
           if (!marks.rows[0].count) {
             return {
-              error: 'Отметьте хотя бы один ролик, чтобы изменить статус на «Перестал смотреть».',
+              error:
+                "Отметьте хотя бы один ролик, чтобы изменить статус на «Перестал смотреть».",
               code: 409,
-            }
+            };
           }
         }
 
@@ -453,59 +449,59 @@ module.exports = function registerYousiumRoutes({
           `UPDATE public.yousium_user_channels
            SET status=$3
            WHERE user_id=$1 AND channel_id=$2`,
-          [req.user.id, channelId, status]
-        )
+          [req.user.id, channelId, status],
+        );
 
-        return { status }
-      })
+        return { status };
+      });
 
       if (result.error) {
         return res.status(result.code).json({
           error: result.error,
-        })
+        });
       }
 
       res.json({
         ok: true,
         status: result.status,
-      })
+      });
     } catch (error) {
-      console.error('[YouSium] Status:', error)
+      console.error("[YouSium] Status:", error);
 
       res.status(500).json({
-        error: 'Не удалось изменить статус канала',
-      })
+        error: "Не удалось изменить статус канала",
+      });
     }
-  })
+  });
 
   // Отписка.
   // Если это последняя подписка на канал — удаляем все его данные.
-  router.delete('/channel/:channelId/subscribe', async (req, res) => {
-    const channelId = String(req.params.channelId || '')
+  router.delete("/channel/:channelId/subscribe", async (req, res) => {
+    const channelId = String(req.params.channelId || "");
 
     if (!isValidChannelId(channelId)) {
       return res.status(400).json({
-        error: 'Некорректный ID канала',
-      })
+        error: "Некорректный ID канала",
+      });
     }
 
     try {
       const result = await withTransaction(async (client) => {
-        await lockChannel(client, channelId)
+        await lockChannel(client, channelId);
 
         const membership = await client.query(
           `SELECT 1
            FROM public.yousium_user_channels
            WHERE user_id=$1 AND channel_id=$2
            FOR UPDATE`,
-          [req.user.id, channelId]
-        )
+          [req.user.id, channelId],
+        );
 
         if (!membership.rowCount) {
           return {
-            error: 'Вы не подписаны на этот канал',
+            error: "Вы не подписаны на этот канал",
             code: 404,
-          }
+          };
         }
 
         const marks = await client.query(
@@ -514,30 +510,30 @@ module.exports = function registerYousiumRoutes({
            JOIN public.yousium_videos v
              ON v.video_id=uv.video_id
            WHERE uv.user_id=$1 AND v.channel_id=$2`,
-          [req.user.id, channelId]
-        )
+          [req.user.id, channelId],
+        );
 
         if (marks.rows[0].count > 0) {
           return {
             error: `Нельзя отписаться: у вас отмечено роликов — ${marks.rows[0].count}. Сначала снимите отметки просмотренных роликов.`,
             code: 409,
-          }
+          };
         }
 
         await client.query(
           `DELETE FROM public.yousium_user_channels
            WHERE user_id=$1 AND channel_id=$2`,
-          [req.user.id, channelId]
-        )
+          [req.user.id, channelId],
+        );
 
         const remaining = await client.query(
           `SELECT COUNT(*)::int AS count
            FROM public.yousium_user_channels
            WHERE channel_id=$1`,
-          [channelId]
-        )
+          [channelId],
+        );
 
-        const noSubscribers = remaining.rows[0].count === 0
+        const noSubscribers = remaining.rows[0].count === 0;
 
         if (noSubscribers) {
           // Удаляем отметки всех пользователей этого канала.
@@ -546,66 +542,66 @@ module.exports = function registerYousiumRoutes({
              USING public.yousium_videos v
              WHERE uv.video_id=v.video_id
                AND v.channel_id=$1`,
-            [channelId]
-          )
+            [channelId],
+          );
 
           // Удаляем ролики канала.
           await client.query(
             `DELETE FROM public.yousium_videos
              WHERE channel_id=$1`,
-            [channelId]
-          )
+            [channelId],
+          );
 
           // Удаляем сам канал.
           await client.query(
             `DELETE FROM public.yousium_channels
              WHERE channel_id=$1`,
-            [channelId]
-          )
+            [channelId],
+          );
         }
 
         return {
           ok: true,
           deletedChannel: noSubscribers,
-        }
-      })
+        };
+      });
 
       if (result.error) {
         return res.status(result.code).json({
           error: result.error,
-        })
+        });
       }
 
-      res.json(result)
+      res.json(result);
     } catch (error) {
-      console.error('[YouSium] Unsubscribe:', error)
+      console.error("[YouSium] Unsubscribe:", error);
 
       res.status(500).json({
-        error: 'Не удалось отписаться от канала',
-      })
+        error: "Не удалось отписаться от канала",
+      });
     }
-  })
+  });
 
   // Отметка или снятие отметки с выбранных видео.
-  router.post('/channel/:channelId/videos/mark', async (req, res) => {
-    const channelId = String(req.params.channelId || '')
+  router.post("/channel/:channelId/videos/mark", async (req, res) => {
+    const channelId = String(req.params.channelId || "");
 
     if (!isValidChannelId(channelId)) {
       return res.status(400).json({
-        error: 'Некорректный ID канала',
-      })
+        error: "Некорректный ID канала",
+      });
     }
 
     const videoIds = Array.isArray(req.body?.videoIds)
       ? [...new Set(req.body.videoIds.map(String))]
-      : []
+      : [];
 
-    const watched = req.body?.watched !== false
+    const watched = req.body?.watched !== false;
 
     if (!videoIds.length || videoIds.length > 500) {
       return res.status(400).json({
-        error: 'Передан некорректный список роликов',
-      })
+        error: "Передан некорректный список роликов",
+      });
     }
 
     try {
@@ -613,36 +609,32 @@ module.exports = function registerYousiumRoutes({
         `SELECT 1
          FROM public.yousium_user_channels
          WHERE user_id=$1 AND channel_id=$2`,
-        [req.user.id, channelId]
-      )
+        [req.user.id, channelId],
+      );
 
       if (!member.rowCount) {
-        await ensureUserChannel(
-          req.user.id,
-          channelId,
-          'video_mark'
-        )
+        await ensureUserChannel(req.user.id, channelId, "video_mark");
       }
 
       const result = await withTransaction(async (client) => {
-        await lockChannel(client, channelId)
+        await lockChannel(client, channelId);
 
         const valid = await client.query(
           `SELECT video_id
            FROM public.yousium_videos
            WHERE channel_id=$1
              AND video_id=ANY($2::varchar[])`,
-          [channelId, videoIds]
-        )
+          [channelId, videoIds],
+        );
 
         if (!valid.rowCount) {
           return {
-            error: 'Ролики не найдены в базе канала',
+            error: "Ролики не найдены в базе канала",
             code: 404,
-          }
+          };
         }
 
-        const validIds = valid.rows.map((row) => row.video_id)
+        const validIds = valid.rows.map((row) => row.video_id);
 
         if (watched) {
           await client.query(
@@ -650,22 +642,22 @@ module.exports = function registerYousiumRoutes({
               (user_id, video_id)
              SELECT $1, unnest($2::varchar[])
              ON CONFLICT (user_id, video_id) DO NOTHING`,
-            [req.user.id, validIds]
-          )
+            [req.user.id, validIds],
+          );
 
           await client.query(
             `UPDATE public.yousium_user_channels
              SET status='watching'
              WHERE user_id=$1 AND channel_id=$2`,
-            [req.user.id, channelId]
-          )
+            [req.user.id, channelId],
+          );
         } else {
           await client.query(
             `DELETE FROM public.yousium_user_videos
              WHERE user_id=$1
                AND video_id=ANY($2::varchar[])`,
-            [req.user.id, validIds]
-          )
+            [req.user.id, validIds],
+          );
         }
 
         const count = await client.query(
@@ -674,40 +666,40 @@ module.exports = function registerYousiumRoutes({
            JOIN public.yousium_videos v
              ON v.video_id=uv.video_id
            WHERE uv.user_id=$1 AND v.channel_id=$2`,
-          [req.user.id, channelId]
-        )
+          [req.user.id, channelId],
+        );
 
         return {
           ok: true,
           markedVideoCount: count.rows[0].count,
-          status: watched ? 'watching' : undefined,
-        }
-      })
+          status: watched ? "watching" : undefined,
+        };
+      });
 
       if (result.error) {
         return res.status(result.code).json({
           error: result.error,
-        })
+        });
       }
 
-      res.json(result)
+      res.json(result);
     } catch (error) {
-      console.error('[YouSium] Mark videos:', error)
+      console.error("[YouSium] Mark videos:", error);
 
       res.status(error.status || 500).json({
-        error: error.message || 'Не удалось сохранить отметки',
-      })
+        error: error.message || "Не удалось сохранить отметки",
+      });
     }
-  })
+  });
 
   // Отметить все сохранённые ролики канала.
-  router.post('/channel/:channelId/videos/mark-all', async (req, res) => {
-    const channelId = String(req.params.channelId || '')
+  router.post("/channel/:channelId/videos/mark-all", async (req, res) => {
+    const channelId = String(req.params.channelId || "");
 
     if (!isValidChannelId(channelId)) {
       return res.status(400).json({
-        error: 'Некорректный ID канала',
-      })
+        error: "Некорректный ID канала",
+      });
     }
 
     try {
@@ -715,19 +707,15 @@ module.exports = function registerYousiumRoutes({
         `SELECT 1
          FROM public.yousium_user_channels
          WHERE user_id=$1 AND channel_id=$2`,
-        [req.user.id, channelId]
-      )
+        [req.user.id, channelId],
+      );
 
       if (!member.rowCount) {
-        await ensureUserChannel(
-          req.user.id,
-          channelId,
-          'video_mark'
-        )
+        await ensureUserChannel(req.user.id, channelId, "video_mark");
       }
 
       const result = await withTransaction(async (client) => {
-        await lockChannel(client, channelId)
+        await lockChannel(client, channelId);
 
         await client.query(
           `INSERT INTO public.yousium_user_videos (user_id, video_id)
@@ -735,15 +723,15 @@ module.exports = function registerYousiumRoutes({
            FROM public.yousium_videos
            WHERE channel_id=$2
            ON CONFLICT (user_id, video_id) DO NOTHING`,
-          [req.user.id, channelId]
-        )
+          [req.user.id, channelId],
+        );
 
         await client.query(
           `UPDATE public.yousium_user_channels
            SET status='watching'
            WHERE user_id=$1 AND channel_id=$2`,
-          [req.user.id, channelId]
-        )
+          [req.user.id, channelId],
+        );
 
         const count = await client.query(
           `SELECT COUNT(*)::int AS count
@@ -751,33 +739,33 @@ module.exports = function registerYousiumRoutes({
            JOIN public.yousium_videos v
              ON v.video_id=uv.video_id
            WHERE uv.user_id=$1 AND v.channel_id=$2`,
-          [req.user.id, channelId]
-        )
+          [req.user.id, channelId],
+        );
 
         return {
           ok: true,
           markedVideoCount: count.rows[0].count,
-        }
-      })
+        };
+      });
 
-      res.json(result)
+      res.json(result);
     } catch (error) {
-      console.error('[YouSium] Mark all:', error)
+      console.error("[YouSium] Mark all:", error);
 
       res.status(error.status || 500).json({
-        error: error.message || 'Не удалось отметить канал',
-      })
+        error: error.message || "Не удалось отметить канал",
+      });
     }
-  })
+  });
 
   // Снять все отметки пользователя в конкретном канале.
-  router.delete('/channel/:channelId/videos/mark-all', async (req, res) => {
-    const channelId = String(req.params.channelId || '')
+  router.delete("/channel/:channelId/videos/mark-all", async (req, res) => {
+    const channelId = String(req.params.channelId || "");
 
     if (!isValidChannelId(channelId)) {
       return res.status(400).json({
-        error: 'Некорректный ID канала',
-      })
+        error: "Некорректный ID канала",
+      });
     }
 
     try {
@@ -788,54 +776,47 @@ module.exports = function registerYousiumRoutes({
            AND uv.user_id=$1
            AND v.channel_id=$2
          RETURNING uv.video_id`,
-        [req.user.id, channelId]
-      )
+        [req.user.id, channelId],
+      );
 
       res.json({
         ok: true,
         removedCount: result.rowCount,
-      })
+      });
     } catch (error) {
-      console.error('[YouSium] Unmark all:', error)
+      console.error("[YouSium] Unmark all:", error);
 
       res.status(500).json({
-        error: 'Не удалось снять все отметки канала',
-      })
+        error: "Не удалось снять все отметки канала",
+      });
     }
-  })
-
+  });
 
   // Каналы, которые пользователь сейчас смотрит.
   // Сортировка и пагинация выполняются на сервере.
 
-  router.get('/watching', async (req, res) => {
+  router.get("/watching", async (req, res) => {
     const allowedSorts = {
       last_watched_desc: '"lastWatchedAt" DESC NULLS LAST',
       next_date_desc: '"nextVideoDate" DESC NULLS LAST',
       next_date_asc: '"nextVideoDate" ASC NULLS LAST',
-      remaining_asc: 'remaining ASC',
-      remaining_desc: 'remaining DESC',
-    }
+      remaining_asc: "remaining ASC",
+      remaining_desc: "remaining DESC",
+    };
 
     const sort = allowedSorts[req.query.sort]
       ? req.query.sort
-      : 'last_watched_desc'
+      : "last_watched_desc";
 
-    const page = Math.max(
-      1,
-      parseInt(req.query.page, 10) || 1
-    )
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
 
     const limit = Math.min(
       50,
-      Math.max(
-        1,
-        parseInt(req.query.limit, 10) || 10
-      )
-    )
+      Math.max(1, parseInt(req.query.limit, 10) || 10),
+    );
 
-    const offset = (page - 1) * limit
-    const orderBy = allowedSorts[sort]
+    const offset = (page - 1) * limit;
+    const orderBy = allowedSorts[sort];
 
     try {
       // Считаем только каналы, где есть
@@ -856,11 +837,11 @@ module.exports = function registerYousiumRoutes({
                     AND uv.video_id IS NULL
               )
             `,
-        [req.user.id]
-      )
+        [req.user.id],
+      );
 
-      const total = countResult.rows[0].total
-      const totalPages = Math.ceil(total / limit)
+      const total = countResult.rows[0].total;
+      const totalPages = Math.ceil(total / limit);
 
       const result = await pool.query(
         `
@@ -959,8 +940,8 @@ module.exports = function registerYousiumRoutes({
 
             LIMIT $2 OFFSET $3
             `,
-        [req.user.id, limit, offset]
-      )
+        [req.user.id, limit, offset],
+      );
 
       res.json({
         channels: result.rows,
@@ -969,21 +950,15 @@ module.exports = function registerYousiumRoutes({
         limit,
         totalPages,
         sort,
-      })
-
+      });
     } catch (error) {
-      console.error(
-        '[YouSium] GET watching:',
-        error
-      )
+      console.error("[YouSium] GET watching:", error);
 
       res.status(500).json({
-        error: 'Не удалось загрузить список каналов',
-      })
+        error: "Не удалось загрузить список каналов",
+      });
     }
-  })
+  });
 
-
-
-  app.use('/api/yousium', authMiddleware, router)
-}
+  app.use("/api/yousium", authMiddleware, router);
+};

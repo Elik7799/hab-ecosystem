@@ -172,7 +172,7 @@
   border: 2px solid var(--elysium);
   border-radius: 10px;
   cursor: pointer;
-    display: flex;
+  display: flex;
   justify-content: center;
   align-items: center;
   gap: 5px;
@@ -183,47 +183,46 @@
   cursor: not-allowed;
 }
 
-  .elysium-moviedetail-name {
+.elysium-moviedetail-name {
   justify-content: start;
 }
 
 @media (max-width: 768px) {
   .elysium-moviedetail-name {
-  justify-content: center;
-}
-
-    .elysium-myMovies-card {
-        gap: 5px;
-    }
-
-    .elysium-myMovies-meta {
-        gap: 3px;
-        font-size: 10px;
-    }
-
-    .elysium-myMovies-btn-group {
-        flex-direction: column;
-        justify-content: center;
-        gap: 3px;
-    }
-
-    .elysium-myMovies-watched-btn {
-        width: 35px;
-        height: 35px;
-    }
-
-    .elysium-myMovies-remove-btn {
-        width: 25px;
-        height: 25px;
-    }
-
-    .elysium-myMovies-poster {
-        height: 50px;
-        width: 90px;
-    }
-
-          .elysium-myMovies-page-btn {
-    font-size: 11px;
+    justify-content: center;
   }
 
+  .elysium-myMovies-card {
+    gap: 5px;
+  }
+
+  .elysium-myMovies-meta {
+    gap: 3px;
+    font-size: 10px;
+  }
+
+  .elysium-myMovies-btn-group {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .elysium-myMovies-watched-btn {
+    width: 35px;
+    height: 35px;
+  }
+
+  .elysium-myMovies-remove-btn {
+    width: 25px;
+    height: 25px;
+  }
+
+  .elysium-myMovies-poster {
+    height: 50px;
+    width: 90px;
+  }
+
+  .elysium-myMovies-page-btn {
+    font-size: 11px;
+  }
 }

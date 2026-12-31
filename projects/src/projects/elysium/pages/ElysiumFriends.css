@@ -113,7 +113,8 @@
 }
 
 @keyframes online-pulse {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
   }
   50% {

@@ -144,7 +144,7 @@
   border: 2px solid var(--elysium);
   border-radius: 10px;
   cursor: pointer;
-      display: flex;
+  display: flex;
   justify-content: center;
   align-items: center;
   gap: 5px;

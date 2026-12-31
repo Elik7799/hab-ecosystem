@@ -1,7 +1,7 @@
 .elysium-main {
-width: 100%;
-max-width: 1520px;
-padding-bottom: var(--paddingbottom);
+  width: 100%;
+  max-width: 1520px;
+  padding-bottom: var(--paddingbottom);
 }
 .elysium-main-searchbox {
   margin-bottom: 10px;
@@ -68,11 +68,11 @@ padding-bottom: var(--paddingbottom);
   margin-top: 30px;
 }
 .elysium-main-content {
-display: flex;
-justify-content: center;
-align-items: center;
-flex-wrap: wrap;
-gap: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
 }
 .elysium-main-moviecard {
   background-color: var(--not);
@@ -146,31 +146,31 @@ gap: 15px;
 
 /* ___________________________________________________________________________ */
 @media (max-width: 768px) {
-    .elysium-main {
-        max-width: 634px;
-    }
+  .elysium-main {
+    max-width: 634px;
+  }
 
-    .elysium-main-moviecard {
-        width: 140px;
-        height: 285px;
-    }
+  .elysium-main-moviecard {
+    width: 140px;
+    height: 285px;
+  }
 
-    .elysium-main-movieposter {
-        width: 140px;
-    }
+  .elysium-main-movieposter {
+    width: 140px;
+  }
 }
 
 @media (max-width: 480px) {
-    .elysium-main {
-        max-width: 360px;
-    }
+  .elysium-main {
+    max-width: 360px;
+  }
 
-    .elysium-main-moviecard {
-        width: 99px;
-        height: 225px;
-    }
+  .elysium-main-moviecard {
+    width: 99px;
+    height: 225px;
+  }
 
-    .elysium-main-movieposter {
-        width: 99px;
-    }
+  .elysium-main-movieposter {
+    width: 99px;
+  }
 }

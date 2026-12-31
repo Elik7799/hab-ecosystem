@@ -27,12 +27,13 @@
   background:
     linear-gradient(var(--middle), var(--middle)) padding-box,
     conic-gradient(
-      var(--elysium)   0deg 72deg,
-      var(--yousium)  72deg 144deg,
-      var(--cluedo) 144deg 216deg,
-      var(--buckshot) 216deg 288deg,
-      var(--lmsium) 288deg 360deg
-    ) border-box;
+        var(--elysium) 0deg 72deg,
+        var(--yousium) 72deg 144deg,
+        var(--cluedo) 144deg 216deg,
+        var(--buckshot) 216deg 288deg,
+        var(--lmsium) 288deg 360deg
+      )
+      border-box;
 }
 
 .hab-card-disabled {

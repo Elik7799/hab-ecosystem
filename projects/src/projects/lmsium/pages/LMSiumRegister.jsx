@@ -1,129 +1,123 @@
+import { useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { useAuth } from "../../elysium/context/ElysiumAuthContext";
 
-import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../elysium/context/ElysiumAuthContext'
-
-const API_URL = import.meta.env.VITE_API_URL || 'https://hab-ecosystem.onrender.com/api'
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://hab-ecosystem.onrender.com/api";
 
 export default function LMSiumRegister() {
-  const navigate = useNavigate()
-  const { user, loading: authLoading } = useAuth()
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
 
   const [form, setForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-  })
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
 
-  const [errors, setErrors] = useState({})
-  const [serverError, setServerError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+  const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   if (!authLoading && user) {
-    return <Navigate to="/lmsium" replace />
+    return <Navigate to="/lmsium" replace />;
   }
 
   const handleChange = (event) => {
     setForm((current) => ({
       ...current,
       [event.target.name]: event.target.value,
-    }))
+    }));
 
     setErrors((current) => ({
       ...current,
-      [event.target.name]: '',
-    }))
+      [event.target.name]: "",
+    }));
 
-    setServerError('')
-  }
+    setServerError("");
+  };
 
   const validate = () => {
-    const next = {}
+    const next = {};
 
     if (!form.name.trim()) {
-      next.name = 'Введите ник'
+      next.name = "Введите ник";
     } else if (form.name.trim().length < 3) {
-      next.name = 'Ник должен содержать минимум 3 символа'
+      next.name = "Ник должен содержать минимум 3 символа";
     } else if (!/^[a-zA-Z0-9_]+$/.test(form.name.trim())) {
-      next.name = 'Разрешены латинские буквы, цифры и _'
+      next.name = "Разрешены латинские буквы, цифры и _";
     }
 
     if (!form.email.trim()) {
-      next.email = 'Введите email'
+      next.email = "Введите email";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      next.email = 'Некорректный email'
+      next.email = "Некорректный email";
     }
 
     if (!form.password) {
-      next.password = 'Введите пароль'
+      next.password = "Введите пароль";
     } else if (form.password.length < 6) {
-      next.password = 'Минимум 6 символов'
+      next.password = "Минимум 6 символов";
     }
 
     if (!form.confirmPassword) {
-      next.confirmPassword = 'Повторите пароль'
+      next.confirmPassword = "Повторите пароль";
     } else if (form.password !== form.confirmPassword) {
-      next.confirmPassword = 'Пароли не совпадают'
+      next.confirmPassword = "Пароли не совпадают";
     }
 
-    return next
-  }
+    return next;
+  };
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
+    event.preventDefault();
 
-    const nextErrors = validate()
+    const nextErrors = validate();
 
     if (Object.keys(nextErrors).length) {
-      setErrors(nextErrors)
-      return
+      setErrors(nextErrors);
+      return;
     }
 
-    setSubmitting(true)
-    setServerError('')
+    setSubmitting(true);
+    setServerError("");
 
     try {
       const response = await fetch(`${API_URL}/register`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.trim(),
           password: form.password,
         }),
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Ошибка регистрации')
+        throw new Error(data.error || "Ошибка регистрации");
       }
 
-      navigate('/lmsium/login', {
+      navigate("/lmsium/login", {
         state: { registrationSuccess: true },
-      })
+      });
     } catch (err) {
-      setServerError(err.message || 'Не удалось подключиться к серверу')
+      setServerError(err.message || "Не удалось подключиться к серверу");
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
+  };
 
   return (
     <div className="lmsium-register-main">
-      <form
-        className="lmsium-register-form"
-        onSubmit={handleSubmit}
-        noValidate
-      >
+      <form className="lmsium-register-form" onSubmit={handleSubmit} noValidate>
         <div className="lmsium-register-title-block">
           <p className="lmsium-register-title">Регистрация</p>
-          <p className="lmsium-register-subtitle">
-            Создайте общий аккаунт HAB
-          </p>
+          <p className="lmsium-register-subtitle">Создайте общий аккаунт HAB</p>
         </div>
 
         <label className="lmsium-register-row">
@@ -196,16 +190,14 @@ export default function LMSiumRegister() {
           )}
         </label>
 
-        {serverError && (
-          <p className="lmsium-register-error">{serverError}</p>
-        )}
+        {serverError && <p className="lmsium-register-error">{serverError}</p>}
 
         <button
           className="lmsium-register-btn"
           type="submit"
           disabled={submitting}
         >
-          {submitting ? 'Создаём аккаунт…' : 'Зарегистрироваться'}
+          {submitting ? "Создаём аккаунт…" : "Зарегистрироваться"}
         </button>
 
         <p className="lmsium-register-switch">
@@ -216,5 +208,5 @@ export default function LMSiumRegister() {
         </p>
       </form>
     </div>
-  )
+  );
 }
