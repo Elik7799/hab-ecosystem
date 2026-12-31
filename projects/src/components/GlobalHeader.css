@@ -1,5 +1,6 @@
 .global-header {
   position: fixed;
+  top: calc(10px + constant(safe-area-inset-top));
   top: calc(10px + env(safe-area-inset-top, 0px));
   left: 0;
   right: 0;
