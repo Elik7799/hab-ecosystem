@@ -49,17 +49,3 @@
         padding: 2px;
     }
 }
-
-@media (max-width: 480px) {
-    .cluedo-newgame {
-        padding: 10px 5px;
-    }
-
-    .cluedo-slider {
-        width: 100px;
-    }
-}
-
-/* @media (max-width: 768px) {
-
-} */

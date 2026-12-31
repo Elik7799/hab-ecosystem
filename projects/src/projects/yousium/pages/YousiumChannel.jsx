@@ -50,11 +50,9 @@ function monthKey(dateValue) {
   if (Number.isNaN(date.getTime())) return 'Без даты'
 
   return new Intl.DateTimeFormat('ru-RU', {
-    month: 'long',
+    month: '2-digit',
     year: 'numeric',
-  })
-    .format(date)
-    .replace(/^./, (c) => c.toLocaleUpperCase('ru-RU'))
+  }).format(date)
 }
 
 export default function YousiumChannel({ channelId: channelIdProp }) {

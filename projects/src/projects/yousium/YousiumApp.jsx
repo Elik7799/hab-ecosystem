@@ -2,9 +2,6 @@ import { Routes, Route, useLocation } from 'react-router-dom'
 
 import './YousiumApp.css'
 
-import YousiumFooter from './components/YousiumFooter'
-import './components/YousiumFooter.css'
-
 import YousiumProtectedRoute from './components/YousiumProtectedRoute'
 import './components/YousiumProtectedRoute.css'
 
@@ -48,13 +45,12 @@ function YousiumContent() {
 
 export default function YousiumApp() {
   return (
-    <div className="global-app-yousium">
+    <div className="global-app">
       <Routes>
         <Route path="login" element={<YousiumLogin />} />
         <Route path="register" element={<YousiumRegister />} />
         <Route path="*" element={<YousiumContent />} />
       </Routes>
-      <YousiumFooter />
     </div>
   )
 }

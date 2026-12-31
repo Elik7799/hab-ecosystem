@@ -1,9 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from '../elysium/context/ElysiumAuthContext'
 
-import LMSiumFooter from './components/LMSiumFooter'
-import './components/LMSiumFooter.css'
-
 import LMSiumLogin from './pages/LMSiumLogin'
 import './pages/LMSiumLogin.css'
 
@@ -84,8 +81,6 @@ export default function LMSiumApp() {
                     }
                 />
             </Routes>
-
-            {user && <LMSiumFooter />}
         </div>
     )
 }

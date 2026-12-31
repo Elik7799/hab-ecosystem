@@ -61,13 +61,17 @@ export const PROJECTS = [
 ]
 
 export function getPageInfo(pathname) {
-  if (pathname === '/') return HOME_PAGE
+  if (pathname === '/') { return { ...HOME_PAGE, project: null }}
 
   const project = PROJECTS.find(
     (p) => p.path && pathname.startsWith(p.path)
   )
 
   return project
-    ? { title: project.title, color: project.color }
-    : HOME_PAGE
+    ? {
+        title: project.title,
+        color: project.color,
+        project: project.id,
+      }
+    : { ...HOME_PAGE, project: null }
 }

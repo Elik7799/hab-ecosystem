@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { Sun, Moon } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Sun, Moon, LogOut, User } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { getPageInfo } from '../projects'
+import { useAuth } from '../projects/elysium/context/ElysiumAuthContext'
 
 const HIDE_AFTER = 50
 const SCROLL_THRESHOLD = 5
@@ -48,13 +49,10 @@ export default function GlobalHeader() {
       const last = lastScrollRef.current
 
       if (top <= HIDE_AFTER) {
-        // На самом верху — всегда видно
         setHidden(false)
       } else if (top > last + SCROLL_THRESHOLD) {
-        // Скролл вниз — скрываем
         setHidden(true)
       } else if (top < last - SCROLL_THRESHOLD) {
-        // Скролл вверх — показываем
         setHidden(false)
       }
 
@@ -68,6 +66,20 @@ export default function GlobalHeader() {
     }
   }, [])
 
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/lmsium/login')
+  }
+
+  const displayName = user?.name
+    ? user.name.length > 18
+      ? `${user.name.slice(0, 18)}…`
+      : user.name
+    : 'Пользователь'
+
   return (
     <div
       className={
@@ -75,28 +87,48 @@ export default function GlobalHeader() {
           ? 'global-header global-header-hidden'
           : 'global-header'
       }
+      style={{ '--main-color': page?.color }}
     >
       <div className="global-logo-block">
-        <Link to="/" className="global-logo-H">
+        <Link to="/" className="global-logo-H" aria-label="На главную">
           H
         </Link>
 
-        <div
-          className="global-logo-txt"
-          style={{ color: page.color }}
-        >
+        <div className="global-logo-txt">
           {page.title}
         </div>
       </div>
 
-      <button
-        type="button"
-        className="global-theme"
-        onClick={toggleTheme}
-        title="Сменить тему"
-      >
-        {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-      </button>
+      <div className="global-right-block">
+        {user ? (
+          <>
+            <div className="global-header-user">
+              <User size={18} />
+              <span className="global-header-user-name">{displayName}</span>
+            </div>
+
+            <button
+              type="button"
+              className="global-header-logout"
+              onClick={handleLogout}
+              role="menuitem"
+            >
+              <LogOut size={17} />
+              <span>Выйти</span>
+            </button>
+          </>
+        ) : null}
+
+        <button
+          type="button"
+          className="global-theme"
+          onClick={toggleTheme}
+          title="Сменить тему"
+          aria-label="Сменить тему"
+        >
+          {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+        </button>
+      </div>
     </div>
   )
 }

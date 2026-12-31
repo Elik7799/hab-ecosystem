@@ -94,9 +94,7 @@
   background: var(--middle);
   border-radius: 12px;
   padding: 10px;
-  border: 1px solid var(--dop);
   align-items: center;
-  box-shadow: 0 1px 3px var(--dop);
 }
 
 .elysium-mySeries-card-image-link {

@@ -119,7 +119,7 @@ function ChannelCard({
 
               <div>
                 <p>
-                  {formatCount(channel.subscriberCount) || '—'} подписчиков
+                  {formatCount(channel.subscriberCount) || '—'}
                 </p>
               </div>
             </div>

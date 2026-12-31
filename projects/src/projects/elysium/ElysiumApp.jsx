@@ -3,9 +3,6 @@ import { Routes, Route } from 'react-router-dom'
 import './components/ElysiumCardImage.css'
 import './components/ElysiumSkeleton.css'
 
-import ElysiumFooter from './components/ElysiumFooter'
-import './components/ElysiumFooter.css'
-
 import ElysiumProtectedRoute from './components/ElysiumProtectedRoute'
 import './components/ElysiumProtectedRoute.css'
 
@@ -69,7 +66,6 @@ function ElysiumApp() {
           </Routes>
         </div>
       </main>
-      <ElysiumFooter/>
     </div>
   )
 }

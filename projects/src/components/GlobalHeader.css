@@ -1,59 +1,242 @@
 .global-header {
-  top: 0;
   position: fixed;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 10px;
-  background-color: var(--middle);
-  width: 100%;
-  height: calc(60px + env(safe-area-inset-top, 0px));
+  top: 10px;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+
+  width: 90%;
+  max-width: 900px;
+  height: 75px;
+  margin: 0 auto;
+  padding: 10px 20px;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--dop);
-  z-index: 1000;
-  transition: transform 0.25s ease;
+  gap: 16px;
+
+  background-color: color-mix(in srgb, var(--middle) 70%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+
+  border: 1px solid color-mix(in srgb, var(--dop) 15%, transparent);
+  border-radius: 40px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
   will-change: transform;
 }
 
 .global-header-hidden {
-  transform: translateY(-100%);
+  transform: translateY(calc(-100% - 20px));
+  opacity: 0;
+  pointer-events: none;
 }
 
+/* Логотип и название проекта */
 .global-logo-block {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 20px;
+  gap: 14px;
+  min-width: 0;
 }
 
 .global-logo-H {
+  position: relative;
   display: flex;
+  flex: 0 0 44px;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  background: var(--leader);
-  border: 1px solid var(--dop);
+  width: 44px;
+  height: 44px;
+
+  color: var(--leader);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--main-color) 78%, white 15%),
+    color-mix(in srgb, var(--main-color) 78%, transparent)
+  );
+  border: 1px solid color-mix(in srgb, var(--main-color) 55%, white);
   border-radius: 16px;
+
+  box-shadow:
+    0 5px 18px color-mix(in srgb, var(--main-color) 25%, transparent),
+    inset 0 1px 2px rgba(255, 255, 255, 0.35),
+    inset 0 -1px 3px color-mix(in srgb, var(--main-color) 25%, transparent);
+
   font-weight: 800;
   font-size: 24px;
-  color: var(--dop);
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.global-logo-H:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 7px 22px color-mix(in srgb, var(--main-color) 35%, transparent),
+    inset 0 1px 2px rgba(255, 255, 255, 0.4);
 }
 
 .global-logo-txt {
+  overflow: hidden;
+  color: var(--dop);
   font-weight: 800;
-  font-size: 24px;
+  font-size: clamp(18px, 2.5vw, 24px);
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.global-theme {
+/* Правая часть */
+.global-right-block {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.global-header-user {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 16px;
-  background: var(--leader);
-  border: 1px solid var(--dop);
+  gap: 8px;
+  min-width: 0;
   color: var(--dop);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.global-header-user svg {
+  flex: 0 0 auto;
+}
+
+.global-header-user-name {
+  overflow: hidden;
+  max-width: 150px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Общий стиль компактных действий */
+.global-theme,
+.global-header-logout {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px;
+
+  color: var(--dop);
+  background: color-mix(in srgb, var(--middle) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dop) 15%, transparent);
+  border-radius: 16px;
+
   cursor: pointer;
-  transition: 0.2s;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.global-theme {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.global-theme:hover,
+.global-header-logout:hover {
+  background: color-mix(in srgb, var(--main-color) 14%, transparent);
+  border-color: color-mix(in srgb, var(--main-color) 40%, transparent);
+  transform: translateY(-1px);
+}
+
+.global-header-logout {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.global-header-logout svg {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 600px) {
+  .global-header {
+    top: 8px;
+    width: calc(100% - 20px);
+    height: 66px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .global-logo-block {
+    gap: 9px;
+  }
+
+  .global-logo-H {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    font-size: 22px;
+  }
+
+  .global-logo-txt {
+    font-size: 18px;
+  }
+
+  .global-right-block {
+    gap: 7px;
+  }
+
+  .global-header-user {
+    gap: 5px;
+  }
+
+  .global-header-user-name {
+    display: none;
+  }
+
+  .global-header-logout {
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .global-theme {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .global-header {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .global-logo-block {
+    gap: 7px;
+  }
+
+  .global-logo-txt {
+    font-size: 16px;
+  }
+
+  .global-header-logout {
+    gap: 5px;
+    padding: 0 8px;
+  }
 }

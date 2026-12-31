@@ -267,7 +267,7 @@ export default function CluedoApp() {
       <div className='global-footer'>
         <button type="button" className="cluedo-newgame" onClick={handleNewGame}>
           <RotateCcw size={18} />
-          <span>Новая игра</span>
+          <span>New</span>
         </button>
         <div className="cluedo-panel-block">
           <div className="cluedo-panel-label">
