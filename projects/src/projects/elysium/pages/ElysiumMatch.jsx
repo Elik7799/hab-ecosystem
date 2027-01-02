@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/ElysiumAuthContext";
-import { useSocket } from "../context/ElysiumSocketContext";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
+import { useSocket } from "../../../context/SocketContext";
 import { getMovieName, getMoviePath } from "../../../utils/ElysiumMovieName";
-import { showSuccess, showError } from "../../../utils/ElysiumToast";
-
-const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
+import { showSuccess, showError } from "../../../utils/Toast";
 
 const CRITERIA = [
   { value: "common_want", label: "Общие из «Буду смотреть»" },
@@ -44,6 +43,7 @@ export default function ElysiumMatch() {
   const [currentRound, setCurrentRound] = useState(1);
 
   const activeRoomIdRef = useRef(null);
+
   useEffect(() => {
     activeRoomIdRef.current = activeRoomId;
   }, [activeRoomId]);
@@ -54,19 +54,24 @@ export default function ElysiumMatch() {
 
   useEffect(() => {
     if (!token) return;
+
     loadFriends();
     loadRooms();
+
     const saved = localStorage.getItem("activeRoomId");
+
     if (saved) {
       openRoom(saved).then((room) => {
         if (!room) {
           localStorage.removeItem("activeRoomId");
           return;
         }
+
         if (room.status === "cancelled") {
           localStorage.removeItem("activeRoomId");
           return;
         }
+
         if (room.status === "voting") setPhase(PHASE.VOTING);
         else if (room.status === "waiting") setPhase(PHASE.WAITING);
       });
@@ -75,24 +80,30 @@ export default function ElysiumMatch() {
 
   useEffect(() => {
     if (!socket) return;
+
     const onInvite = () => {
       loadRooms();
       showSuccess("Новое приглашение");
     };
+
     const onUpdated = () => {
       const id = activeRoomIdRef.current;
       if (id) openRoom(id);
     };
+
     const onRoundStarted = ({ roomId }) => {
       if (String(roomId) !== String(activeRoomIdRef.current)) return;
+
       setMyVoted(null);
       setWaitingForOthers(false);
       setApproved([]);
       setCurrentIndex(0);
       loadVotingMovies(roomId);
     };
+
     const onCancelled = ({ roomId, reason }) => {
       if (String(roomId) !== String(activeRoomIdRef.current)) return;
+
       localStorage.removeItem("activeRoomId");
       setPhase(PHASE.SETUP);
       setActiveRoom(null);
@@ -102,15 +113,19 @@ export default function ElysiumMatch() {
       setApproved([]);
       setMyVoted(null);
       setCurrentRound(1);
+
       showError(
         reason === "disconnect" ? "Участник отключился" : "Комната закрыта",
       );
+
       loadRooms();
     };
+
     socket.on("match:invite", onInvite);
     socket.on("match:updated", onUpdated);
     socket.on("match:round_started", onRoundStarted);
     socket.on("match:cancelled", onCancelled);
+
     return () => {
       socket.off("match:invite", onInvite);
       socket.off("match:updated", onUpdated);
@@ -121,7 +136,9 @@ export default function ElysiumMatch() {
 
   useEffect(() => {
     if (!socket || !activeRoomId) return;
+
     socket.emit("match:join_room", { roomId: activeRoomId });
+
     return () => {
       socket.emit("match:leave_room", { roomId: activeRoomId });
     };
@@ -130,33 +147,38 @@ export default function ElysiumMatch() {
   useEffect(() => {
     if (!activeRoomId) return;
     if (phase !== PHASE.WAITING && phase !== PHASE.VOTING) return;
+
     const iv = setInterval(() => openRoom(activeRoomId), 5000);
+
     return () => clearInterval(iv);
   }, [activeRoomId, phase]);
 
   const loadFriends = async () => {
     try {
-      const r = await fetch(`${API_URL_BACKEND}/friends`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const r = await apiFetch("/friends");
       const d = await r.json();
+
+      if (!r.ok) return;
+
       setFriends(d.friends || []);
     } catch {}
   };
+
   const loadRooms = async () => {
     try {
-      const r = await fetch(`${API_URL_BACKEND}/match/rooms`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const r = await apiFetch("/match/rooms");
       const d = await r.json();
+
+      if (!r.ok) return;
+
       setInvitations(d.invitations || []);
     } catch {}
   };
+
   const openRoom = async (id) => {
     try {
-      const r = await fetch(`${API_URL_BACKEND}/match/rooms/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const r = await apiFetch(`/match/rooms/${id}`);
+
       if (!r.ok) {
         localStorage.removeItem("activeRoomId");
         setActiveRoomId(null);
@@ -164,7 +186,9 @@ export default function ElysiumMatch() {
         setPhase(PHASE.SETUP);
         return null;
       }
+
       const d = await r.json();
+
       if (d.room.status === "cancelled") {
         localStorage.removeItem("activeRoomId");
         setActiveRoomId(null);
@@ -173,24 +197,29 @@ export default function ElysiumMatch() {
         showError("Комната закрыта");
         return null;
       }
+
       setActiveRoom(d.room);
       setParticipants(d.participants || []);
       setActiveRoomId(id);
       setCurrentRound(d.room.current_round || 1);
+
       return d.room;
     } catch {
       return null;
     }
   };
+
   const loadVotingMovies = async (roomId) => {
     const id = roomId || activeRoomIdRef.current;
     if (!id) return;
+
     try {
-      const r = await fetch(`${API_URL_BACKEND}/match/rooms/${id}/movies`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const r = await apiFetch(`/match/rooms/${id}/movies`);
+
       if (!r.ok) return;
+
       const d = await r.json();
+
       if (d.movies?.length > 0) {
         setMovies(d.movies);
         setCurrentRound(d.round || 1);
@@ -198,7 +227,9 @@ export default function ElysiumMatch() {
         setMyVoted(null);
         setWaitingForOthers(false);
         setPhase(PHASE.VOTING);
-      } else setError("Нет фильмов");
+      } else {
+        setError("Нет фильмов");
+      }
     } catch {}
   };
 
@@ -211,26 +242,31 @@ export default function ElysiumMatch() {
   const handleSend = async (e) => {
     e.preventDefault();
     setError("");
+
     if (invitedFriends.length === 0) {
       setError("Выберите друга");
       return;
     }
+
     setLoading(true);
+
     try {
-      const r = await fetch(`${API_URL_BACKEND}/match/rooms`, {
+      const r = await apiFetch("/match/rooms", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ friendIds: invitedFriends, criterion }),
       });
+
       const d = await r.json();
+
       if (!r.ok) {
         setError(d.error || "Ошибка");
         showError(d.error || "Ошибка");
         return;
       }
+
       localStorage.setItem("activeRoomId", d.id);
       await openRoom(d.id);
       setPhase(PHASE.WAITING);
@@ -246,42 +282,56 @@ export default function ElysiumMatch() {
 
   const handleRespond = async (roomId, accept) => {
     try {
-      await fetch(`${API_URL_BACKEND}/match/rooms/${roomId}/respond`, {
+      const r = await apiFetch(`/match/rooms/${roomId}/respond`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ accept }),
       });
+
+      if (!r.ok) {
+        const data = await r.json().catch(() => ({}));
+        showError(data.error || "Не удалось ответить на приглашение");
+        return;
+      }
+
       if (accept) {
         localStorage.setItem("activeRoomId", roomId);
         await openRoom(roomId);
         setPhase(PHASE.WAITING);
-        if (socket) socket.emit("match:join_room", { roomId });
-      } else loadRooms();
-    } catch {}
+
+        if (socket) {
+          socket.emit("match:join_room", { roomId });
+        }
+      } else {
+        loadRooms();
+      }
+    } catch {
+      showError("Ошибка");
+    }
   };
 
   const handleStartRound = async () => {
     if (!activeRoomId) return;
+
     setLoading(true);
     setError("");
+
     try {
-      const r = await fetch(
-        `${API_URL_BACKEND}/match/rooms/${activeRoomId}/round`,
-        {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
+      const r = await apiFetch(`/match/rooms/${activeRoomId}/round`, {
+        method: "POST",
+      });
+
       const d = await r.json();
+
       if (!r.ok || !d.movies?.length) {
         setError(d.error || "Нет фильмов");
         showError(d.error || "Нет фильмов");
         setLoading(false);
         return;
       }
+
       setMovies(d.movies);
       setCurrentRound(d.round || 1);
       setCurrentIndex(0);
@@ -300,12 +350,12 @@ export default function ElysiumMatch() {
   const handleVote = async (vote) => {
     const movie = movies[currentIndex];
     if (!movie) return;
+
     try {
-      await fetch(`${API_URL_BACKEND}/match/rooms/${activeRoomId}/vote`, {
+      await apiFetch(`/match/rooms/${activeRoomId}/vote`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           movieId: movie.kinopoiskId,
@@ -314,36 +364,48 @@ export default function ElysiumMatch() {
         }),
       });
     } catch {}
+
     setMyVoted(vote);
     setWaitingForOthers(true);
+
     const mid = movie.kinopoiskId;
     const isLast = currentIndex + 1 >= movies.length;
+
     const check = async () => {
       try {
-        const r = await fetch(
-          `${API_URL_BACKEND}/match/rooms/${activeRoomId}/votes/${mid}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
+        const r = await apiFetch(
+          `/match/rooms/${activeRoomId}/votes/${mid}`,
         );
+
+        if (!r.ok) {
+          setTimeout(check, 1500);
+          return;
+        }
+
         const d = await r.json();
+
         if (!d.allVoted) {
           setTimeout(check, 1500);
           return;
         }
+
         if (!isLast) {
           setCurrentIndex((p) => p + 1);
           setMyVoted(null);
           setWaitingForOthers(false);
         } else {
-          const rr = await fetch(
-            `${API_URL_BACKEND}/match/rooms/${activeRoomId}/results`,
-            {
-              headers: { Authorization: `Bearer ${token}` },
-            },
+          const rr = await apiFetch(
+            `/match/rooms/${activeRoomId}/results`,
           );
+
+          if (!rr.ok) {
+            setTimeout(check, 1500);
+            return;
+          }
+
           const rd = await rr.json();
           const list = Array.isArray(rd.approved) ? rd.approved : [];
+
           setApproved(list);
           setWaitingForOthers(false);
           setMyVoted(null);
@@ -353,26 +415,30 @@ export default function ElysiumMatch() {
         setTimeout(check, 1500);
       }
     };
+
     setTimeout(check, 1500);
   };
 
   const handleNextRound = async () => {
     setLoading(true);
     setError("");
+
     try {
-      const r = await fetch(
-        `${API_URL_BACKEND}/match/rooms/${activeRoomId}/next-round`,
+      const r = await apiFetch(
+        `/match/rooms/${activeRoomId}/next-round`,
         {
           method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
         },
       );
+
       const d = await r.json();
+
       if (!r.ok || !d.movies?.length) {
         setError(d.error || "Ошибка");
         setLoading(false);
         return;
       }
+
       setMovies(d.movies);
       setCurrentRound(d.round);
       setCurrentIndex(0);
@@ -389,12 +455,13 @@ export default function ElysiumMatch() {
 
   const handleCancel = async () => {
     if (!activeRoomId || !token) return;
+
     try {
-      await fetch(`${API_URL_BACKEND}/match/rooms/${activeRoomId}/cancel`, {
+      await apiFetch(`/match/rooms/${activeRoomId}/cancel`, {
         method: "PATCH",
-        headers: { Authorization: `Bearer ${token}` },
       });
     } catch {}
+
     localStorage.removeItem("activeRoomId");
     setPhase(PHASE.SETUP);
     setInvitedFriends([]);
@@ -416,9 +483,11 @@ export default function ElysiumMatch() {
         ((currentIndex + (waitingForOthers ? 0.5 : 0)) / movies.length) * 100,
       )
     : 0;
+
   const allAccepted =
     participants.length > 0 &&
     participants.every((p) => p.responded && !p.declined);
+
   const someoneDeclined = participants.find((p) => p.declined);
   const canVote = !myVoted && !waitingForOthers;
 
@@ -427,12 +496,14 @@ export default function ElysiumMatch() {
       {invitations.length > 0 && phase === PHASE.SETUP && (
         <div className="elysium-match-invitations">
           <span className="text-elysium-subtitle">Вас приглашают</span>
+
           {invitations.map((inv) => (
             <div key={inv.room_id} className="elysium-match-invitation-card">
               <p className="elysium-match-invitation-text">
                 <strong>@{inv.organizer_name}</strong> приглашает подобрать
                 фильм
               </p>
+
               <div className="elysium-match-invitation-actions">
                 <button
                   type="button"
@@ -441,6 +512,7 @@ export default function ElysiumMatch() {
                 >
                   Принять
                 </button>
+
                 <button
                   type="button"
                   className="elysium-match-cancel"
@@ -457,9 +529,11 @@ export default function ElysiumMatch() {
       {phase === PHASE.SETUP && (
         <>
           <span className="text-elysium-title">Создать подбор</span>
+
           <span className="text-elysium-subsubtitle">
             Выберите друзей и критерий
           </span>
+
           <form className="elysium-match-form" onSubmit={handleSend}>
             <div className="elysium-match-section">
               <span
@@ -467,12 +541,14 @@ export default function ElysiumMatch() {
                 style={{ justifyContent: "start" }}
               >
                 Кого пригласить
+
                 {invitedFriends.length > 0 && (
                   <span className="elysium-match-count">
                     {invitedFriends.length}
                   </span>
                 )}
               </span>
+
               <div className="elysium-match-friends">
                 {friends.length === 0 ? (
                   <p className="elysium-match-empty">У вас пока нет друзей.</p>
@@ -494,6 +570,7 @@ export default function ElysiumMatch() {
                 )}
               </div>
             </div>
+
             <div className="elysium-match-section">
               <span
                 className="text-elysium-subtitle"
@@ -501,6 +578,7 @@ export default function ElysiumMatch() {
               >
                 Критерий
               </span>
+
               <div className="elysium-match-criteria">
                 {CRITERIA.map((c) => (
                   <label
@@ -518,12 +596,15 @@ export default function ElysiumMatch() {
                       checked={criterion === c.value}
                       onChange={(e) => setCriterion(e.target.value)}
                     />
+
                     <span>{c.label}</span>
                   </label>
                 ))}
               </div>
             </div>
+
             {error && <p className="elysium-match-error">{error}</p>}
+
             <button
               type="submit"
               className="elysium-match-submit"
@@ -538,37 +619,46 @@ export default function ElysiumMatch() {
       {phase === PHASE.WAITING && activeRoom && (
         <div className="elysium-match-waiting">
           <h1 className="elysium-match-title">Ждём ответов</h1>
+
           <div className="elysium-match-join-list">
             {participants.map((p) => {
-              let st = "... Ждём",
-                cls = "elysium-match-join-item";
+              let st = "... Ждём";
+              let cls = "elysium-match-join-item";
+
               if (p.declined) {
                 st = "✕ Отклонил";
                 cls =
                   "elysium-match-join-item elysium-match-join-item-declined";
               } else if (p.responded) {
                 st = "✓ Готов";
-                cls = "elysium-match-join-item elysium-match-join-item-joined";
+                cls =
+                  "elysium-match-join-item elysium-match-join-item-joined";
               }
+
               return (
                 <div key={p.id} className={cls}>
                   <span className="elysium-match-join-name">
                     @{p.name}
+
                     {p.is_organizer && (
                       <span className="elysium-match-join-badge">
                         организатор
                       </span>
                     )}
                   </span>
+
                   <span className="elysium-match-join-status">{st}</span>
                 </div>
               );
             })}
           </div>
+
           {error && <p className="elysium-match-error">{error}</p>}
+
           {someoneDeclined ? (
             <div className="elysium-match-declined-notice">
               <p>@{someoneDeclined.name} отклонил. Комната закрыта.</p>
+
               <button
                 type="button"
                 className="elysium-match-submit"
@@ -593,11 +683,13 @@ export default function ElysiumMatch() {
                       : "Ждём всех"}
                 </button>
               )}
+
               {!isOrganizer && (
                 <p className="elysium-match-subtitle">
                   Организатор запустит голосование
                 </p>
               )}
+
               <button
                 type="button"
                 className="elysium-match-cancel"
@@ -618,28 +710,35 @@ export default function ElysiumMatch() {
               style={{ width: `${progress}%` }}
             />
           </div>
+
           <p className="elysium-match-voting-info">
             Раунд {currentRound} · Фильм {currentIndex + 1} из {movies.length}
           </p>
+
           <p className="elysium-match-voter">
             Голосует: <strong>@{currentUser?.name}</strong>
           </p>
+
           {waitingForOthers && (
             <p className="elysium-match-voting-info">Ждём остальных...</p>
           )}
+
           <div className="elysium-match-voting-card">
             <img
               src={movies[currentIndex].posterUrlPreview}
               alt={getMovieName(movies[currentIndex])}
               className="elysium-match-poster"
             />
+
             <span className="text-elysium-name-vert">
               {getMovieName(movies[currentIndex])}
             </span>
+
             <span className="text-elysium-year-vert">
               {movies[currentIndex].year}
             </span>
           </div>
+
           <div className="elysium-match-vote-buttons">
             <button
               type="button"
@@ -653,6 +752,7 @@ export default function ElysiumMatch() {
             >
               ✕
             </button>
+
             <button
               type="button"
               className={
@@ -666,12 +766,15 @@ export default function ElysiumMatch() {
               ✓
             </button>
           </div>
+
           {myVoted === "yes" && (
             <p className="elysium-match-voting-info">Ты проголосовал: ✓</p>
           )}
+
           {myVoted === "no" && (
             <p className="elysium-match-voting-info">Ты проголосовал: ✕</p>
           )}
+
           <button
             type="button"
             className="elysium-match-cancel"
@@ -694,15 +797,18 @@ export default function ElysiumMatch() {
               <span className="text-elysium-subtitle">
                 Одобрено: {approved.length}
               </span>
+
               <span className="text-elysium-subsubtitle">
                 Раунд {currentRound}. Можно запустить ещё.
               </span>
             </>
           )}
+
           <div className="elysium-match-approved">
             {approved.map((m) => {
               const path = getMoviePath(m);
               if (!path) return null;
+
               return (
                 <Link
                   key={`${m.kinopoiskId}:${m.type}`}
@@ -714,9 +820,11 @@ export default function ElysiumMatch() {
                     alt={getMovieName(m)}
                     className="elysium-match-poster"
                   />
+
                   <span className="text-elysium-name-vert">
                     {getMovieName(m)}
                   </span>
+
                   <span className="text-elysium-year-vert">
                     {m.year && m.year !== 0 ? m.year : "—"}
                   </span>
@@ -724,6 +832,7 @@ export default function ElysiumMatch() {
               );
             })}
           </div>
+
           {approved.length > 1 && isOrganizer && (
             <button
               type="button"
@@ -734,11 +843,13 @@ export default function ElysiumMatch() {
               {loading ? "Загрузка..." : "Голосовать ещё"}
             </button>
           )}
+
           {approved.length > 1 && !isOrganizer && (
             <p className="elysium-match-subtitle">
               Организатор может запустить ещё раунд
             </p>
           )}
+
           <button
             type="button"
             className="elysium-match-cancel"
@@ -752,6 +863,7 @@ export default function ElysiumMatch() {
       {phase === PHASE.EMPTY && (
         <div className="elysium-match-result">
           <span className="text-elysium-subtitle">Ничего не подошло</span>
+
           <button
             type="button"
             className="elysium-match-submit"
@@ -765,6 +877,7 @@ export default function ElysiumMatch() {
       {phase !== PHASE.SETUP && !activeRoom && (
         <div className="elysium-match-result">
           <span className="text-elysium-subtitle">Загрузка...</span>
+
           <button
             type="button"
             className="elysium-match-submit"

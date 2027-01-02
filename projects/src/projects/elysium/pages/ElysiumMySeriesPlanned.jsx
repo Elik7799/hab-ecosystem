@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/ElysiumAuthContext";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
 import { getMovieName, getMoviePath } from "../../../utils/ElysiumMovieName";
-import { showSuccess, showError } from "../../../utils/ElysiumToast";
-import { useScrollRestore, scrollToTop } from "../../../utils/ElysiumScroll";
+import { showSuccess, showError } from "../../../utils/Toast";
+import { useScrollRestore, scrollToTop } from "../../../utils/Scroll";
 import { ArrowDownUp, Play, Star } from "lucide-react";
 import ElysiumCardImage from "../components/ElysiumCardImage";
 
-const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
 const PAGE_SIZE = 10;
 
 const SORT_OPTIONS = [
@@ -61,6 +61,7 @@ export default function ElysiumMySeriesPlanned() {
   useEffect(() => {
     localStorage.setItem(SS.SORT, sortBy);
   }, [sortBy]);
+
   useEffect(() => {
     sessionStorage.setItem(SS.PAGE, String(page));
   }, [page]);
@@ -68,10 +69,10 @@ export default function ElysiumMySeriesPlanned() {
   const fetchSeries = async () => {
     if (!token) return;
     if (series.length === 0) setLoading(true);
+
     try {
-      const r = await fetch(`${API_URL_BACKEND}/users/me/watchlist-series`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const r = await apiFetch("/users/me/watchlist-series");
+
       if (r.ok) {
         const d = await r.json();
         const arr = d.series || [];
@@ -94,18 +95,19 @@ export default function ElysiumMySeriesPlanned() {
 
   const handleStartWatching = async (show) => {
     setUpdatingId(show.kinopoiskId);
+
     try {
-      const r = await fetch(
-        `${API_URL_BACKEND}/movies/tv/${show.kinopoiskId}`,
+      const r = await apiFetch(
+        `/movies/tv/${show.kinopoiskId}`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ status: "watching" }),
         },
       );
+
       if (r.ok) {
         showSuccess(`«${getMovieName(show)}» добавлен в «Смотрю»`);
         setSeries((prev) => {
@@ -113,7 +115,9 @@ export default function ElysiumMySeriesPlanned() {
           writeCache(next);
           return next;
         });
-      } else showError("Ошибка");
+      } else {
+        showError("Ошибка");
+      }
     } catch {
       showError("Ошибка");
     } finally {
@@ -125,22 +129,28 @@ export default function ElysiumMySeriesPlanned() {
     switch (sortBy) {
       case "name_asc":
         return getMovieName(a).localeCompare(getMovieName(b), "ru");
+
       case "name_desc":
         return getMovieName(b).localeCompare(getMovieName(a), "ru");
+
       case "year_desc":
         return (
           (b.year || 0) - (a.year || 0) ||
           getMovieName(a).localeCompare(getMovieName(b), "ru")
         );
+
       case "year_asc":
         return (
           (a.year || 0) - (b.year || 0) ||
           getMovieName(a).localeCompare(getMovieName(b), "ru")
         );
+
       case "episodes_desc":
         return (b.remaining || 0) - (a.remaining || 0);
+
       case "episodes_asc":
         return (a.remaining || 0) - (b.remaining || 0);
+
       default:
         return 0;
     }
@@ -148,6 +158,7 @@ export default function ElysiumMySeriesPlanned() {
 
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const pageClamped = Math.min(page, totalPages);
+
   const pageItems = sorted.slice(
     (pageClamped - 1) * PAGE_SIZE,
     pageClamped * PAGE_SIZE,
@@ -168,8 +179,10 @@ export default function ElysiumMySeriesPlanned() {
     <div className="elysium-mySeriesPlanned-body">
       <div className="elysium-mySeriesPlanned-header-row">
         <h1 className="text-elysium-title">Буду смотреть</h1>
+
         <div className="elysium-mySeriesPlanned-sort">
           <ArrowDownUp size={16} />
+
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
@@ -204,6 +217,7 @@ export default function ElysiumMySeriesPlanned() {
                 >
                   <ElysiumCardImage movie={show} />
                 </Link>
+
                 <div className="elysium-mySeriesPlanned-info">
                   <Link
                     to={getMoviePath(show)}
@@ -211,17 +225,20 @@ export default function ElysiumMySeriesPlanned() {
                   >
                     {getMovieName(show)}
                   </Link>
+
                   <div className="elysium-mySeriesPlanned-meta-row">
                     {show.year ? (
                       <span className="text-elysium-year-horz">
                         {show.year}
                       </span>
                     ) : null}
+
                     {show.remaining > 0 && (
                       <span className="text-elysium-dop-horz">
                         {show.remaining} эпиз.
                       </span>
                     )}
+
                     {show.ratingKinopoisk ? (
                       <span className="elysium-mySeriesPlanned-rating">
                         <Star size={12} /> {show.ratingKinopoisk}
@@ -229,6 +246,7 @@ export default function ElysiumMySeriesPlanned() {
                     ) : null}
                   </div>
                 </div>
+
                 <button
                   className="elysium-mySeriesPlanned-start-btn"
                   onClick={() => handleStartWatching(show)}
@@ -251,9 +269,11 @@ export default function ElysiumMySeriesPlanned() {
               >
                 ← Назад
               </button>
+
               <span className="text-elysium-pagin-info">
                 {pageClamped} из {totalPages}
               </span>
+
               <button
                 type="button"
                 className="elysium-mySeriesPlanned-page-btn"

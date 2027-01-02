@@ -1,10 +1,8 @@
+
 import { Routes, Route } from "react-router-dom";
 
 import "./components/ElysiumCardImage.css";
 import "./components/ElysiumSkeleton.css";
-
-import ElysiumProtectedRoute from "./components/ElysiumProtectedRoute";
-import "./components/ElysiumProtectedRoute.css";
 
 import ElysiumDroppedSeries from "./pages/ElysiumDroppedSeries";
 import "./pages/ElysiumDroppedSeries.css";
@@ -14,9 +12,6 @@ import "./pages/ElysiumFriends.css";
 
 import ElysiumImport from "./pages/ElysiumImport";
 import "./pages/ElysiumImport.css";
-
-import ElysiumLogin from "./pages/ElysiumLogin";
-import "./pages/ElysiumLogin.css";
 
 import ElysiumMain from "./pages/ElysiumMain";
 import "./pages/ElysiumMain.css";
@@ -39,112 +34,46 @@ import "./pages/ElysiumMySeriesPlanned.css";
 import ElysiumProfile from "./pages/ElysiumProfile";
 import "./pages/ElysiumProfile.css";
 
-import ElysiumRegister from "./pages/ElysiumRegister";
-import "./pages/ElysiumRegister.css";
-
 function ElysiumApp() {
   return (
     <div className="elysium-app-wrapper">
       <main className="elysium-app-main">
         <div className="global-app">
           <Routes>
-            <Route path="login" element={<ElysiumLogin />} />
-            <Route path="register" element={<ElysiumRegister />} />
-            <Route
-              index
-              element={
-                <ElysiumProtectedRoute>
-                  <ElysiumMain />
-                </ElysiumProtectedRoute>
-              }
-            />
+            <Route index element={<ElysiumMain />} />
+
             <Route
               path="movie/:id"
-              element={
-                <ElysiumProtectedRoute>
-                  <ElysiumMovieDetail dbType="FILM" />
-                </ElysiumProtectedRoute>
-              }
+              element={<ElysiumMovieDetail dbType="FILM" />}
             />
+
             <Route
               path="serial/:id"
-              element={
-                <ElysiumProtectedRoute>
-                  <ElysiumMovieDetail dbType="TV_SERIES" />
-                </ElysiumProtectedRoute>
-              }
+              element={<ElysiumMovieDetail dbType="TV_SERIES" />}
             />
-            <Route
-              path="friends"
-              element={
-                <ElysiumProtectedRoute>
-                  <ElysiumFriends />
-                </ElysiumProtectedRoute>
-              }
-            />
-            <Route
-              path="match"
-              element={
-                <ElysiumProtectedRoute>
-                  <ElysiumMatch />
-                </ElysiumProtectedRoute>
-              }
-            />
-            <Route
-              path="profile"
-              element={
-                <ElysiumProtectedRoute>
-                  <ElysiumProfile />
-                </ElysiumProtectedRoute>
-              }
-            />
-            <Route
-              path="profile/:id"
-              element={
-                <ElysiumProtectedRoute>
-                  <ElysiumProfile />
-                </ElysiumProtectedRoute>
-              }
-            />
-            <Route
-              path="my-series"
-              element={
-                <ElysiumProtectedRoute>
-                  <ElysiumMySeries />
-                </ElysiumProtectedRoute>
-              }
-            />
-            <Route
-              path="import"
-              element={
-                <ElysiumProtectedRoute>
-                  <ElysiumImport />
-                </ElysiumProtectedRoute>
-              }
-            />
-            <Route
-              path="my-movies"
-              element={
-                <ElysiumProtectedRoute>
-                  <ElysiumMyMovies />
-                </ElysiumProtectedRoute>
-              }
-            />
+
+            <Route path="friends" element={<ElysiumFriends />} />
+
+            <Route path="match" element={<ElysiumMatch />} />
+
+            <Route path="profile" element={<ElysiumProfile />} />
+
+            <Route path="profile/:id" element={<ElysiumProfile />} />
+
+            <Route path="my-series" element={<ElysiumMySeries />} />
+
+            <Route path="import" element={<ElysiumImport />} />
+
+            <Route path="my-movies" element={<ElysiumMyMovies />} />
+
             <Route
               path="dropped-series"
-              element={
-                <ElysiumProtectedRoute>
-                  <ElysiumDroppedSeries />
-                </ElysiumProtectedRoute>
-              }
+              element={<ElysiumDroppedSeries />}
             />
+
             <Route
               path="planned-series"
-              element={
-                <ElysiumProtectedRoute>
-                  <ElysiumMySeriesPlanned />
-                </ElysiumProtectedRoute>
-              }
+              element={<ElysiumMySeriesPlanned />}
             />
           </Routes>
         </div>

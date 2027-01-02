@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/ElysiumAuthContext";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
 import { getMovieName, getMoviePath } from "../../../utils/ElysiumMovieName";
-import { showSuccess, showError } from "../../../utils/ElysiumToast";
-import { useScrollRestore, scrollToTop } from "../../../utils/ElysiumScroll";
+import { showSuccess, showError } from "../../../utils/Toast";
+import { useScrollRestore, scrollToTop } from "../../../utils/Scroll";
 import { Check, ArrowDownUp, X, ChevronLeft, ChevronRight } from "lucide-react";
 import ElysiumCardImage from "../components/ElysiumCardImage";
 
-const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
 const PAGE_SIZE = 10;
 
 const SORT_OPTIONS = [
@@ -67,6 +67,7 @@ export default function ElysiumMySeries() {
   useEffect(() => {
     localStorage.setItem(SS.SORT, sortBy);
   }, [sortBy]);
+
   useEffect(() => {
     localStorage.setItem(SS.PAGE, String(page));
   }, [page]);
@@ -74,10 +75,10 @@ export default function ElysiumMySeries() {
   const fetchSeries = async () => {
     if (!token) return;
     if (series.length === 0) setLoading(true);
+
     try {
-      const r = await fetch(`${API_URL_BACKEND}/users/me/watching`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const r = await apiFetch("/users/me/watching");
+
       if (r.ok) {
         const d = await r.json();
         const arr = d.series || [];
@@ -100,12 +101,12 @@ export default function ElysiumMySeries() {
 
   const handleMarkWatched = async (show, season, episode) => {
     setUpdatingId(show.kinopoiskId);
+
     try {
-      const r = await fetch(`${API_URL_BACKEND}/episodes/toggle`, {
+      const r = await apiFetch("/episodes/toggle", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           movieId: show.kinopoiskId,
@@ -114,10 +115,13 @@ export default function ElysiumMySeries() {
           watched: true,
         }),
       });
+
       if (r.ok) {
         showSuccess(`Серия ${season}x${episode} отмечена`);
         await fetchSeries();
-      } else showError("Не удалось");
+      } else {
+        showError("Не удалось");
+      }
     } catch {
       showError("Ошибка");
     } finally {
@@ -127,18 +131,19 @@ export default function ElysiumMySeries() {
 
   const handleDrop = async (show) => {
     setDroppingId(show.kinopoiskId);
+
     try {
-      const r = await fetch(
-        `${API_URL_BACKEND}/movies/tv/${show.kinopoiskId}`,
+      const r = await apiFetch(
+        `/movies/tv/${show.kinopoiskId}`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ status: "dropped" }),
         },
       );
+
       if (r.ok) {
         showSuccess("Сериал перемещён в «Брошено»");
         await fetchSeries();
@@ -157,23 +162,28 @@ export default function ElysiumMySeries() {
     switch (sortBy) {
       case "name_asc":
         return getMovieName(a).localeCompare(getMovieName(b), "ru");
+
       case "name_desc":
         return getMovieName(b).localeCompare(getMovieName(a), "ru");
+
       case "year_desc":
         return (
           (b.year || 0) - (a.year || 0) ||
           getMovieName(a).localeCompare(getMovieName(b), "ru")
         );
+
       case "year_asc":
         return (
           (a.year || 0) - (b.year || 0) ||
           getMovieName(a).localeCompare(getMovieName(b), "ru")
         );
+
       case "ep_date_desc":
         return (
           (b.nextEpisodeDate ? new Date(b.nextEpisodeDate).getTime() : 0) -
           (a.nextEpisodeDate ? new Date(a.nextEpisodeDate).getTime() : 0)
         );
+
       case "ep_date_asc":
         return (
           (a.nextEpisodeDate
@@ -181,15 +191,19 @@ export default function ElysiumMySeries() {
             : Infinity) -
           (b.nextEpisodeDate ? new Date(b.nextEpisodeDate).getTime() : Infinity)
         );
+
       case "remaining_asc":
         return (a.remaining || 0) - (b.remaining || 0);
+
       case "remaining_desc":
         return (b.remaining || 0) - (a.remaining || 0);
+
       case "last_watched_desc": {
         const aT = a.lastWatchedAt ? new Date(a.lastWatchedAt).getTime() : 0;
         const bT = b.lastWatchedAt ? new Date(b.lastWatchedAt).getTime() : 0;
         return bT - aT;
       }
+
       default:
         return 0;
     }
@@ -197,6 +211,7 @@ export default function ElysiumMySeries() {
 
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const pageClamped = Math.min(Math.max(1, page), totalPages);
+
   const pageItems = sorted.slice(
     (pageClamped - 1) * PAGE_SIZE,
     pageClamped * PAGE_SIZE,
@@ -224,8 +239,10 @@ export default function ElysiumMySeries() {
     <div className="elysium-mySeries-body">
       <div className="elysium-mySeries-header-row">
         <h1 className="text-elysium-title">Смотрю сейчас</h1>
+
         <div className="elysium-mySeries-sort">
           <ArrowDownUp size={16} />
+
           <select
             value={sortBy}
             onChange={(e) => handleSortChange(e.target.value)}
@@ -247,6 +264,7 @@ export default function ElysiumMySeries() {
           <p className="elysium-mySeries-empty">
             Нет сериалов в статусе «Смотрю».
           </p>
+
           <Link to="/elysium/planned-series" className="elysium-mySeries-btn">
             Буду смотреть →
           </Link>
@@ -277,6 +295,7 @@ export default function ElysiumMySeries() {
                     >
                       {getMovieName(show)}
                     </Link>
+
                     {show.totalAired === 0 ? (
                       <p
                         className="elysium-mySeries-done"
@@ -289,6 +308,7 @@ export default function ElysiumMySeries() {
                         <span className="text-elysium-year-horz">
                           Серия {show.nextEpisode} · Сезон {show.nextSeason}
                         </span>
+
                         <span
                           className="text-elysium-dop-horz"
                           style={{ color: "var(--dop)" }}
@@ -303,10 +323,12 @@ export default function ElysiumMySeries() {
                       </p>
                     )}
                   </div>
+
                   {(() => {
                     const isBusy =
                       updatingId === show.kinopoiskId ||
                       droppingId === show.kinopoiskId;
+
                     return (
                       <div className="elysium-mySeries-btn-group">
                         <button
@@ -319,6 +341,7 @@ export default function ElysiumMySeries() {
                           <X size={16} />
                           {droppingId === show.kinopoiskId ? "..." : ""}
                         </button>
+
                         <button
                           className="elysium-mySeries-btn-mark"
                           title="Отметить следующую серию просмотренной"
@@ -341,11 +364,13 @@ export default function ElysiumMySeries() {
                     );
                   })()}
                 </div>
+
                 <div className="elysium-mySeries-stats">
                   <div className="elysium-mySeries-stat">
                     <span className="elysium-mySeries-stat-value">
                       {show.remaining}
                     </span>
+
                     <span className="elysium-mySeries-stat-label">
                       осталось
                     </span>
@@ -378,9 +403,11 @@ export default function ElysiumMySeries() {
               >
                 <ChevronLeft size={16} /> Назад
               </button>
+
               <span className="text-elysium-pagin-info">
                 {pageClamped} из {totalPages}
               </span>
+
               <button
                 type="button"
                 className="elysium-mySeries-page-btn"

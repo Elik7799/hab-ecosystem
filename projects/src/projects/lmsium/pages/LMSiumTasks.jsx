@@ -8,11 +8,9 @@ import {
   CalendarClock,
   Users,
 } from "lucide-react";
-import { useAuth } from "../../elysium/context/ElysiumAuthContext";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
 import "./LMSiumTasks.css";
-
-const API_URL =
-  import.meta.env.VITE_API_URL || "https://hab-ecosystem.onrender.com/api";
 
 const TASK_COLORS = [
   "#16a34a",
@@ -72,27 +70,23 @@ export default function LMSiumTasks() {
     participantIds: [],
   });
 
-  const request = useCallback(
-    async (url, options = {}) => {
-      const response = await fetch(`${API_URL}${url}`, {
-        ...options,
-        headers: {
-          ...(options.body ? { "Content-Type": "application/json" } : {}),
-          Authorization: `Bearer ${token}`,
-          ...options.headers,
-        },
-      });
+  const request = useCallback(async (url, options = {}) => {
+    const response = await apiFetch(url, {
+      ...options,
+      headers: {
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...options.headers,
+      },
+    });
 
-      const data = await response.json().catch(() => ({}));
+    const data = await response.json().catch(() => ({}));
 
-      if (!response.ok) {
-        throw new Error(data.error || "Ошибка запроса");
-      }
+    if (!response.ok) {
+      throw new Error(data.error || "Ошибка запроса");
+    }
 
-      return data;
-    },
-    [token],
-  );
+    return data;
+  }, []);
 
   const loadTasks = useCallback(async () => {
     if (!token) return;

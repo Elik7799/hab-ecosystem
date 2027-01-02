@@ -1,10 +1,9 @@
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/ElysiumAuthContext";
-import { showSuccess, showError } from "../../../utils/ElysiumToast";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
+import { showSuccess, showError } from "../../../utils/Toast";
 import { Upload, FileSpreadsheet, CheckCircle } from "lucide-react";
-
-const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
 
 export default function ElysiumImport() {
   const { token } = useAuth();
@@ -36,11 +35,8 @@ export default function ElysiumImport() {
     formData.append("file", file);
 
     try {
-      const res = await fetch(`${API_URL_BACKEND}/import/upload`, {
+      const res = await apiFetch("/import/upload", {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         body: formData,
       });
 

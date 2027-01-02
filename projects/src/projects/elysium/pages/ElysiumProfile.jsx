@@ -1,13 +1,13 @@
 import { useState, useEffect, useCallback } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
-import { useAuth } from "../context/ElysiumAuthContext";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
 import { getMovieName, getMoviePath } from "../../../utils/ElysiumMovieName";
 import { ProfileSkeleton } from "../components/ElysiumSkeleton";
-import { showSuccess, showError } from "../../../utils/ElysiumToast";
-import { useScrollRestore, scrollToTop } from "../../../utils/ElysiumScroll";
+import { showSuccess, showError } from "../../../utils/Toast";
+import { useScrollRestore, scrollToTop } from "../../../utils/Scroll";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
 const PAGE_SIZE = 21;
 
 const STATUS_FILTERS = [
@@ -35,7 +35,7 @@ const moviesCacheKey = (pid, f) => `profile-movies-${pid}-${f}`;
 export default function ElysiumProfile() {
   const { id } = useParams();
   const { token, user: currentUser } = useAuth();
-  const location = useLocation(); // <-- Следим за переходами
+  const location = useLocation();
 
   const profileId = id || currentUser?.id;
 
@@ -45,23 +45,27 @@ export default function ElysiumProfile() {
     const c = sessionStorage.getItem(dataKey(profileId));
     return c ? JSON.parse(c) : null;
   });
+
   const [stats, setStats] = useState(() => {
     if (!profileId) return null;
     const c = sessionStorage.getItem(statsKey(profileId));
     return c ? JSON.parse(c) : null;
   });
+
   const [loading, setLoading] = useState(() => !profile);
 
   const [filter, setFilter] = useState(() => {
     if (!profileId) return "all";
     return sessionStorage.getItem(filterKey(profileId)) || "all";
   });
+
   const [movies, setMovies] = useState(() => {
     if (!profileId) return [];
     const f = sessionStorage.getItem(filterKey(profileId)) || "all";
     const c = sessionStorage.getItem(moviesCacheKey(profileId, f));
     return c ? JSON.parse(c) : [];
   });
+
   const [moviesLoading, setMoviesLoading] = useState(() => movies.length === 0);
 
   const [isFriend, setIsFriend] = useState(false);
@@ -82,6 +86,7 @@ export default function ElysiumProfile() {
 
   const totalPages = Math.max(1, Math.ceil(movies.length / PAGE_SIZE));
   const pageClamped = Math.min(Math.max(1, page), totalPages);
+
   const pageItems = movies.slice(
     (pageClamped - 1) * PAGE_SIZE,
     pageClamped * PAGE_SIZE,
@@ -101,15 +106,13 @@ export default function ElysiumProfile() {
   useEffect(() => {
     if (!token || !profileId) return;
 
-    // Если профиля нет в кэше, показываем загрузку
     if (!profile) setLoading(true);
 
     (async () => {
       try {
-        const r = await fetch(`${API_URL_BACKEND}/users/${profileId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const r = await apiFetch(`/users/${profileId}`);
         const d = await r.json();
+
         if (!r.ok) {
           setError(d.error || "Не найден");
           return;
@@ -122,7 +125,6 @@ export default function ElysiumProfile() {
         setFriendshipId(d.friendshipId || null);
         setIsOwn(d.isOwn);
 
-        // Сохраняем в кэш
         sessionStorage.setItem(dataKey(profileId), JSON.stringify(d.user));
         sessionStorage.setItem(statsKey(profileId), JSON.stringify(d.stats));
       } catch {
@@ -132,31 +134,37 @@ export default function ElysiumProfile() {
         setLoading(false);
       }
     })();
-  }, [token, profileId]); // Эффект сработает при монтировании, но не сбросит скролл, если данные в кэше
+  }, [token, profileId]);
 
   // Загрузка фильмов профиля
   useEffect(() => {
     if (!token || !profileId) return;
 
-    // Если фильмов для этого фильтра нет в кэше — показываем загрузку
     const cached = sessionStorage.getItem(moviesCacheKey(profileId, filter));
     if (!cached) setMoviesLoading(true);
 
     (async () => {
       try {
-        const url = `${API_URL_BACKEND}/users/${profileId}/movies${filter !== "all" ? `?status=${filter}` : ""}`;
-        const r = await fetch(url, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const url = `/users/${profileId}/movies${
+          filter !== "all" ? `?status=${filter}` : ""
+        }`;
+
+        const r = await apiFetch(url);
         const d = await r.json();
 
+        if (!r.ok) {
+          showError(d.error || "Ошибка загрузки");
+          return;
+        }
+
         setMovies(d.movies || []);
-        // Сохраняем в кэш
+
         sessionStorage.setItem(
           moviesCacheKey(profileId, filter),
           JSON.stringify(d.movies || []),
         );
       } catch {
+        showError("Ошибка загрузки");
       } finally {
         setMoviesLoading(false);
       }
@@ -170,56 +178,73 @@ export default function ElysiumProfile() {
 
   const handleFilterChange = (value) => {
     setFilter(value);
-    if (profileId) sessionStorage.setItem(filterKey(profileId), value);
+
+    if (profileId) {
+      sessionStorage.setItem(filterKey(profileId), value);
+    }
+
     setPage(1);
     scrollToTop();
-    if (profileId) sessionStorage.setItem(scrollKey(profileId), "0");
+
+    if (profileId) {
+      sessionStorage.setItem(scrollKey(profileId), "0");
+    }
   };
 
   const handlePageChange = (next) => {
     setPage(next);
     scrollToTop();
-    if (profileId) sessionStorage.setItem(scrollKey(profileId), "0");
+
+    if (profileId) {
+      sessionStorage.setItem(scrollKey(profileId), "0");
+    }
   };
 
   // Обновление статусов при возврате с карточки
   const fetchSilentUpdates = useCallback(async () => {
     if (!token || !profileId) return;
+
     try {
-      const url = `${API_URL_BACKEND}/users/${profileId}/movies${filter !== "all" ? `?status=${filter}` : ""}`;
-      const r = await fetch(url, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const url = `/users/${profileId}/movies${
+        filter !== "all" ? `?status=${filter}` : ""
+      }`;
+
+      const r = await apiFetch(url);
+
       if (r.ok) {
         const d = await r.json();
+
         setMovies(d.movies || []);
+
         sessionStorage.setItem(
           moviesCacheKey(profileId, filter),
           JSON.stringify(d.movies || []),
         );
       }
     } catch {
-      /* тихо игнорируем ошибки фонового обновления */
+      // Тихо игнорируем ошибки фонового обновления
     }
   }, [token, profileId, filter]);
 
   // Следим за сменой location.key (возврат со страницы фильма)
   useEffect(() => {
-    // Если данные уже загружены (значит, мы вернулись со страницы), обновляем тихо
     if (profile && movies.length > 0) {
       fetchSilentUpdates();
     }
   }, [location.key, fetchSilentUpdates]);
 
-  // ... (Остальные функции handleShowCommon, handleAddFriend и т.д. остаются без изменений)
-
   const handleShowCommon = async () => {
     if (!isFriend) return;
+
     try {
-      const r = await fetch(`${API_URL_BACKEND}/users/${profileId}/common`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const r = await apiFetch(`/users/${profileId}/common`);
       const d = await r.json();
+
+      if (!r.ok) {
+        showError(d.error || "Ошибка");
+        return;
+      }
+
       setCommonMovies(d.movies || []);
       setShowCommon(true);
     } catch {
@@ -229,20 +254,23 @@ export default function ElysiumProfile() {
 
   const handleAddFriend = async () => {
     setActionLoading(true);
+
     try {
-      const r = await fetch(`${API_URL_BACKEND}/friends`, {
+      const r = await apiFetch("/friends", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ friendId: parseInt(profileId) }),
       });
+
       const d = await r.json();
+
       if (!r.ok) {
         showError(d.error || "Ошибка");
         return;
       }
+
       setFriendshipStatus("pending_outgoing");
       setFriendshipId(d.id);
       showSuccess("Заявка отправлена!");
@@ -256,16 +284,19 @@ export default function ElysiumProfile() {
   const handleRemoveFriend = async () => {
     if (!friendshipId) return;
     if (!confirm("Удалить из друзей?")) return;
+
     setActionLoading(true);
+
     try {
-      const r = await fetch(`${API_URL_BACKEND}/friends/${friendshipId}`, {
+      const r = await apiFetch(`/friends/${friendshipId}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
+
       if (!r.ok) {
         showError("Ошибка");
         return;
       }
+
       setIsFriend(false);
       setFriendshipStatus("none");
       setFriendshipId(null);
@@ -279,16 +310,19 @@ export default function ElysiumProfile() {
 
   const handleAcceptFriend = async () => {
     if (!friendshipId) return;
+
     setActionLoading(true);
+
     try {
-      const r = await fetch(`${API_URL_BACKEND}/friends/${friendshipId}`, {
+      const r = await apiFetch(`/friends/${friendshipId}`, {
         method: "PATCH",
-        headers: { Authorization: `Bearer ${token}` },
       });
+
       if (!r.ok) {
         showError("Ошибка");
         return;
       }
+
       setIsFriend(true);
       setFriendshipStatus("accepted");
       showSuccess("Заявка принята");
@@ -323,6 +357,7 @@ export default function ElysiumProfile() {
         <div className="elysium-profile-avatar">
           {profile.name.charAt(0).toUpperCase()}
         </div>
+
         <div className="elysium-profile-info">
           <span
             className="text-elysium-title"
@@ -330,12 +365,16 @@ export default function ElysiumProfile() {
           >
             @{profile.name}
           </span>
+
           {isOwn && <p className="elysium-profile-email">{profile.email}</p>}
+
           <p className="elysium-profile-date">С нами с {joinDate}</p>
+
           {isFriend && (
             <span className="elysium-profile-badge">У вас в друзьях</span>
           )}
         </div>
+
         {!isOwn && (
           <div className="elysium-profile-actions">
             {friendshipStatus === "none" && (
@@ -348,6 +387,7 @@ export default function ElysiumProfile() {
                 {actionLoading ? "..." : "Добавить в друзья"}
               </button>
             )}
+
             {friendshipStatus === "pending_outgoing" && (
               <button
                 type="button"
@@ -358,6 +398,7 @@ export default function ElysiumProfile() {
                 {actionLoading ? "..." : "Отменить заявку"}
               </button>
             )}
+
             {friendshipStatus === "pending_incoming" && (
               <button
                 type="button"
@@ -368,6 +409,7 @@ export default function ElysiumProfile() {
                 {actionLoading ? "..." : "Принять заявку"}
               </button>
             )}
+
             {friendshipStatus === "accepted" && (
               <button
                 type="button"
@@ -389,12 +431,14 @@ export default function ElysiumProfile() {
           </span>
           <span className="elysium-profile-stat-label">Посмотрел</span>
         </div>
+
         <div className="elysium-profile-stat">
           <span className="elysium-profile-stat-value">
             {stats?.want_to_watch || 0}
           </span>
           <span className="elysium-profile-stat-label">Будет смотреть</span>
         </div>
+
         <div className="elysium-profile-stat">
           <span className="elysium-profile-stat-value">
             {stats?.friends || 0}
@@ -424,6 +468,7 @@ export default function ElysiumProfile() {
             Общие фильмы и сериалы{" "}
             <span className="elysium-profile-count">{commonMovies.length}</span>
           </span>
+
           <button
             type="button"
             className="elysium-profile-btn elysium-profile-btn-secondary"
@@ -431,6 +476,7 @@ export default function ElysiumProfile() {
           >
             Скрыть
           </button>
+
           {commonMovies.length === 0 ? (
             <p className="elysium-profile-empty">
               Нет общих фильмов и сериалов
@@ -448,10 +494,12 @@ export default function ElysiumProfile() {
                     alt={getMovieName(m)}
                     className="elysium-profile-movieposter"
                   />
+
                   <div className="elysium-profile-movieinfo">
                     <span className="text-elysium-name-vert">
                       {getMovieName(m)}
                     </span>
+
                     <span className="text-elysium-year-vert">
                       {m.year && m.year !== 0 ? m.year : "—"}
                     </span>
@@ -460,6 +508,7 @@ export default function ElysiumProfile() {
               ))}
             </div>
           )}
+
           <button
             type="button"
             className="elysium-profile-btn elysium-profile-btn-secondary"
@@ -478,6 +527,7 @@ export default function ElysiumProfile() {
           {isOwn ? "Мои фильмы и сериалы" : `Фильмы и сериалы @${profile.name}`}
           <span className="elysium-profile-count">{movies.length}</span>
         </span>
+
         <div className="elysium-profile-filters">
           {STATUS_FILTERS.map((f) => (
             <button
@@ -493,6 +543,7 @@ export default function ElysiumProfile() {
             </button>
           ))}
         </div>
+
         {moviesLoading ? (
           <p className="elysium-profile-empty">Загрузка...</p>
         ) : movies.length === 0 ? (
@@ -515,13 +566,16 @@ export default function ElysiumProfile() {
                     alt={getMovieName(m)}
                     className="elysium-profile-movieposter"
                   />
+
                   <div className="elysium-profile-movieinfo">
                     <span className="text-elysium-name-vert">
                       {getMovieName(m)}
                     </span>
+
                     <span className="text-elysium-year-vert">
                       {m.year && m.year !== 0 ? m.year : "—"}
                     </span>
+
                     {m.status && (
                       <span className="elysium-profile-moviestatus">
                         {STATUS_LABELS[m.status] || m.status}
@@ -542,9 +596,11 @@ export default function ElysiumProfile() {
                 >
                   <ChevronLeft size={16} /> Назад
                 </button>
+
                 <span className="text-elysium-pagin-info">
                   {pageClamped} из {totalPages}
                 </span>
+
                 <button
                   type="button"
                   className="elysium-profile-page-btn"

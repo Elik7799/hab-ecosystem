@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useAuth } from "../context/ElysiumAuthContext";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
 import { getMovieName, getMoviePath } from "../../../utils/ElysiumMovieName";
 import { MovieGridSkeleton } from "../components/ElysiumSkeleton";
-import { showError } from "../../../utils/ElysiumToast";
-import { useScrollRestore, scrollToTop } from "../../../utils/ElysiumScroll";
+import { showError } from "../../../utils/Toast";
+import { useScrollRestore, scrollToTop } from "../../../utils/Scroll";
 
-const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
 const PAGE_SIZE = 21;
 
 const CATEGORIES = [
@@ -93,31 +93,34 @@ export default function ElysiumMain() {
         tmdbId: m.tmdbId || m.kinopoiskId,
         type: m.type,
       }));
-      const res = await fetch(`${API_URL_BACKEND}/movies/bulk-statuses`, {
+
+      const res = await apiFetch("/movies/bulk-statuses", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ refs }),
       });
+
       if (res.ok) {
         const data = await res.json();
         const statuses = data.statuses || {};
 
         setMovies((prev) => {
           let changed = false;
+
           const next = prev.map((m) => {
             const key = `${m.tmdbId || m.kinopoiskId}:${m.type}`;
-
             const newStatus = statuses[key] || "not_watched";
 
             if (newStatus !== m.status) {
               changed = true;
               return { ...m, status: newStatus };
             }
+
             return m;
           });
+
           return changed ? next : prev;
         });
       }
@@ -131,16 +134,18 @@ export default function ElysiumMain() {
   const fetchPopular = useCallback(
     async (pageNum, append = false) => {
       if (!token) return;
+
       append ? setLoadingMore(true) : setLoading(true);
       setError("");
-      try {
-        const res = await fetch(
-          `${API_URL_BACKEND}/kinopoisk/main?page=${pageNum}&limit=${PAGE_SIZE}&category=${category}`,
-          { headers: { Authorization: `Bearer ${token}` } },
-        );
-        if (!res.ok) throw new Error("Ошибка");
-        const data = await res.json();
 
+      try {
+        const res = await apiFetch(
+          `/kinopoisk/main?page=${pageNum}&limit=${PAGE_SIZE}&category=${category}`,
+        );
+
+        if (!res.ok) throw new Error("Ошибка");
+
+        const data = await res.json();
         const items = data.items || [];
 
         append ? setMovies((p) => [...p, ...items]) : setMovies(items);
@@ -161,11 +166,13 @@ export default function ElysiumMain() {
 
   useEffect(() => {
     if (!token || isSearching) return;
+
     if (restoredFromStorage.current) {
       restoredFromStorage.current = false;
       setLoading(false);
       return;
     }
+
     setMovies([]);
     setPage(1);
     setHasMore(false);
@@ -178,21 +185,27 @@ export default function ElysiumMain() {
   useEffect(() => {
     localStorage.setItem("main-category", category);
   }, [category]);
+
   useEffect(() => {
     localStorage.setItem("main-query", query);
   }, [query]);
+
   useEffect(() => {
     localStorage.setItem("main-is-searching", String(isSearching));
   }, [isSearching]);
+
   useEffect(() => {
     localStorage.setItem("main-movies", JSON.stringify(movies));
   }, [movies]);
+
   useEffect(() => {
     localStorage.setItem("main-page", String(page));
   }, [page]);
+
   useEffect(() => {
     localStorage.setItem("main-has-more", String(hasMore));
   }, [hasMore]);
+
   useEffect(() => {
     localStorage.setItem("main-total-pages", String(totalPages));
   }, [totalPages]);
@@ -203,6 +216,7 @@ export default function ElysiumMain() {
 
       const requestId = ++searchRequestRef.current;
       const searchTerm = keyword.trim();
+
       if (!searchTerm) return;
 
       scrollToTop();
@@ -211,13 +225,8 @@ export default function ElysiumMain() {
       setError("");
 
       try {
-        const res = await fetch(
-          `${API_URL_BACKEND}/kinopoisk/search?keyword=${encodeURIComponent(searchTerm)}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
+        const res = await apiFetch(
+          `/kinopoisk/search?keyword=${encodeURIComponent(searchTerm)}`,
         );
 
         if (!res.ok) {
@@ -250,16 +259,20 @@ export default function ElysiumMain() {
 
   useEffect(() => {
     if (!isSearching) return;
+
     if (!query.trim()) {
       setIsSearching(false);
       fetchPopular(1, false);
       return;
     }
+
     if (restoredSearchFromStorage.current) {
       restoredSearchFromStorage.current = false;
       return;
     }
+
     const d = setTimeout(() => searchMovies(query), 500);
+
     return () => clearTimeout(d);
   }, [query, isSearching, searchMovies, fetchPopular]);
 
@@ -302,6 +315,7 @@ export default function ElysiumMain() {
           value={query}
           onChange={handleSearchChange}
         />
+
         {query && (
           <button
             type="button"
@@ -338,6 +352,7 @@ export default function ElysiumMain() {
             {movies.map((movie) => {
               const path = getMoviePath(movie);
               if (!path) return null;
+
               return (
                 <Link
                   key={`${movie.kinopoiskId}:${movie.type}`}
@@ -357,10 +372,12 @@ export default function ElysiumMain() {
                         "https://kinopoiskapiunofficial.tech/images/posters/kp/no-poster.png";
                     }}
                   />
+
                   <div className="elysium-main-movieinfo">
                     <span className="text-elysium-name-vert">
                       {getMovieName(movie)}
                     </span>
+
                     <span className="text-elysium-year-vert">
                       {movie.year && movie.year !== 0 ? movie.year : "—"}
                     </span>
@@ -377,6 +394,7 @@ export default function ElysiumMain() {
                   <span className="text-elysium-pagin-info">
                     Страница {page} из {totalPages}
                   </span>
+
                   <button
                     type="button"
                     className="elysium-main-pagin-btn"
@@ -396,7 +414,10 @@ export default function ElysiumMain() {
         !error &&
         movies.length === 0 &&
         isSearching &&
-        query.trim() && <p className="elysium-main-state">Ничего не найдено</p>}
+        query.trim() && (
+          <p className="elysium-main-state">Ничего не найдено</p>
+        )}
+
       {!loading && !error && movies.length === 0 && !isSearching && (
         <p className="elysium-main-state">В этой категории ничего нет</p>
       )}

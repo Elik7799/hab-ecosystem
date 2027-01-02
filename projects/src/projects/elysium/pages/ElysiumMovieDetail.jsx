@@ -6,14 +6,13 @@ import {
   useLocation,
   useNavigationType,
 } from "react-router-dom";
-import { useAuth } from "../context/ElysiumAuthContext";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
 import { getMovieName, getMovieYear } from "../../../utils/ElysiumMovieName";
 import { MovieDetailSkeleton } from "../components/ElysiumSkeleton";
-import { showError } from "../../../utils/ElysiumToast";
-import { useScrollRestore } from "../../../utils/ElysiumScroll";
+import { showError } from "../../../utils/Toast";
+import { useScrollRestore } from "../../../utils/Scroll";
 import { Check } from "lucide-react";
-
-const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
 
 const useDragScroll = (ref) => {
   useEffect(() => {
@@ -275,270 +274,291 @@ export default function ElysiumMovieDetail({ dbType = "FILM" }) {
   }, [id, pathType]);
 
   useEffect(() => {
-    if (!id || !token) return;
+  if (!id || !token) return;
 
-    setError("");
-    const h = { Authorization: `Bearer ${token}` };
+  setError("");
 
-    const fetchMovie = fetch(`${API_URL_BACKEND}/kinopoisk/${pathType}/${id}`, {
-      headers: h,
-    }).then((r) => {
-      if (!r.ok) throw new Error("Ошибка загрузки");
-      return r.json();
-    });
+  const fetchMovie = apiFetch(
+    `/kinopoisk/${pathType}/${id}`,
+  ).then((r) => {
+    if (!r.ok) throw new Error("Ошибка загрузки");
+    return r.json();
+  });
 
-    const fetchRelations = fetch(
-      `${API_URL_BACKEND}/kinopoisk/${pathType}/${id}/relations`,
-      { headers: h },
-    )
-      .then((r) => (r.ok ? r.json() : { items: [] }))
-      .catch(() => ({ items: [] }));
+  const fetchRelations = apiFetch(
+    `/kinopoisk/${pathType}/${id}/relations`,
+  )
+    .then((r) => (r.ok ? r.json() : { items: [] }))
+    .catch(() => ({ items: [] }));
 
-    const fetchSimilars = fetch(
-      `${API_URL_BACKEND}/kinopoisk/${pathType}/${id}/similars`,
-      { headers: h },
-    )
-      .then((r) => (r.ok ? r.json() : { items: [] }))
-      .catch(() => ({ items: [] }));
+  const fetchSimilars = apiFetch(
+    `/kinopoisk/${pathType}/${id}/similars`,
+  )
+    .then((r) => (r.ok ? r.json() : { items: [] }))
+    .catch(() => ({ items: [] }));
 
-    const fetchStatus = fetch(`${API_URL_BACKEND}/movies/${pathType}/${id}`, {
-      headers: h,
-    })
-      .then((r) => (r.ok ? r.json() : { status: "not_watched" }))
-      .catch(() => ({ status: "not_watched" }));
+  const fetchStatus = apiFetch(
+    `/movies/${pathType}/${id}`,
+  )
+    .then((r) => (r.ok ? r.json() : { status: "not_watched" }))
+    .catch(() => ({ status: "not_watched" }));
 
-    Promise.all([fetchMovie, fetchRelations, fetchSimilars, fetchStatus])
-      .then(([movieData, relData, simData, statusData]) => {
-        if (!movieData || !movieData.kinopoiskId) throw new Error("Не найдено");
-        setMovie(movieData);
-        setStatus(statusData.status);
-
-        const rel = sortByYear(
-          (relData.items || []).filter(
-            (i) => i && RELATED_TYPES.includes(i.relationType),
-          ),
-        );
-        const sims = sortByYear(
-          Array.from(
-            new Map(
-              (simData.items || [])
-                .filter(Boolean)
-                .map((i) => [i.kinopoiskId, i]),
-            ).values(),
-          ),
-        );
-        setRelations(rel);
-        setSimilars(sims);
-
-        sessionStorage.setItem(
-          `movie-data-${pathType}-${id}`,
-          JSON.stringify({
-            movie: movieData,
-            relations: rel,
-            similars: sims,
-            status: statusData.status,
-          }),
-        );
-
-        const refs = [...rel, ...sims]
-          .map((i) => ({
-            tmdbId: i.kinopoiskId,
-            type: i.type || "FILM",
-          }))
-          .filter((r) => r.tmdbId);
-
-        if (refs.length > 0) {
-          fetch(`${API_URL_BACKEND}/movies/bulk-statuses`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", ...h },
-            body: JSON.stringify({ refs }),
-          })
-            .then((r) => (r.ok ? r.json() : { statuses: {} }))
-            .then((d) => setRelatedStatuses(d.statuses || {}))
-            .catch(() => {});
-        }
-      })
-      .catch((err) => {
-        console.error(err);
-        setError("Не удалось загрузить информацию.");
-      })
-      .finally(() => setLoading(false));
-  }, [id, token, pathType]);
-
-  useEffect(() => {
-    if (!movie || movie.type !== "TV_SERIES" || !token) return;
-
-    (async () => {
-      try {
-        const h = { Authorization: `Bearer ${token}` };
-        const res = await fetch(
-          `${API_URL_BACKEND}/kinopoisk/tv/${id}/seasons`,
-          { headers: h },
-        );
-        const data = await res.json();
-        setEpisodes(data.episodes || []);
-
-        const wr = await fetch(
-          `${API_URL_BACKEND}/kinopoisk/tv/${id}/watched-episodes`,
-          { headers: h },
-        );
-        if (wr.ok) {
-          const wd = await wr.json();
-          const m = {};
-          wd.episodes?.forEach((e) => {
-            m[`${e.season_number}-${e.episode_number}`] = true;
-          });
-          setWatchedEpisodes(m);
-        }
-      } catch (err) {
-        console.error("Seasons:", err);
+  Promise.all([fetchMovie, fetchRelations, fetchSimilars, fetchStatus])
+    .then(([movieData, relData, simData, statusData]) => {
+      if (!movieData || !movieData.kinopoiskId) {
+        throw new Error("Не найдено");
       }
-    })();
-  }, [movie, id, token]);
 
-  const handleStatusChange = async (newStatus) => {
-    if (!token) return;
-    const prev = status;
-    setStatus(newStatus);
-    try {
-      const res = await fetch(`${API_URL_BACKEND}/movies/${pathType}/${id}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ status: newStatus }),
-      });
-      if (!res.ok) {
-        setStatus(prev);
-        const d = await res.json();
-        showError(d.error || "Не удалось сохранить");
-        return;
-      }
-      const data = await res.json();
-      if (data?.status && data.status !== newStatus) {
-        setStatus(data.status);
-      }
-    } catch {
-      setStatus(prev);
-      showError("Не удалось сохранить");
-    }
-  };
+      setMovie(movieData);
+      setStatus(statusData.status);
 
-  const handleToggleEpisode = async (seasonNumber, episodeNumber) => {
-    const key = `${seasonNumber}-${episodeNumber}`;
-    const isWatched = watchedEpisodes[key];
-    setWatchedEpisodes((p) => ({ ...p, [key]: !isWatched }));
-    try {
-      const res = await fetch(`${API_URL_BACKEND}/episodes/toggle`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          movieId: parseInt(id),
-          seasonNumber,
-          episodeNumber,
-          watched: !isWatched,
+      const rel = sortByYear(
+        (relData.items || []).filter(
+          (i) => i && RELATED_TYPES.includes(i.relationType),
+        ),
+      );
+
+      const sims = sortByYear(
+        Array.from(
+          new Map(
+            (simData.items || [])
+              .filter(Boolean)
+              .map((i) => [i.kinopoiskId, i]),
+          ).values(),
+        ),
+      );
+
+      setRelations(rel);
+      setSimilars(sims);
+
+      sessionStorage.setItem(
+        `movie-data-${pathType}-${id}`,
+        JSON.stringify({
+          movie: movieData,
+          relations: rel,
+          similars: sims,
+          status: statusData.status,
         }),
-      });
-      if (res.ok) {
-        const d = await res.json();
-        setStatus(d.newStatus);
-      }
-    } catch {
-      setWatchedEpisodes((p) => ({ ...p, [key]: isWatched }));
-    }
-  };
+      );
 
-  const handleMarkAllSeries = async () => {
-    const airedEps = episodes.filter((e) =>
-      e.release_date ? new Date(e.release_date) <= new Date() : false,
-    );
+      const refs = [...rel, ...sims]
+        .map((i) => ({
+          tmdbId: i.kinopoiskId,
+          type: i.type || "FILM",
+        }))
+        .filter((r) => r.tmdbId);
 
-    const unwatchedAiredEps = airedEps.filter(
-      (e) => !watchedEpisodes[`${e.season_number}-${e.episode_number}`],
-    );
-
-    if (unwatchedAiredEps.length === 0) return;
-
-    const bySeason = {};
-    unwatchedAiredEps.forEach((ep) => {
-      if (!bySeason[ep.season_number]) bySeason[ep.season_number] = [];
-      bySeason[ep.season_number].push(ep);
-    });
-
-    setWatchedEpisodes((prev) => {
-      const next = { ...prev };
-      airedEps.forEach((ep) => {
-        next[`${ep.season_number}-${ep.episode_number}`] = true;
-      });
-      return next;
-    });
-
-    try {
-      const requests = Object.keys(bySeason).map((seasonNum) => {
-        return fetch(`${API_URL_BACKEND}/episodes/bulk-toggle`, {
+      if (refs.length > 0) {
+        apiFetch("/movies/bulk-statuses", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({
-            movieId: parseInt(id),
-            seasonNumber: parseInt(seasonNum),
-            episodes: bySeason[seasonNum],
-            watched: true,
-          }),
-        });
-      });
-
-      await Promise.all(requests);
-      setStatus("watched");
-    } catch (err) {
+          body: JSON.stringify({ refs }),
+        })
+          .then((r) => (r.ok ? r.json() : { statuses: {} }))
+          .then((d) => setRelatedStatuses(d.statuses || {}))
+          .catch(() => {});
+      }
+    })
+    .catch((err) => {
       console.error(err);
-      showError("Не удалось отметить все серии");
-    }
-  };
+      setError("Не удалось загрузить информацию.");
+    })
+    .finally(() => setLoading(false));
+}, [id, token, pathType]);
 
-  const handleBulkToggleSeason = async (seasonNum, action) => {
-    const seasonEps = episodes.filter((e) => e.season_number === seasonNum);
-    const aired = seasonEps.filter((e) =>
-      e.release_date ? new Date(e.release_date) <= new Date() : false,
-    );
-    if (aired.length === 0) return;
+  useEffect(() => {
+  if (!movie || movie.type !== "TV_SERIES" || !token) return;
+
+  (async () => {
     try {
-      const res = await fetch(`${API_URL_BACKEND}/episodes/bulk-toggle`, {
+      const res = await apiFetch(`/kinopoisk/tv/${id}/seasons`);
+      const data = await res.json();
+
+      setEpisodes(data.episodes || []);
+
+      const wr = await apiFetch(
+        `/kinopoisk/tv/${id}/watched-episodes`,
+      );
+
+      if (wr.ok) {
+        const wd = await wr.json();
+        const m = {};
+
+        wd.episodes?.forEach((e) => {
+          m[`${e.season_number}-${e.episode_number}`] = true;
+        });
+
+        setWatchedEpisodes(m);
+      }
+    } catch (err) {
+      console.error("Seasons:", err);
+    }
+  })();
+}, [movie, id, token]);
+
+  const handleStatusChange = async (newStatus) => {
+  if (!token) return;
+
+  const prev = status;
+  setStatus(newStatus);
+
+  try {
+    const res = await apiFetch(`/movies/${pathType}/${id}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status: newStatus }),
+    });
+
+    if (!res.ok) {
+      setStatus(prev);
+      const d = await res.json();
+      showError(d.error || "Не удалось сохранить");
+      return;
+    }
+
+    const data = await res.json();
+
+    if (data?.status && data.status !== newStatus) {
+      setStatus(data.status);
+    }
+  } catch {
+    setStatus(prev);
+    showError("Не удалось сохранить");
+  }
+};
+
+  const handleToggleEpisode = async (seasonNumber, episodeNumber) => {
+  const key = `${seasonNumber}-${episodeNumber}`;
+  const isWatched = watchedEpisodes[key];
+
+  setWatchedEpisodes((p) => ({ ...p, [key]: !isWatched }));
+
+  try {
+    const res = await apiFetch("/episodes/toggle", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        movieId: parseInt(id),
+        seasonNumber,
+        episodeNumber,
+        watched: !isWatched,
+      }),
+    });
+
+    if (res.ok) {
+      const d = await res.json();
+      setStatus(d.newStatus);
+    } else {
+      setWatchedEpisodes((p) => ({ ...p, [key]: isWatched }));
+    }
+  } catch {
+    setWatchedEpisodes((p) => ({ ...p, [key]: isWatched }));
+  }
+};
+
+  const handleMarkAllSeries = async () => {
+  const airedEps = episodes.filter((e) =>
+    e.release_date ? new Date(e.release_date) <= new Date() : false,
+  );
+
+  const unwatchedAiredEps = airedEps.filter(
+    (e) => !watchedEpisodes[`${e.season_number}-${e.episode_number}`],
+  );
+
+  if (unwatchedAiredEps.length === 0) return;
+
+  const bySeason = {};
+
+  unwatchedAiredEps.forEach((ep) => {
+    if (!bySeason[ep.season_number]) bySeason[ep.season_number] = [];
+    bySeason[ep.season_number].push(ep);
+  });
+
+  setWatchedEpisodes((prev) => {
+    const next = { ...prev };
+
+    airedEps.forEach((ep) => {
+      next[`${ep.season_number}-${ep.episode_number}`] = true;
+    });
+
+    return next;
+  });
+
+  try {
+    const requests = Object.keys(bySeason).map((seasonNum) => {
+      return apiFetch("/episodes/bulk-toggle", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           movieId: parseInt(id),
-          seasonNumber: seasonNum,
-          episodes: aired,
-          watched: action === "watch",
+          seasonNumber: parseInt(seasonNum),
+          episodes: bySeason[seasonNum],
+          watched: true,
         }),
       });
-      if (res.ok) {
-        const d = await res.json();
-        setStatus(d.newStatus);
-        setWatchedEpisodes((prev) => {
-          const next = { ...prev };
-          aired.forEach((ep) => {
-            const k = `${ep.season_number}-${ep.episode_number}`;
-            if (action === "watch") next[k] = true;
-            else delete next[k];
-          });
-          return next;
+    });
+
+    await Promise.all(requests);
+    setStatus("watched");
+  } catch (err) {
+    console.error(err);
+    showError("Не удалось отметить все серии");
+  }
+};
+
+  const handleBulkToggleSeason = async (seasonNum, action) => {
+  const seasonEps = episodes.filter((e) => e.season_number === seasonNum);
+
+  const aired = seasonEps.filter((e) =>
+    e.release_date ? new Date(e.release_date) <= new Date() : false,
+  );
+
+  if (aired.length === 0) return;
+
+  try {
+    const res = await apiFetch("/episodes/bulk-toggle", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        movieId: parseInt(id),
+        seasonNumber: seasonNum,
+        episodes: aired,
+        watched: action === "watch",
+      }),
+    });
+
+    if (res.ok) {
+      const d = await res.json();
+
+      setStatus(d.newStatus);
+
+      setWatchedEpisodes((prev) => {
+        const next = { ...prev };
+
+        aired.forEach((ep) => {
+          const k = `${ep.season_number}-${ep.episode_number}`;
+
+          if (action === "watch") next[k] = true;
+          else delete next[k];
         });
-      }
-    } catch {
-      showError("Ошибка");
+
+        return next;
+      });
     }
-  };
+  } catch {
+    showError("Ошибка");
+  }
+};
 
   const toggleSeason = (n) => {
     setExpandedSeasons((p) => ({ ...p, [n]: !p[n] }));

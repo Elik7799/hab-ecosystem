@@ -1,11 +1,4 @@
-.yousium-login-main {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0 20px;
-}
-
-.yousium-login-form {
+.register-form {
   background-color: var(--middle);
   padding: 30px;
   border-radius: 20px;
@@ -13,35 +6,40 @@
   justify-content: center;
   align-items: start;
   flex-direction: column;
-  max-width: 400px;
-  gap: 30px;
+  max-width: 350px;
+  gap: 10px;
   width: 100%;
 }
 
-.yousium-login-title-block {
+.register-title-block {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   width: 100%;
-  gap: 10px;
+  gap: 5px;
 }
 
-.yousium-login-title {
+.register-title {
+  display: flex;
+  font-size: 27px;
+  font-weight: bold;
   color: var(--dop);
-  letter-spacing: 0;
-  font-size: 32px;
-  line-height: 1.2;
-  font-weight: 700;
+  text-align: center;
+  justify-content: center;
+  margin-bottom: 15px;
 }
-
-.yousium-login-subtitle {
+.register-subtitle {
   text-align: center;
   font-size: 14px;
   color: var(--gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 10px;
 }
 
-.yousium-login-row {
+.register-row {
   display: flex;
   justify-content: center;
   align-items: start;
@@ -50,76 +48,83 @@
   width: 100%;
 }
 
-.yousium-login-row-txt {
+.register-row-txt {
   font-size: 16px;
   color: var(--dop);
 }
 
-.yousium-login-row-inp {
+.register-row-inp {
   padding: 8px;
   border-radius: 16px;
   width: 100%;
   border: 1px solid var(--dop);
   color: var(--leader);
+  font-size: 16px;
 }
 
-.yousium-login-row-inp:focus {
+.register-row-inp:focus {
   background-color: var(--middle);
   color: var(--dop);
 }
 
-.yousium-login-error {
+.register-error {
   color: var(--error);
   font-size: 15px;
 }
 
-.yousium-login-btn {
+.register-btn {
   width: 100%;
   padding: 10px;
   font-size: 18px;
   border-radius: 12px;
-  background-color: var(--yousium);
-  color: white;
+  background-color: var(--leader);
+  color: var(--dop);
   margin-top: 20px;
 }
 
-.yousium-login-btn:disabled {
+.register-btn:disabled {
   opacity: 0.6;
   cursor: wait;
 }
 
-.yousium-login-switch {
+.register-switch {
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
   gap: 5px;
-  color: var(--dop);
+  color: var(--gray);
   width: 100%;
 }
 
-.yousium-login-switch-link {
-  color: var(--yousium);
+.register-switch-link {
+  color: var(--dop);
 }
 
-/* __________________________________________________________________________________________ */
-
 @media (max-width: 400px) {
-  .yousium-login-title {
+  .register-title {
     font-size: 24px;
   }
 
-  .yousium-login-subtitle {
+  .register-subtitle {
     font-size: 12px;
+  }
+
+  .register-btn {
+    font-size: 15px;
   }
 }
 
 @media (max-width: 335px) {
-  .yousium-login-title {
+  .register-title {
     font-size: 20px;
   }
 
-  .yousium-login-subtitle {
+  .register-subtitle {
     font-size: 10px;
+  }
+
+  .register-btn {
+    font-size: 12px;
   }
 }

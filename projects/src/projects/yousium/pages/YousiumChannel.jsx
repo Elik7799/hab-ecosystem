@@ -12,11 +12,10 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { useAuth } from "../../elysium/context/ElysiumAuthContext";
-import { showSuccess, showError, showInfo } from "../utils/yousiumToast";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
+import { showSuccess, showError, showInfo } from "../../../utils/Toast";
 
-const API_URL =
-  import.meta.env.VITE_API_URL || "https://hab-ecosystem.onrender.com/api";
 const MONTHS_PER_PAGE = 4;
 
 function notifyChannelsUpdated() {
@@ -75,14 +74,6 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
   const [markedIds, setMarkedIds] = useState(() => new Set());
   const [visibleMonthCount, setVisibleMonthCount] = useState(MONTHS_PER_PAGE);
 
-  const headers = useMemo(
-    () => ({
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    }),
-    [token],
-  );
-
   const markedCount = markedIds.size;
 
   const loadChannel = useCallback(async () => {
@@ -90,9 +81,8 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
       throw new Error("Не удалось определить ID YouTube-канала");
     }
 
-    const response = await fetch(
-      `${API_URL}/yousium/channel/${encodeURIComponent(channelId)}`,
-      { headers },
+    const response = await apiFetch(
+      `/yousium/channel/${encodeURIComponent(channelId)}`,
     );
 
     const data = await response.json().catch(() => ({}));
@@ -114,7 +104,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
             .map((video) => video.videoId),
       ),
     );
-  }, [channelId, headers]);
+  }, [channelId]);
 
   useEffect(() => {
     let active = true;
@@ -135,6 +125,13 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
       };
     }
 
+    if (!token) {
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
+
     setLoading(true);
     window.scrollTo(0, 0);
 
@@ -149,7 +146,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
     return () => {
       active = false;
     };
-  }, [channelId, loadChannel]);
+  }, [channelId, token, loadChannel]);
 
   const months = useMemo(() => {
     const groups = new Map();
@@ -167,11 +164,7 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
   const hasMoreMonths = visibleMonthCount < months.length;
 
   const apiAction = async (url, options = {}) => {
-    const response = await fetch(`${API_URL}${url}`, {
-      ...options,
-      headers,
-    });
-
+    const response = await apiFetch(url, options);
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
@@ -250,6 +243,9 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
         `/yousium/channel/${encodeURIComponent(channelId)}/status`,
         {
           method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
           body: JSON.stringify({ status: nextStatus }),
         },
       );
@@ -279,6 +275,9 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
         `/yousium/channel/${encodeURIComponent(channelId)}/videos/mark`,
         {
           method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
           body: JSON.stringify({ videoIds: ids, watched }),
         },
       );
@@ -337,6 +336,9 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
     }
   };
 
+  const allVideosMarked =
+    videos.length > 0 && videos.every((video) => markedIds.has(video.videoId));
+
   const markAllChannel = async () => {
     if (!channelId || busy) return;
 
@@ -375,9 +377,8 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
     setBusy(true);
 
     try {
-      const response = await fetch(
-        `${API_URL}/yousium/channel/${encodeURIComponent(channelId)}?pageToken=${encodeURIComponent(nextPageToken)}`,
-        { headers },
+      const response = await apiFetch(
+        `/yousium/channel/${encodeURIComponent(channelId)}?pageToken=${encodeURIComponent(nextPageToken)}`,
       );
 
       const data = await response.json().catch(() => ({}));
@@ -442,15 +443,12 @@ export default function YousiumChannel({ channelId: channelIdProp }) {
 
   if (!channel) return null;
 
-  const allVideosMarked =
-    videos.length > 0 && videos.every((video) => markedIds.has(video.videoId));
-
   return (
     <div className="yousium-channel-page">
       <button
         type="button"
         className="yousium-channel-back-link"
-        onClick={() => navigate(location.state?.from || "/yousium")}
+        onClick={goBack}
       >
         <ArrowLeft size={17} /> Назад
       </button>

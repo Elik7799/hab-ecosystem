@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useAuth } from "../context/ElysiumAuthContext";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
 import { getMovieName, getMoviePath } from "../../../utils/ElysiumMovieName";
-import { showSuccess, showError } from "../../../utils/ElysiumToast";
-import { useScrollRestore, scrollToTop } from "../../../utils/ElysiumScroll";
+import { showSuccess, showError } from "../../../utils/Toast";
+import { useScrollRestore, scrollToTop } from "../../../utils/Scroll";
 import {
   Check,
   ArrowDownUp,
@@ -14,7 +15,6 @@ import {
 } from "lucide-react";
 import ElysiumCardImage from "../components/ElysiumCardImage";
 
-const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
 const PAGE_SIZE = 10;
 
 const SESSION_KEY = "my-movies-session-active";
@@ -74,9 +74,8 @@ export default function ElysiumMyMovies() {
   const fetchMovies = async () => {
     if (!token) return;
     try {
-      const res = await fetch(`${API_URL_BACKEND}/users/me/watchlist`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await apiFetch("/users/me/watchlist");
+
       if (res.ok) {
         const data = await res.json();
         setMovies(data.movies || []);
@@ -90,41 +89,48 @@ export default function ElysiumMyMovies() {
 
   useEffect(() => {
     if (!token) return;
+
     if (restoredFromStorage.current) {
       restoredFromStorage.current = false;
       setLoading(false);
       return;
     }
+
     fetchMovies();
   }, [token]);
 
   useEffect(() => {
     localStorage.setItem(SORT_KEY, sortBy);
   }, [sortBy]);
+
   useEffect(() => {
     localStorage.setItem(MOVIES_KEY, JSON.stringify(movies));
   }, [movies]);
+
   useEffect(() => {
     localStorage.setItem(PAGE_KEY, String(page));
   }, [page]);
 
   const handleMarkWatched = async (movie) => {
     setUpdatingId(movie.kinopoiskId);
+
     try {
-      const res = await fetch(
-        `${API_URL_BACKEND}/movies/movie/${movie.kinopoiskId}`,
+      const res = await apiFetch(
+        `/movies/movie/${movie.kinopoiskId}`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ status: "watched" }),
         },
       );
+
       if (res.ok) {
         showSuccess(`«${getMovieName(movie)}» просмотрен`);
-        setMovies((p) => p.filter((m) => m.kinopoiskId !== movie.kinopoiskId));
+        setMovies((p) =>
+          p.filter((m) => m.kinopoiskId !== movie.kinopoiskId),
+        );
       } else {
         const d = await res.json();
         showError(d.error || "Ошибка");
@@ -138,21 +144,24 @@ export default function ElysiumMyMovies() {
 
   const handleRemove = async (movie) => {
     setRemovingId(movie.kinopoiskId);
+
     try {
-      const res = await fetch(
-        `${API_URL_BACKEND}/movies/movie/${movie.kinopoiskId}`,
+      const res = await apiFetch(
+        `/movies/movie/${movie.kinopoiskId}`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ status: "not_watched" }),
         },
       );
+
       if (res.ok) {
         showSuccess(`«${getMovieName(movie)}» убран из списка`);
-        setMovies((p) => p.filter((m) => m.kinopoiskId !== movie.kinopoiskId));
+        setMovies((p) =>
+          p.filter((m) => m.kinopoiskId !== movie.kinopoiskId),
+        );
       } else {
         const d = await res.json().catch(() => ({}));
         showError(d.error || "Ошибка");
@@ -175,22 +184,28 @@ export default function ElysiumMyMovies() {
     switch (sortBy) {
       case "added_desc":
         return (Number(b.watchlistId) || 0) - (Number(a.watchlistId) || 0);
+
       case "name_asc":
         return getMovieName(a).localeCompare(getMovieName(b), "ru");
+
       case "name_desc":
         return getMovieName(b).localeCompare(getMovieName(a), "ru");
+
       case "year_desc": {
         const d = (b.year || 0) - (a.year || 0);
         return d || getMovieName(a).localeCompare(getMovieName(b), "ru");
       }
+
       case "year_asc": {
         const d = (a.year || 0) - (b.year || 0);
         return d || getMovieName(a).localeCompare(getMovieName(b), "ru");
       }
+
       case "rating_desc": {
         const d = (b.ratingKinopoisk || 0) - (a.ratingKinopoisk || 0);
         return d || getMovieName(a).localeCompare(getMovieName(b), "ru");
       }
+
       default:
         return 0;
     }
@@ -198,6 +213,7 @@ export default function ElysiumMyMovies() {
 
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const pageClamped = Math.min(Math.max(1, page), totalPages);
+
   const pageItems = sorted.slice(
     (pageClamped - 1) * PAGE_SIZE,
     pageClamped * PAGE_SIZE,
@@ -216,10 +232,10 @@ export default function ElysiumMyMovies() {
 
   const refreshMovies = useCallback(async () => {
     if (!token) return;
+
     try {
-      const res = await fetch(`${API_URL_BACKEND}/users/me/watchlist`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await apiFetch("/users/me/watchlist");
+
       if (res.ok) {
         const data = await res.json();
         setMovies(data.movies || []);
@@ -243,8 +259,10 @@ export default function ElysiumMyMovies() {
     <div className="elysium-myMovies-body">
       <div className="elysium-myMovies-header-row">
         <span className="text-elysium-title">Мои фильмы</span>
+
         <div className="elysium-myMovies-sort">
           <ArrowDownUp size={16} />
+
           <select
             value={sortBy}
             onChange={(e) => handleSortChange(e.target.value)}
@@ -277,6 +295,7 @@ export default function ElysiumMyMovies() {
                 >
                   <ElysiumCardImage movie={movie} />
                 </Link>
+
                 <div className="elysium-myMovies-info">
                   <Link
                     to={getMoviePath(movie)}
@@ -284,23 +303,28 @@ export default function ElysiumMyMovies() {
                   >
                     {getMovieName(movie)}
                   </Link>
+
                   <div className="elysium-myMovies-meta">
                     <span className="text-elysium-year-horz">
                       {movie.year && movie.year !== 0 ? movie.year : "—"}
                     </span>
+
                     <span className="text-elysium-dop-horz">
                       {movie.filmLength ? `${movie.filmLength} мин` : "—"}
                     </span>
+
                     <span className="text-elysium-dop-horz elysium-myMovies-rating">
                       <Star size={12} />
                       {movie.ratingKinopoisk || "—"}
                     </span>
                   </div>
                 </div>
+
                 {(() => {
                   const isBusy =
                     updatingId === movie.kinopoiskId ||
                     removingId === movie.kinopoiskId;
+
                   return (
                     <div className="elysium-myMovies-btn-group">
                       <button
@@ -311,6 +335,7 @@ export default function ElysiumMyMovies() {
                       >
                         <X size={20} />
                       </button>
+
                       <button
                         className="elysium-myMovies-watched-btn"
                         onClick={() => handleMarkWatched(movie)}
@@ -336,9 +361,11 @@ export default function ElysiumMyMovies() {
               >
                 <ChevronLeft size={16} /> Назад
               </button>
+
               <span className="text-elysium-pagin-info">
                 {pageClamped} из {totalPages}
               </span>
+
               <button
                 type="button"
                 className="elysium-myMovies-page-btn"

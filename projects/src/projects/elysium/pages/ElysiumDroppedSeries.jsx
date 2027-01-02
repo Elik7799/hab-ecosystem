@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/ElysiumAuthContext";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
 import { getMovieName, getMoviePath } from "../../../utils/ElysiumMovieName";
-import { showSuccess, showError } from "../../../utils/ElysiumToast";
-import { useScrollRestore, scrollToTop } from "../../../utils/ElysiumScroll";
+import { showSuccess, showError } from "../../../utils/Toast";
+import { useScrollRestore, scrollToTop } from "../../../utils/Scroll";
 import {
   ArrowDownUp,
   Play,
@@ -13,7 +14,6 @@ import {
 } from "lucide-react";
 import ElysiumCardImage from "../components/ElysiumCardImage";
 
-const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
 const PAGE_SIZE = 10;
 
 const SORT_OPTIONS = [
@@ -69,6 +69,7 @@ export default function ElysiumDroppedSeries() {
   useEffect(() => {
     localStorage.setItem(SS.SORT, sortBy);
   }, [sortBy]);
+
   useEffect(() => {
     localStorage.setItem(SS.PAGE, String(page));
   }, [page]);
@@ -76,10 +77,10 @@ export default function ElysiumDroppedSeries() {
   const fetchSeries = async () => {
     if (!token) return;
     if (series.length === 0) setLoading(true);
+
     try {
-      const r = await fetch(`${API_URL_BACKEND}/users/me/dropped`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const r = await apiFetch("/users/me/dropped");
+
       if (r.ok) {
         const d = await r.json();
         const arr = d.series || [];
@@ -102,18 +103,16 @@ export default function ElysiumDroppedSeries() {
 
   const handleResume = async (show) => {
     setUpdatingId(show.kinopoiskId);
+
     try {
-      const r = await fetch(
-        `${API_URL_BACKEND}/movies/tv/${show.kinopoiskId}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ status: "watching" }),
+      const r = await apiFetch(`/movies/tv/${show.kinopoiskId}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({ status: "watching" }),
+      });
+
       if (r.ok) {
         showSuccess(`«${getMovieName(show)}» снова в «Смотрю»`);
         setSeries((prev) => {
@@ -205,6 +204,7 @@ export default function ElysiumDroppedSeries() {
           </select>
         </div>
       </div>
+
       {loading && series.length === 0 ? (
         <p className="elysium-dropppedSeries-empty">Загрузка...</p>
       ) : series.length === 0 ? (
@@ -225,6 +225,7 @@ export default function ElysiumDroppedSeries() {
                 >
                   <ElysiumCardImage movie={show} />
                 </Link>
+
                 <div className="elysium-dropppedSeries-info">
                   <Link
                     to={getMoviePath(show)}
@@ -232,12 +233,14 @@ export default function ElysiumDroppedSeries() {
                   >
                     {getMovieName(show)}
                   </Link>
+
                   <div className="elysium-dropppedSeries-meta-row">
                     {show.year ? (
                       <span className="text-elysium-year-horz">
                         {show.year}
                       </span>
                     ) : null}
+
                     {show.watchedCount > 0 && (
                       <span className="text-elysium-dop-horz">
                         (
@@ -249,6 +252,7 @@ export default function ElysiumDroppedSeries() {
                     )}
                   </div>
                 </div>
+
                 <button
                   className="elysium-dropppedSeries-start-btn"
                   onClick={() => handleResume(show)}
@@ -260,6 +264,7 @@ export default function ElysiumDroppedSeries() {
               </div>
             ))}
           </div>
+
           {totalPages > 1 && (
             <div className="elysium-dropppedSeries-pagination">
               <button
@@ -270,9 +275,11 @@ export default function ElysiumDroppedSeries() {
               >
                 <ChevronLeft size={16} /> Назад
               </button>
+
               <span className="text-elysium-pagin-info">
                 {pageClamped} из {totalPages}
               </span>
+
               <button
                 type="button"
                 className="elysium-dropppedSeries-page-btn"

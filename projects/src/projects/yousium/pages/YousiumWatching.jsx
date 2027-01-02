@@ -17,11 +17,9 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-import { useAuth } from "../../elysium/context/ElysiumAuthContext";
-import { showSuccess, showError } from "../utils/yousiumToast";
-
-const API_URL =
-  import.meta.env.VITE_API_URL || "https://hab-ecosystem.onrender.com/api";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
+import { showSuccess, showError } from "../../../utils/Toast";
 
 const PAGE_SIZE = 10;
 
@@ -220,11 +218,7 @@ export default function YousiumWatching({ hidden = false }) {
           sort: sortBy,
         });
 
-        const response = await fetch(`${API_URL}/yousium/watching?${params}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const response = await apiFetch(`/yousium/watching?${params}`);
 
         const data = await response.json();
 
@@ -386,12 +380,11 @@ export default function YousiumWatching({ hidden = false }) {
     if (!channel.nextVideoId || !token) return;
 
     try {
-      const response = await fetch(
-        `${API_URL}/yousium/channel/${encodeURIComponent(channel.channelId)}/videos/mark`,
+      const response = await apiFetch(
+        `/yousium/channel/${encodeURIComponent(channel.channelId)}/videos/mark`,
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
           body: JSON.stringify({

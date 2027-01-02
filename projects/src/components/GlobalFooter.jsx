@@ -17,7 +17,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-import { useAuth } from "../projects/elysium/context/ElysiumAuthContext";
+import { useAuth } from "../context/AuthContext";
 import { getPageInfo } from "../projects";
 
 /* ============================================================
@@ -134,28 +134,21 @@ function ElysiumFooterContent({ page }) {
             <ChevronDown className="global-footer-chevron" />
           </div>
         </button>
-        {openDropdown === "series" && (
-          <div className="global-footer-dropdown-menu">
-            <NavLink
-              to="/elysium/my-series"
-              className="global-footer-dropdown-item"
-            >
-              <Tv size={16} /> Смотрю
-            </NavLink>
-            <NavLink
-              to="/elysium/planned-series"
-              className="global-footer-dropdown-item"
-            >
-              <Bookmark size={16} /> Буду смотреть
-            </NavLink>
-            <NavLink
-              to="/elysium/dropped-series"
-              className="global-footer-dropdown-item"
-            >
-              <PauseCircle size={16} /> Перестал
-            </NavLink>
-          </div>
-        )}
+
+        <div
+          className={`global-footer-dropdown-menu ${openDropdown === "series" ? "is-open" : ""
+            }`}
+        >
+          <NavLink to="/elysium/my-series" className="global-footer-dropdown-item">
+            <Tv size={16} /> Смотрю
+          </NavLink>
+          <NavLink to="/elysium/planned-series" className="global-footer-dropdown-item">
+            <Bookmark size={16} /> Буду смотреть
+          </NavLink>
+          <NavLink to="/elysium/dropped-series" className="global-footer-dropdown-item">
+            <PauseCircle size={16} /> Перестал
+          </NavLink>
+        </div>
       </div>
 
       <NavLink
@@ -188,36 +181,26 @@ function ElysiumFooterContent({ page }) {
             <ChevronDown className="global-footer-chevron" />
           </div>
         </button>
-        {openDropdown === "social" && (
-          <div className="global-footer-dropdown-menu global-footer-dropdown-menu-right">
-            <NavLink
-              to="/elysium/friends"
-              className="global-footer-dropdown-item"
-            >
-              <Users size={16} /> Друзья
-            </NavLink>
-            <NavLink
-              to="/elysium/match"
-              className="global-footer-dropdown-item"
-            >
-              <Cinema size={16} /> Кино-Подбор
-            </NavLink>
-            <div className="global-footer-dropdown-divider" />
-            <NavLink
-              to="/elysium/import"
-              className="global-footer-dropdown-item"
-            >
-              <Import size={16} /> Импорт
-            </NavLink>
-            <div className="global-footer-dropdown-divider" />
-            <NavLink
-              to="/elysium/profile"
-              className="global-footer-dropdown-item"
-            >
-              <User size={16} /> Профиль
-            </NavLink>
-          </div>
-        )}
+
+        <div
+          className={`global-footer-dropdown-menu global-footer-dropdown-menu-right ${openDropdown === "social" ? "is-open" : ""
+            }`}
+        >
+          <NavLink to="/elysium/friends" className="global-footer-dropdown-item">
+            <Users size={16} /> Друзья
+          </NavLink>
+          <NavLink to="/elysium/match" className="global-footer-dropdown-item">
+            <Cinema size={16} /> Кино-Подбор
+          </NavLink>
+          <div className="global-footer-dropdown-divider" />
+          <NavLink to="/elysium/import" className="global-footer-dropdown-item">
+            <Import size={16} /> Импорт
+          </NavLink>
+          <div className="global-footer-dropdown-divider" />
+          <NavLink to="/elysium/profile" className="global-footer-dropdown-item">
+            <User size={16} /> Профиль
+          </NavLink>
+        </div>
       </div>
     </>
   );

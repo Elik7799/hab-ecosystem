@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Sun, Moon, LogOut, User } from "lucide-react";
+import { Sun, Moon, LogOut, User, LogIn } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { getPageInfo } from "../projects";
-import { useAuth } from "../projects/elysium/context/ElysiumAuthContext";
+import { useAuth } from "../context/AuthContext";
 
 const HIDE_AFTER = 50;
 const SCROLL_THRESHOLD = 5;
@@ -71,7 +71,9 @@ export default function GlobalHeader() {
 
   const handleLogout = () => {
     logout();
-    navigate("/lmsium/login");
+  };
+  const handleLogin = () => {
+    navigate("/login");
   };
 
   const displayName = user?.name
@@ -113,7 +115,19 @@ export default function GlobalHeader() {
               <span>Выйти</span>
             </button>
           </>
-        ) : null}
+        ) : (
+          <>
+                        <button
+              type="button"
+              className="global-header-logout"
+              onClick={handleLogin}
+              role="menuitem"
+            >
+              <LogIn size={17} />
+              <span>Войти</span>
+            </button>
+          </>
+        )}
 
         <button
           type="button"

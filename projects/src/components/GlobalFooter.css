@@ -23,7 +23,6 @@
   display: flex;
   justify-content: space-around;
   align-items: center;
-  gap: 20px;
 }
 
 .global-footer-button {
@@ -104,6 +103,10 @@
   padding: 5px 20px;
 }
 
+.global-footer-button.active .global-footer-chevron {
+  transform: rotate(180deg);
+}
+
 /* Контент поверх стекла */
 .global-footer > :not(.global-footer-indicator) {
   position: relative;
@@ -147,29 +150,54 @@
   position: absolute;
   bottom: calc(100% + 10px);
   left: 50%;
-  transform: translateX(-50%);
-  background: var(--middle);
-  border: 1px solid var(--dop);
-  border-radius: 12px;
-  box-shadow: 0 -4px 16px var(--main-color);
+  transform-origin: bottom center;
+  will-change: transform, opacity;
+
+  background: color-mix(in srgb, var(--middle) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dop) 20%, transparent);
+  border-radius: 14px;
+  box-shadow:
+    0 -8px 28px rgba(0, 0, 0, 0.45),
+    0 0 0 1px color-mix(in srgb, var(--dop) 8%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
   display: flex;
   flex-direction: column;
   min-width: 180px;
   z-index: 200;
-  animation: dropdownFadeIn 0.2s ease;
   padding: 5px 0;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 8px) scale(0.96);
+
+  transition:
+    opacity 0.18s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.32s;
 }
 
-@keyframes dropdownFadeIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 10px);
-  }
+.global-footer-dropdown-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0) scale(1);
+  transition:
+    opacity 0.18s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
 
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
+.global-footer-dropdown-menu-right {
+  left: auto;
+  right: 0;
+  transform-origin: bottom right;
+  transform: translateY(8px) scale(0.96);
+}
+
+.global-footer-dropdown-menu-right.is-open {
+  transform: translateY(0) scale(1);
 }
 
 .global-footer-dropdown-item {
@@ -195,25 +223,6 @@
 .global-footer-dropdown-item.active {
   background: color-mix(in srgb, var(--main-color) 10%, transparent);
   color: var(--main-color);
-}
-
-.global-footer-dropdown-menu-right {
-  left: auto;
-  right: 0;
-  transform: none;
-  animation: dropdownFadeInRight 0.2s ease;
-}
-
-@keyframes dropdownFadeInRight {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .global-footer-dropdown-divider {

@@ -1,11 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/ElysiumAuthContext";
-import { useSocket } from "../context/ElysiumSocketContext";
-import { showSuccess, showError } from "../../../utils/ElysiumToast";
-import { useScrollRestore } from "../../../utils/ElysiumScroll";
-
-const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
+import { useSocket } from "../../../context/SocketContext";
+import { showSuccess, showError } from "../../../utils/Toast";
+import { useScrollRestore } from "../../../utils/Scroll";
 
 let cachedSearch = {
   searchName: "",
@@ -13,7 +12,7 @@ let cachedSearch = {
 };
 
 export default function ElysiumFriends() {
-  const { token, user: currentUser } = useAuth();
+  const { token } = useAuth();
   const { socket, onlineUsers } = useSocket();
 
   const [friends, setFriends] = useState([]);
@@ -41,13 +40,18 @@ export default function ElysiumFriends() {
 
   const loadFriends = useCallback(async () => {
     if (!token) return;
+
     try {
-      const res = await fetch(`${API_URL_BACKEND}/friends`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await apiFetch("/friends");
+
+      if (!res.ok) {
+        throw new Error("Не удалось загрузить друзей");
+      }
+
       const data = await res.json();
       setFriends(data.friends || []);
       setRequests(data.requests || []);
+      setError("");
     } catch (err) {
       console.error(err);
       setError("Не удалось загрузить друзей");
@@ -62,8 +66,11 @@ export default function ElysiumFriends() {
 
   useEffect(() => {
     if (!socket) return;
+
     const handleUpdate = () => loadFriends();
+
     socket.on("friends:updated", handleUpdate);
+
     return () => socket.off("friends:updated", handleUpdate);
   }, [socket, loadFriends]);
 
@@ -78,17 +85,19 @@ export default function ElysiumFriends() {
     }
 
     setSearching(true);
+
     try {
-      const res = await fetch(
-        `${API_URL_BACKEND}/users/search?name=${encodeURIComponent(searchName)}`,
-        { headers: { Authorization: `Bearer ${token}` } },
+      const res = await apiFetch(
+        `/users/search?name=${encodeURIComponent(searchName)}`,
       );
+
       const data = await res.json();
 
       if (!res.ok) {
         setSearchError(data.error || "Пользователь не найден");
         return;
       }
+
       setSearchResult(data);
     } catch (err) {
       setSearchError("Ошибка поиска");
@@ -100,16 +109,16 @@ export default function ElysiumFriends() {
 
   const handleAddFriend = async (user) => {
     try {
-      const res = await fetch(`${API_URL_BACKEND}/friends`, {
+      const res = await apiFetch("/friends", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ friendId: user.id }),
       });
 
       const data = await res.json();
+
       if (!res.ok) {
         showError(data.error || "Ошибка отправки");
         return;
@@ -131,11 +140,12 @@ export default function ElysiumFriends() {
 
   const handleAccept = async (request) => {
     try {
-      const res = await fetch(
-        `${API_URL_BACKEND}/friends/${request.friendship_id}`,
-        { method: "PATCH", headers: { Authorization: `Bearer ${token}` } },
-      );
+      const res = await apiFetch(`/friends/${request.friendship_id}`, {
+        method: "PATCH",
+      });
+
       if (!res.ok) throw new Error("Ошибка");
+
       showSuccess("Заявка принята");
       loadFriends();
     } catch (err) {
@@ -146,11 +156,12 @@ export default function ElysiumFriends() {
 
   const handleDecline = async (request) => {
     try {
-      const res = await fetch(
-        `${API_URL_BACKEND}/friends/${request.friendship_id}`,
-        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } },
-      );
+      const res = await apiFetch(`/friends/${request.friendship_id}`, {
+        method: "DELETE",
+      });
+
       if (!res.ok) throw new Error("Ошибка");
+
       showSuccess("Заявка отклонена");
       loadFriends();
     } catch (err) {
@@ -161,12 +172,14 @@ export default function ElysiumFriends() {
 
   const handleRemove = async (friend) => {
     if (!confirm("Удалить из друзей?")) return;
+
     try {
-      const res = await fetch(
-        `${API_URL_BACKEND}/friends/${friend.friendship_id}`,
-        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } },
-      );
+      const res = await apiFetch(`/friends/${friend.friendship_id}`, {
+        method: "DELETE",
+      });
+
       if (!res.ok) throw new Error("Ошибка");
+
       showSuccess("Удалено из друзей");
       loadFriends();
     } catch (err) {
@@ -188,10 +201,12 @@ export default function ElysiumFriends() {
   return (
     <div className="elysium-friends-body">
       <span className="text-elysium-title">Друзья</span>
+
       {error && <p className="elysium-friends-error">{error}</p>}
 
       <div className="elysium-friends-search">
         <span className="text-elysium-subtitle">Найти друзей</span>
+
         <form className="elysium-friends-searchform" onSubmit={handleSearch}>
           <input
             type="text"
@@ -200,6 +215,7 @@ export default function ElysiumFriends() {
             value={searchName}
             onChange={(e) => setSearchName(e.target.value)}
           />
+
           <button
             type="submit"
             className="elysium-friends-searchbtn"
@@ -220,10 +236,12 @@ export default function ElysiumFriends() {
               >
                 @{searchResult.name}
               </Link>
+
               {isOnline(searchResult.id) && (
                 <span className="elysium-friends-online-dot" title="Онлайн" />
               )}
             </div>
+
             <button
               className="elysium-friends-action elysium-friends-actionprimary"
               onClick={() => handleAddFriend(searchResult)}
@@ -240,6 +258,7 @@ export default function ElysiumFriends() {
             Заявки{" "}
             <span className="elysium-friends-count">{requests.length}</span>
           </span>
+
           <div className="elysium-friends-list">
             {requests.map((request) => (
               <div key={request.friendship_id} className="elysium-friends-card">
@@ -250,6 +269,7 @@ export default function ElysiumFriends() {
                   >
                     @{request.name}
                   </Link>
+
                   {isOnline(request.id) && (
                     <span
                       className="elysium-friends-online-dot"
@@ -257,6 +277,7 @@ export default function ElysiumFriends() {
                     />
                   )}
                 </div>
+
                 <div className="elysium-friends-actions">
                   <button
                     className="elysium-friends-actionprimary"
@@ -264,6 +285,7 @@ export default function ElysiumFriends() {
                   >
                     Принять
                   </button>
+
                   <button
                     className="elysium-friends-actionsecondary"
                     onClick={() => handleDecline(request)}
@@ -298,6 +320,7 @@ export default function ElysiumFriends() {
                   >
                     @{friend.name}
                   </Link>
+
                   {isOnline(friend.id) && (
                     <span
                       className="elysium-friends-online-dot"
@@ -305,6 +328,7 @@ export default function ElysiumFriends() {
                     />
                   )}
                 </div>
+
                 <button
                   className="elysium-friends-actiondanger"
                   onClick={() => handleRemove(friend)}

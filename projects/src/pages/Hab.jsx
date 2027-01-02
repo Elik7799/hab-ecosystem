@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PROJECTS } from "../projects";
-import "./Hab.css";
-import "./HabMobile.css";
-
-const API_URL_BACKEND = "https://hab-ecosystem.onrender.com/api";
+import { apiFetch } from "../api/client";
 
 function Hab() {
   const navigate = useNavigate();
@@ -28,7 +25,7 @@ function Hab() {
     setError("");
 
     try {
-      const response = await fetch(`${API_URL_BACKEND}/feedback`, {
+      const response = await apiFetch("/feedback", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

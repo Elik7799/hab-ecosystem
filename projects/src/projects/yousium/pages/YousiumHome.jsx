@@ -20,10 +20,9 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-import { useAuth } from "../../elysium/context/ElysiumAuthContext";
-
-const API_URL =
-  import.meta.env.VITE_API_URL || "https://hab-ecosystem.onrender.com/api";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
+import { scrollToTop, useScrollRestore } from "../../../utils/Scroll";
 
 const SCROLL_STORAGE_KEY = "yousium-home-scroll";
 const PAGE_STORAGE_KEY = "yousium-home-page";
@@ -143,6 +142,20 @@ export default function YousiumHome({ hidden = false }) {
     return Number.isInteger(stored) && stored > 0 ? stored : 1;
   });
 
+  const isHome =
+    location.pathname === "/yousium" ||
+    location.pathname === "/yousium/";
+
+  useScrollRestore(
+    SCROLL_STORAGE_KEY,
+    isHome && !loadingChannels && channels.length > 0,
+    {
+      selector: ".yousium-main",
+      enabled: isHome && !hidden,
+      restoreKey: location.key,
+    },
+  );
+
   const loadSavedChannels = useCallback(
     async ({ silent = false } = {}) => {
       if (!token) {
@@ -155,11 +168,7 @@ export default function YousiumHome({ hidden = false }) {
       }
 
       try {
-        const response = await fetch(`${API_URL}/yousium/channels`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const response = await apiFetch("/yousium/channels");
 
         const data = await response.json();
 
@@ -203,7 +212,9 @@ export default function YousiumHome({ hidden = false }) {
   // Событие отправляет страница канала после успешного ответа сервера.
   useEffect(() => {
     const refresh = () => loadSavedChannels({ silent: true });
+
     window.addEventListener("yousium:channels-updated", refresh);
+
     return () =>
       window.removeEventListener("yousium:channels-updated", refresh);
   }, [loadSavedChannels]);
@@ -222,6 +233,7 @@ export default function YousiumHome({ hidden = false }) {
 
     const scroller = document.querySelector(".yousium-main");
     if (!scroller) return undefined;
+
     scroller.addEventListener("scroll", saveScroll, { passive: true });
 
     return () => {
@@ -240,9 +252,11 @@ export default function YousiumHome({ hidden = false }) {
 
     if (channels.length === 0) {
       sessionStorage.setItem(SCROLL_STORAGE_KEY, "0");
+
       document
         .querySelector(".yousium-main")
         ?.scrollTo({ top: 0, left: 0, behavior: "instant" });
+
       return undefined;
     }
 
@@ -283,11 +297,15 @@ export default function YousiumHome({ hidden = false }) {
   useEffect(() => {
     const term = query.trim();
 
-    if (term.length < 2) {
+    if (term.length < 2 || !token) {
       requestId.current += 1;
       setResults([]);
       setSearching(false);
-      setError("");
+
+      if (term.length < 2) {
+        setError("");
+      }
+
       return undefined;
     }
 
@@ -299,13 +317,8 @@ export default function YousiumHome({ hidden = false }) {
 
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch(
-          `${API_URL}/yousium/search?query=${encodeURIComponent(term)}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
+        const response = await apiFetch(
+          `/yousium/search?query=${encodeURIComponent(term)}`,
         );
 
         const data = await response.json();
@@ -334,6 +347,7 @@ export default function YousiumHome({ hidden = false }) {
 
   const isSearching = query.trim().length >= 2;
   const totalPages = Math.max(1, Math.ceil(channels.length / PAGE_SIZE));
+
   const visibleChannels = channels.slice(
     (page - 1) * PAGE_SIZE,
     page * PAGE_SIZE,
@@ -341,13 +355,19 @@ export default function YousiumHome({ hidden = false }) {
 
   useEffect(() => {
     if (page > totalPages) setPage(totalPages);
-    localStorage.setItem(PAGE_STORAGE_KEY, String(Math.min(page, totalPages)));
+
+    localStorage.setItem(
+      PAGE_STORAGE_KEY,
+      String(Math.min(page, totalPages)),
+    );
   }, [page, totalPages]);
 
   const changePage = (nextPage) => {
     const safePage = Math.max(1, Math.min(totalPages, nextPage));
+
     setPage(safePage);
     sessionStorage.setItem(SCROLL_STORAGE_KEY, "0");
+
     document
       .querySelector(".yousium-main")
       ?.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -387,6 +407,7 @@ export default function YousiumHome({ hidden = false }) {
             <h2>Результаты поиска</h2>
             <span>{searching ? "Ищем…" : `${results.length} найдено`}</span>
           </div>
+
           {searching ? (
             <div className="yousium-home-empty-state">
               <div className="yousium-home-spinner" />
@@ -455,9 +476,11 @@ export default function YousiumHome({ hidden = false }) {
               >
                 <ChevronLeft size={17} /> Назад
               </button>
+
               <span>
                 {page} из {totalPages}
               </span>
+
               <button
                 type="button"
                 onClick={() => changePage(page + 1)}

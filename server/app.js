@@ -1,11 +1,13 @@
+
 const express = require("express");
 const cors = require("cors");
 const { Pool } = require("pg");
 const http = require("http");
 const { Server } = require("socket.io");
 
-const authMiddleware = require("./middleware/auth.middleware");
+const createAuthMiddleware = require("./middleware/auth.middleware");
 const configureSocket = require("./socket");
+
 const createTmdbService = require("./services/tmdb.service");
 const createSeriesService = require("./services/series.service");
 const createYoutubeService = require("./services/youtube.service");
@@ -27,9 +29,42 @@ const registerLMSiumRoutes = require("./routes/lmsium.routes");
 function createApp() {
   const app = express();
 
-  app.use(cors());
-  app.use(express.json());
+  // Render работает за reverse proxy.
+  app.set("trust proxy", 1);
 
+  // Разрешённые frontend origins.
+  const allowedOrigins = (
+    process.env.CORS_ORIGINS ||
+    process.env.FRONTEND_ORIGIN ||
+    "https://hab-ecosystem.vercel.app,http://localhost:5173"
+  )
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
+  const corsOptions = {
+    origin(origin, callback) {
+      // Разрешаем запросы без Origin, например health checks.
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      const normalizedOrigin = origin.replace(/\/+$/, "");
+
+      if (allowedOrigins.includes(normalizedOrigin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("CORS_ORIGIN_NOT_ALLOWED"));
+    },
+
+    credentials: true,
+  };
+
+  app.use(cors(corsOptions));
+  app.use(express.json({ limit: "2mb" }));
+
+  // PostgreSQL.
   const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
     ssl:
@@ -38,17 +73,22 @@ function createApp() {
         : { rejectUnauthorized: false },
   });
 
+  // Общая проверка access token и активной сессии.
+  const authMiddleware = createAuthMiddleware({ pool });
+
+  // HTTP и Socket.IO.
   const httpServer = http.createServer(app);
 
   const io = new Server(httpServer, {
-    cors: {
-      origin: process.env.SOCKET_CORS_ORIGIN || "*",
-      credentials: true,
-    },
+    cors: corsOptions,
   });
 
-  const { onlineUsers } = configureSocket({ io, pool });
+  const { onlineUsers } = configureSocket({
+    io,
+    pool,
+  });
 
+  // Сервисы.
   const tmdb = createTmdbService({ pool });
 
   const series = createSeriesService({
@@ -58,6 +98,7 @@ function createApp() {
 
   const youtube = createYoutubeService();
 
+  // Общие зависимости для маршрутов.
   const common = {
     app,
     pool,
@@ -69,6 +110,7 @@ function createApp() {
     youtube,
   };
 
+  // API routes.
   registerAuthRoutes(common);
   registerImportRoutes(common);
   registerCatalogRoutes(common);
@@ -80,18 +122,41 @@ function createApp() {
   registerYousiumRoutes(common);
   registerLMSiumRoutes(common);
 
+  // Health check.
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true });
   });
 
+  // JSON-обработка ошибок, включая ошибки CORS.
+  app.use((err, _req, res, _next) => {
+    if (err.message === "CORS_ORIGIN_NOT_ALLOWED") {
+      return res.status(403).json({
+        error: "Источник запроса не разрешён.",
+      });
+    }
+
+    console.error("Server error:", err);
+
+    return res.status(500).json({
+      error: "Внутренняя ошибка сервера.",
+    });
+  });
+
+  // Фоновые задачи.
   const maintenanceJobs = createMaintenanceJobs({
     pool,
     upsertTmdbMovie: tmdb.upsertTmdbMovie,
     recalcStatusesForSeries: series.recalcStatusesForSeries,
   });
 
-  const yousiumJobs = createYousiumBackgroundUpdater({ pool, youtube });
-  const lmsiumJobs = createLMSiumEventCleanup({ pool });
+  const yousiumJobs = createYousiumBackgroundUpdater({
+    pool,
+    youtube,
+  });
+
+  const lmsiumJobs = createLMSiumEventCleanup({
+    pool,
+  });
 
   const jobs = {
     ...maintenanceJobs,
@@ -99,7 +164,13 @@ function createApp() {
     ...lmsiumJobs,
   };
 
-  return { app, httpServer, pool, io, jobs };
+  return {
+    app,
+    httpServer,
+    pool,
+    io,
+    jobs,
+  };
 }
 
 module.exports = { createApp };

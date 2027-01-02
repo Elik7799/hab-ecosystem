@@ -1,8 +1,10 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { showSuccess, showError } from "../../../utils/ElysiumToast";
+import { registerRequest } from "../api/client";
+import { showSuccess, showError } from "../utils/Toast";
 
-export default function ElysiumRegister() {
+export default function Register() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -18,8 +20,17 @@ export default function ElysiumRegister() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: "" }));
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
+
     setServerError("");
   };
 
@@ -28,15 +39,17 @@ export default function ElysiumRegister() {
 
     if (!formData.name.trim()) {
       newErrors.name = "Введите ник";
-    } else if (formData.name.length < 3) {
+    } else if (formData.name.trim().length < 3) {
       newErrors.name = "Ник должен быть минимум 3 символа";
-    } else if (!/^[a-zA-Z0-9_]+$/.test(formData.name)) {
+    } else if (!/^[a-zA-Z0-9_]+$/.test(formData.name.trim())) {
       newErrors.name = "Только латиница, цифры и _";
     }
 
     if (!formData.email.trim()) {
       newErrors.email = "Введите email";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
+    ) {
       newErrors.email = "Некорректный email";
     }
 
@@ -57,6 +70,7 @@ export default function ElysiumRegister() {
     e.preventDefault();
 
     const newErrors = validate();
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -66,56 +80,48 @@ export default function ElysiumRegister() {
     setServerError("");
 
     try {
-      const res = await fetch(
-        "https://hab-ecosystem.onrender.com/api/register",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: formData.name,
-            email: formData.email,
-            password: formData.password,
-          }),
-        },
+      await registerRequest(
+        formData.name.trim(),
+        formData.email.trim(),
+        formData.password,
       );
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        setServerError(data.error || "Ошибка регистрации");
-        showError(data.error || "Ошибка регистрации");
-        return;
-      }
-
       showSuccess("Аккаунт создан! Войдите.");
-      navigate("/elysium/login");
+
+      navigate("/login", { replace: true });
     } catch (err) {
-      setServerError("Не удалось подключиться к серверу");
-      showError("Не удалось подключиться к серверу");
-      console.error(err);
+      const message =
+        err.message === "Failed to fetch"
+          ? "Не удалось подключиться к серверу"
+          : err.message || "Ошибка регистрации";
+
+      setServerError(message);
+      showError(message);
+
+      console.error("Registration error:", err);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="elysium-register-main">
+    <div className="global-app">
       <form
-        className="elysium-register-form"
+        className="register-form"
         onSubmit={handleSubmit}
         noValidate
       >
-        <div className="elysium-register-title-block">
-          <span className="text-elysium-title">Регистрация</span>
-          <span className="text-elysium-subsubtitle">
+        <div className="register-title-block">
+          <span className="register-title">Регистрация</span>
+          <span className="register-subtitle">
             Создайте общий аккаунт HAB
           </span>
         </div>
 
-        <label className="elysium-register-row">
-          <span className="elysium-register-row-txt">Ник</span>
+        <label className="register-row">
+          <span className="register-row-txt">Ник</span>
           <input
-            className="elysium-register-row-inp"
+            className="register-row-inp"
             name="name"
             type="text"
             autoComplete="username"
@@ -125,13 +131,14 @@ export default function ElysiumRegister() {
             required
           />
           {errors.name && (
-            <small className="elysium-register-error">{errors.name}</small>
+            <small className="register-error">{errors.name}</small>
           )}
         </label>
-        <label className="elysium-register-row">
-          <span className="elysium-register-row-txt">Электронная почта</span>
+
+        <label className="register-row">
+          <span className="register-row-txt">Электронная почта</span>
           <input
-            className="elysium-register-row-inp"
+            className="register-row-inp"
             name="email"
             type="email"
             autoComplete="email"
@@ -141,13 +148,14 @@ export default function ElysiumRegister() {
             required
           />
           {errors.email && (
-            <small className="elysium-register-error">{errors.email}</small>
+            <small className="register-error">{errors.email}</small>
           )}
         </label>
-        <label className="elysium-register-row">
-          <span className="elysium-register-row-txt">Пароль</span>
+
+        <label className="register-row">
+          <span className="register-row-txt">Пароль</span>
           <input
-            className="elysium-register-row-inp"
+            className="register-row-inp"
             name="password"
             type="password"
             autoComplete="new-password"
@@ -157,13 +165,14 @@ export default function ElysiumRegister() {
             required
           />
           {errors.password && (
-            <small className="elysium-register-error">{errors.password}</small>
+            <small className="register-error">{errors.password}</small>
           )}
         </label>
-        <label className="elysium-register-row">
-          <span className="elysium-register-row-txt">Повторите пароль</span>
+
+        <label className="register-row">
+          <span className="register-row-txt">Повторите пароль</span>
           <input
-            className="elysium-register-row-inp"
+            className="register-row-inp"
             name="confirmPassword"
             type="password"
             autoComplete="new-password"
@@ -173,25 +182,27 @@ export default function ElysiumRegister() {
             required
           />
           {errors.confirmPassword && (
-            <small className="elysium-register-error">
+            <small className="register-error">
               {errors.confirmPassword}
             </small>
           )}
         </label>
 
-        {serverError && <p className="elysium-register-error">{serverError}</p>}
+        {serverError && (
+          <p className="register-error">{serverError}</p>
+        )}
 
         <button
-          className="elysium-register-btn"
+          className="register-btn"
           type="submit"
           disabled={loading}
         >
           {loading ? "Создаём аккаунт…" : "Зарегистрироваться"}
         </button>
 
-        <p className="elysium-register-switch">
+        <p className="register-switch">
           Уже есть аккаунт?{" "}
-          <Link to="/elysium/login" className="elysium-register-switch-link">
+          <Link to="/login" className="register-switch-link">
             Войти
           </Link>
         </p>

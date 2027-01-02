@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
-import { useAuth } from "../../elysium/context/ElysiumAuthContext";
+import { useAuth } from "../../../context/AuthContext";
+import { apiFetch } from "../../../api/client";
 import "./LMSiumSchedule.css";
-
-const API_URL =
-  import.meta.env.VITE_API_URL || "https://hab-ecosystem.onrender.com/api";
 
 const MONTHS = [
   "Январь",
@@ -182,13 +180,8 @@ export default function LMSiumSchedule() {
     );
 
     try {
-      const response = await fetch(
-        `${API_URL}/lmsium/events?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
+      const response = await apiFetch(
+        `/lmsium/events?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`,
       );
 
       const data = await response.json();
@@ -222,11 +215,7 @@ export default function LMSiumSchedule() {
 
     const loadFriends = async () => {
       try {
-        const response = await fetch(`${API_URL}/friends`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const response = await apiFetch("/friends");
 
         const data = await response.json();
 
@@ -394,6 +383,7 @@ export default function LMSiumSchedule() {
       setError("Проверьте дату и время события");
       return;
     }
+
     if (endsAt <= startsAt) endsAt.setDate(endsAt.getDate() + 1);
 
     const isEditing = editingEventId !== null;
@@ -431,6 +421,7 @@ export default function LMSiumSchedule() {
           Number(endTime.slice(0, 2)),
           Number(endTime.slice(3, 5)),
         );
+
         dates.push({
           startsAt: occurrenceStart.toISOString(),
           endsAt: occurrenceEnd.toISOString(),
@@ -450,6 +441,7 @@ export default function LMSiumSchedule() {
             nextMonth.getMonth() + 1,
             0,
           ).getDate();
+
           while (targetDay > daysInMonth) {
             nextMonth.setMonth(nextMonth.getMonth() + 1);
             daysInMonth = new Date(
@@ -458,6 +450,7 @@ export default function LMSiumSchedule() {
               0,
             ).getDate();
           }
+
           cursor.setFullYear(
             nextMonth.getFullYear(),
             nextMonth.getMonth(),
@@ -465,14 +458,17 @@ export default function LMSiumSchedule() {
           );
         } else if (form.recurrence === "yearly") {
           let nextYear = cursor.getFullYear() + 1;
+
           while (day > new Date(nextYear, month, 0).getDate()) {
             nextYear += 1;
           }
+
           cursor.setFullYear(nextYear, month - 1, day);
         } else {
           break;
         }
       }
+
       occurrences = dates;
     }
 
@@ -499,15 +495,14 @@ export default function LMSiumSchedule() {
     setError("");
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         isEditing
-          ? `${API_URL}/lmsium/events/${editingEventId}`
-          : `${API_URL}/lmsium/events`,
+          ? `/lmsium/events/${editingEventId}`
+          : "/lmsium/events",
         {
           method: isEditing ? "PUT" : "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
             title: form.title.trim(),
@@ -520,9 +515,12 @@ export default function LMSiumSchedule() {
           }),
         },
       );
+
       const data = await response.json();
-      if (!response.ok)
+
+      if (!response.ok) {
         throw new Error(data.error || "Не удалось сохранить событие");
+      }
 
       setModalOpen(false);
       setEditingEventId(null);
@@ -536,19 +534,24 @@ export default function LMSiumSchedule() {
 
   const handleDeleteEvent = async () => {
     if (!selectedEvent) return;
+
     setDeleting(true);
     setError("");
+
     try {
-      const response = await fetch(
-        `${API_URL}/lmsium/events/${selectedEvent.id}`,
+      const response = await apiFetch(
+        `/lmsium/events/${selectedEvent.id}`,
         {
           method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
         },
       );
+
       const data = await response.json();
-      if (!response.ok)
+
+      if (!response.ok) {
         throw new Error(data.error || "Не удалось удалить событие");
+      }
+
       setSelectedEvent(null);
       await loadEvents();
     } catch (err) {
@@ -582,12 +585,14 @@ export default function LMSiumSchedule() {
             </span>
           )}
         </span>
+
         <span className="lmsium-schedule-day-events">
           {viewMode === "M" && dayEvents.length > 0 && (
             <span className="lmsium-schedule-month-count">
               {dayEvents.length}
             </span>
           )}
+
           {viewMode === "W" &&
             dayEvents.slice(0, 2).map((item) => (
               <span
@@ -614,11 +619,13 @@ export default function LMSiumSchedule() {
                 <span>{formatTime(item.starts_at)}</span> {item.title}
               </span>
             ))}
+
           {viewMode === "D" && dayEvents.length === 0 && (
             <span className="lmsium-schedule-empty-day">
               На этот день событий нет
             </span>
           )}
+
           {viewMode === "D" &&
             dayEvents.map((item) => (
               <div className="lmsium-schedule-event-wrapper" key={item.id}>
@@ -665,6 +672,7 @@ export default function LMSiumSchedule() {
         </div>
       );
     }
+
     return (
       <button
         type="button"
@@ -960,6 +968,7 @@ export default function LMSiumSchedule() {
               <>
                 <label className="lmsium-schedule-field">
                   <span>Повторение</span>
+
                   <select
                     value={form.recurrence}
                     onChange={(event) =>
@@ -983,6 +992,7 @@ export default function LMSiumSchedule() {
                 {form.recurrence !== "none" && (
                   <label className="lmsium-schedule-field">
                     <span>Повторять до</span>
+
                     <input
                       type="date"
                       min={form.date}
@@ -995,6 +1005,7 @@ export default function LMSiumSchedule() {
                       }
                       required
                     />
+
                     <small className="lmsium-schedule-repeat-hint">
                       Дата окончания включается, если на неё приходится
                       очередное событие.
@@ -1081,6 +1092,7 @@ export default function LMSiumSchedule() {
           <div className="lmsium-schedule-event-form lmsium-schedule-event-details">
             <div className="lmsium-schedule-form-header">
               <h2>Событие</h2>
+
               <button
                 type="button"
                 onClick={() => setSelectedEvent(null)}
@@ -1089,13 +1101,16 @@ export default function LMSiumSchedule() {
                 <X />
               </button>
             </div>
+
             <div
               className="lmsium-schedule-details-color"
               style={{ backgroundColor: selectedEvent.color || "#16a34a" }}
             />
+
             <h3 className="lmsium-schedule-details-title">
               {selectedEvent.title}
             </h3>
+
             <p>
               {new Date(selectedEvent.starts_at).toLocaleDateString("ru-RU", {
                 day: "numeric",
@@ -1103,10 +1118,12 @@ export default function LMSiumSchedule() {
                 year: "numeric",
               })}
             </p>
+
             <p>
               {formatTime(selectedEvent.starts_at)} –{" "}
               {formatTime(selectedEvent.ends_at)}
             </p>
+
             {selectedEvent.link && (
               <a
                 className="lmsium-schedule-event-link lmsium-schedule-details-link"
@@ -1117,12 +1134,15 @@ export default function LMSiumSchedule() {
                 Открыть ссылку
               </a>
             )}
+
             <div className="lmsium-schedule-details-people">
               <strong>Создатель:</strong> @
               {selectedEvent.creator_name || "пользователь"}
             </div>
+
             <div className="lmsium-schedule-details-people">
               <strong>Участники:</strong>
+
               {(selectedEvent.participants || []).length ? (
                 <ul>
                   {selectedEvent.participants.map((person) => (
@@ -1133,7 +1153,9 @@ export default function LMSiumSchedule() {
                 <span> Пока никого нет</span>
               )}
             </div>
+
             {error && <p className="lmsium-schedule-error">{error}</p>}
+
             <div className="lmsium-schedule-details-actions">
               <button
                 type="button"
@@ -1142,6 +1164,7 @@ export default function LMSiumSchedule() {
               >
                 Редактировать
               </button>
+
               <button
                 type="button"
                 className="lmsium-schedule-delete"
