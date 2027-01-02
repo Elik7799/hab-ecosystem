@@ -8,6 +8,10 @@ export const showError = (message) => {
   toast.error(message);
 };
 
+export const showInfo = (message) => {
+  toast(message);
+};
+
 export const showLoading = (message) => {
   return toast.loading(message);
 };
